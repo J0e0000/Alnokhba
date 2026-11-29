@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Concept A v3 — asymmetric nun bowl (pen enters top-right) + lifted dot</title>
+  <!-- Bowl: circle c(128,138) r=70; arc from -35° (right end high, y=97.8) clockwise through bottom to 195° (left end y=120.9) -->
+  <!-- Asymmetry kills the face reading; matches the real letter's pen entry -->
+  <g id="symbol" fill="none" stroke="#111111" stroke-width="36" stroke-linecap="round">
+    <path d="M 185.3 97.8 A 70 70 0 1 1 60.4 119.9"/>
+  </g>
+  <circle cx="118" cy="46" r="17" fill="#111111"/>
+</svg>

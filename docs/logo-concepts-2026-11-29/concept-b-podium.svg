@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Concept B — Summit Podium: three ranks and one point above</title>
+  <!-- Podium bars: w=56, gaps 12, tops rounded rx=10; sides h=112 (y104), middle h=152 (y64) -->
+  <!-- Dot: r=14 at (128,36) — the elite one above all ranks; gap to middle bar top = 14 -->
+  <g id="symbol" fill="#111111">
+    <path d="M 42 216 V 114 Q 42 104 52 104 H 78 Q 88 104 88 114 V 216 Z"/>
+    <path d="M 110 216 V 74 Q 110 64 120 64 H 136 Q 146 64 146 74 V 216 Z"/>
+    <path d="M 178 216 V 114 Q 178 104 188 104 H 204 Q 214 104 214 114 V 216 Z"/>
+  </g>
+  <circle cx="128" cy="36" r="14" fill="#111111"/>
+</svg>

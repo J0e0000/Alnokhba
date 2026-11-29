@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Concept C v2 — palm: thicker fronds, clean crown, shorter trunk</title>
+  <!-- Trunk: 120..136 base → 124..132 crown (y=100) -->
+  <!-- Fronds: 5 arcs from crown (128,100), stroke 16 -->
+  <g id="symbol" fill="none" stroke="#111111" stroke-width="16" stroke-linecap="round">
+    <path d="M 120 100 Q 76 72 54 96"/>
+    <path d="M 123 98 Q 94 56 66 46"/>
+    <path d="M 128 94 Q 124 52 136 32"/>
+    <path d="M 133 98 Q 162 56 190 46"/>
+    <path d="M 136 100 Q 180 72 202 96"/>
+  </g>
+  <circle cx="128" cy="98" r="18" fill="#111111"/>
+  <path id="trunk" fill="#111111" d="M 122 216 L 125 102 H 131 L 134 216 Z"/>
+</svg>
