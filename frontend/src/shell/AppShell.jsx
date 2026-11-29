@@ -212,10 +212,14 @@ export default function AppShell({ onOpenAdmin }) {
         <div className="mx-auto max-w-[1180px] px-4 py-2.5 flex items-center gap-3">
           <button className="flex items-center gap-2.5 shrink-0" onClick={() => ui.setArea('home')} aria-label="النخبة — الرئيسية">
             <span
-              className="grid place-items-center w-10 h-10 rounded-2xl font-black text-lg"
-              style={{ border: '1px solid color-mix(in srgb, var(--brand-gold) 45%, transparent)', background: 'var(--brand-gold-surface)', color: 'var(--brand-gold)' }}
+              className="grid place-items-center w-10 h-10 rounded-2xl shrink-0"
+              style={{ background: '#F6F1E4', border: '1px solid rgba(11,31,58,0.10)' }}
+              aria-hidden="true"
             >
-              ن
+              <svg viewBox="8 8 84 84" width="27" height="27">
+                <path fill="#0B1F3A" d="M12.5 44A37.5 37.5 0 0 0 87.5 44H72.5A22.5 22.5 0 0 1 27.5 44Z" />
+                <path fill="#C9A24B" d="M50 9.86L64.14 24L50 38.14L35.86 24Z" />
+              </svg>
             </span>
             <span className="hidden sm:block text-right leading-tight">
               <b className="block text-[.95rem]">{isArabic ? 'النخبة' : 'ALNOKHBA'}</b>

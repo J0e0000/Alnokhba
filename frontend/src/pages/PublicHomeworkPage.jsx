@@ -444,7 +444,7 @@ function Shell({ children, centerName }) {
       boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 14,
     }}>
       <div style={topBar}>
-        <span style={topMark}>ن</span>
+        <img src="/nokhba-mark.svg" alt="النخبة" style={topMark} />
         <b style={topName}>{centerName}</b>
       </div>
       {children}
@@ -455,8 +455,7 @@ function Shell({ children, centerName }) {
 
 const topBar = { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }
 const topMark = {
-  width: 34, height: 34, borderRadius: 11, background: `linear-gradient(135deg, ${NAVY}, #24418C)`,
-  color: '#FB9C1B', fontWeight: 900, fontSize: 17, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+  width: 34, height: 34, borderRadius: 11, display: 'block', flexShrink: 0,
 }
 const topName = { color: NAVY, fontSize: 14.5, fontWeight: 900 }
 const card = {
