@@ -17,7 +17,7 @@ const STATUS_LABEL = { 'حاضر': 'حاضر', 'غائب': 'غائب', 'لم ي�
 // compact list the teacher scans and marks directly:
 //
 //   [Exit Focus]  Attendance  [status]
-//   [🔍 search ……………………]  [⛶ QR]
+//   [search ……………………]  [QR]
 //   student row  [حاضر] [غائب]
 //   student row  [حاضر] [غائب]
 //   …
@@ -91,7 +91,7 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
         onClick={() => setShowArchived((v) => !v)}
         aria-expanded={showArchived}
       >
-        <span>📦 {isArabic ? `المؤرشفون (${archivedForGroup.length}) — غايبين عن آخر حصتين` : `Archived (${archivedForGroup.length}) — missed the last 2 lectures`}</span>
+        <span>{isArabic ? `المؤرشفون (${archivedForGroup.length}) — غايبين عن آخر حصتين` : `Archived (${archivedForGroup.length}) — missed the last 2 lectures`}</span>
         <span>{showArchived ? '▴' : '▾'}</span>
       </button>
       {showArchived && (
@@ -126,7 +126,7 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
         </div>
         <input
           className="glass-input rounded-xl px-3.5 py-2.5 text-sm w-full mb-3"
-          placeholder={isArabic ? '🔍 بحث بالاسم أو الكود...' : 'Search name / code...'}
+          placeholder={isArabic ? 'بحث بالاسم أو الكود...' : 'Search name / code...'}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label={isArabic ? 'بحث سريع' : 'Quick search'}
@@ -181,7 +181,7 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
       <div className="nk-att-tools">
         <input
           className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-0"
-          placeholder={isArabic ? '🔍 اكتب اسم الطالب...' : 'Type a student name...'}
+          placeholder={isArabic ? 'اكتب اسم الطالب...' : 'Type a student name...'}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           enterKeyHint="search"
@@ -189,7 +189,7 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
           aria-label={isArabic ? 'بحث سريع عن طالب' : 'Quick student search'}
         />
         <button className="nk-wf-ghost shrink-0" onClick={() => setQrOpen(true)} title={isArabic ? 'مسح QR الطالب' : 'Scan student QR'}>
-          ⛶ QR
+          QR
         </button>
         {/* Quick multi-add (teacher request): students added here land in the
             session's group instantly and show up in this attendance list. */}
@@ -253,7 +253,7 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
                 <b className="truncate">
                   {s.name}{savingRow ? ' …' : ''}
                   {status === 'غائب' && (s.warnings || 0) > 0 && (
-                    <span className="nk-pill nk-pill-danger !text-[.58rem] ms-1.5 align-middle" title={isArabic ? 'الإنذارات المسجلة' : 'Recorded warnings'}>⚠ {s.warnings}</span>
+                    <span className="nk-pill nk-pill-danger !text-[.58rem] ms-1.5 align-middle" title={isArabic ? 'الإنذارات المسجلة' : 'Recorded warnings'}>{s.warnings}</span>
                   )}
                 </b>
                 <small>

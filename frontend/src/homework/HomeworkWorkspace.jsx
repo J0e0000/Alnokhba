@@ -163,7 +163,7 @@ function HomeworkBuilder({ onCreated, onCancel, editTask, onUpdated, preset }) {
       setNotifying(false)
       ws.showToast?.(
         res.sent > 0
-          ? `📨 اتبعت إشعار «في واجب نزل» لـ ${res.sent} طالب${res.dupes ? ` (تخطّينا ${res.dupes} وصلتهم للتو)` : ''}`
+          ? `اتبعت إشعار «في واجب نزل» لـ ${res.sent} طالب${res.dupes ? ` (تخطّينا ${res.dupes} وصلتهم للتو)` : ''}`
           : 'الواجب نزل — بس مفيش طلاب لهم بوابة تتبعتلهم إشعار',
         res.sent > 0 ? 'success' : 'info',
       )
@@ -216,7 +216,7 @@ function HomeworkBuilder({ onCreated, onCancel, editTask, onUpdated, preset }) {
 
           <label className="block">
             <span className="block text-[.75rem] font-extrabold mb-1.5">
-              {isArabic ? '🎬 لينك فيديو الشرح (اختياري — الطالب يشوفه بعد التسليم بس)' : 'Explanation video link (optional — unlocked after submission)'}
+              {isArabic ? 'لينك فيديو الشرح (اختياري — الطالب يشوفه بعد التسليم بس)' : 'Explanation video link (optional — unlocked after submission)'}
             </span>
             <input dir="ltr" className="glass-input rounded-xl px-3.5 py-2.5 text-sm w-full" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://youtube.com/..." />
           </label>
@@ -227,10 +227,10 @@ function HomeworkBuilder({ onCreated, onCancel, editTask, onUpdated, preset }) {
               <div className="flex flex-wrap items-center gap-2">
                 <b className="text-[.74rem] font-extrabold">{isArabic ? 'استيراد سريع:' : 'Quick import:'}</b>
                 <button type="button" className="btn-ghost rounded-lg px-3 py-1.5 text-[.68rem] font-extrabold" onClick={() => setPasteOpen((v) => !v)}>
-                  📋 {isArabic ? 'لصق نص الأسئلة' : 'Paste questions'}
+                  {isArabic ? 'لصق نص الأسئلة' : 'Paste questions'}
                 </button>
                 <button type="button" className="btn-ghost rounded-lg px-3 py-1.5 text-[.68rem] font-extrabold" disabled={aiBusy} onClick={() => fileRef.current?.click()}>
-                  {aiBusy ? '...' : (isArabic ? '📎 رفع ملف (نص/صورة/PDF)' : 'Upload file (text/image/PDF)')}
+                  {aiBusy ? '...' : (isArabic ? 'رفع ملف (نص/صورة/PDF)' : 'Upload file (text/image/PDF)')}
                 </button>
                 <input ref={fileRef} type="file" accept=".txt,.md,.csv,.png,.jpg,.jpeg,.webp,.pdf" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
               </div>
@@ -279,7 +279,7 @@ function HomeworkBuilder({ onCreated, onCancel, editTask, onUpdated, preset }) {
           {!editTask && (
             <label className="flex items-center gap-2 text-[.74rem] font-extrabold cursor-pointer">
               <input type="checkbox" className="w-3.5 h-3.5 accent-[var(--brand-navy)]" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
-              📨 {isArabic ? 'إشعار الطلاب فور النشر — يوصلهم لينك يفتح الواجب مباشرة' : 'Notify students on publish — sends a direct homework link'}
+              {isArabic ? 'إشعار الطلاب فور النشر — يوصلهم لينك يفتح الواجب مباشرة' : 'Notify students on publish — sends a direct homework link'}
             </label>
           )}
 
@@ -362,9 +362,9 @@ function HomeworkResults({ task }) {
     const targets = pool.filter((s) => !s.archived)
     const ok = await ui.askConfirm(
       isArabic
-        ? `تبعت إشعار «في واجب نزل» بلينك الواجب لـ ${targets.length} طالب${task.group_name ? ` (مجموعة ${task.group_name})` : ''}؟${published ? '' : '\n⚠️ الواجب مقفول حاليًا — الإشعار هيوصل بس ما هيقدروش يسلموا لحد ما تفتحه.'}`
+        ? `تبعت إشعار «في واجب نزل» بلينك الواجب لـ ${targets.length} طالب${task.group_name ? ` (مجموعة ${task.group_name})` : ''}؟${published ? '' : '\n الواجب مقفول حاليًا — الإشعار هيوصل بس ما هيقدروش يسلموا لحد ما تفتحه.'}`
         : `Send homework notification to ${targets.length} students?${published ? '' : '\nNote: homework is closed — they receive it but cannot submit until reopened.'}`,
-      { title: isArabic ? 'إشعار الطلاب' : 'Notify students', confirmLabel: isArabic ? 'ابعت 📨' : 'Send' },
+      { title: isArabic ? 'إشعار الطلاب' : 'Notify students', confirmLabel: isArabic ? 'ابعت' : 'Send' },
     )
     if (!ok) return
     setSendingNotif(true)
@@ -372,7 +372,7 @@ function HomeworkResults({ task }) {
     setSendingNotif(false)
     ws.showToast?.(
       res.sent > 0
-        ? `📨 اتبعت لـ ${res.sent} طالب${res.dupes ? ` (تخطّينا ${res.dupes} وصلتهم للتو)` : ''}`
+        ? `اتبعت لـ ${res.sent} طالب${res.dupes ? ` (تخطّينا ${res.dupes} وصلتهم للتو)` : ''}`
         : (isArabic ? 'مفيش طلاب لهم بوابة — إشعار ماتبعتش' : 'No students with portal access'),
       res.sent > 0 ? 'success' : 'error',
     )
@@ -406,7 +406,7 @@ function HomeworkResults({ task }) {
               {task.due_date ? ` · ${isArabic ? 'آخر موعد' : 'Due'}: ${task.due_date}` : ''}
               {` · ${isArabic ? 'الإجمالي' : 'Total'}: ${task.max_score}`}
               {` · ${(task.questions || []).length} ${isArabic ? 'سؤال' : 'questions'}`}
-              {task.video_url ? ` · 🎬 ${isArabic ? 'فيديو' : 'video'}` : ''}
+              {task.video_url ? ` · ${isArabic ? 'فيديو' : 'video'}` : ''}
               {createdLabel ? ` · ${createdLabel}` : ''}
             </p>
             {task.description && <p className="text-[.74rem] mt-1 mb-0 text-fg-muted">{task.description}</p>}
@@ -427,12 +427,12 @@ function HomeworkResults({ task }) {
                 disabled={sendingNotif}
                 title={isArabic ? 'إشعار الطلاب بلينك الواجب' : 'Notify students with the homework link'}
               >
-                {sendingNotif ? '...' : '📨 إشعار'}
+                {sendingNotif ? '...' : 'إشعار'}
               </button>
               <button className="btn-ghost rounded-lg px-2.5 py-1.5 text-[.68rem] font-extrabold" onClick={toggleStatus}>
-                {published ? (isArabic ? '🔒 إغلاق' : '🔒 Close') : (isArabic ? '🔓 فتح' : '🔓 Open')}
+                {published ? (isArabic ? 'إغلاق' : 'Close') : (isArabic ? 'فتح' : 'Open')}
               </button>
-              <button className="btn-ghost rounded-lg px-2.5 py-1.5 text-[.68rem] font-extrabold" style={{ color: 'var(--danger-strong)' }} onClick={deleteTask} aria-label={isArabic ? 'حذف الواجب' : 'Delete homework'}>🗑</button>
+              <button className="btn-ghost rounded-lg px-2.5 py-1.5 text-[.68rem] font-extrabold" style={{ color: 'var(--danger-strong)' }} onClick={deleteTask} aria-label={isArabic ? 'حذف الواجب' : 'Delete homework'}></button>
             </span>
           </div>
         </div>
@@ -454,7 +454,7 @@ function HomeworkResults({ task }) {
       {/* تحليل الواجب — أكتر الأسئلة فيها مشاكل */}
       {stats.solvedCount > 0 && (task.questions || []).length > 0 && (
         <section className="nk-content">
-          <h3 className="text-[1rem] font-extrabold mt-0 mb-1">{isArabic ? '🔍 تحليل الواجب — أكتر الأسئلة فيها مشاكل' : 'Question analytics'}</h3>
+          <h3 className="text-[1rem] font-extrabold mt-0 mb-1">{isArabic ? 'تحليل الواجب — أكتر الأسئلة فيها مشاكل' : 'Question analytics'}</h3>
           <p className="text-[.74rem] text-fg-muted mt-0 mb-3">
             {isArabic
               ? 'مرتبة من أكتر سؤال غلط — مفيد لفريق التحليل قبل الحصة الجاية.'
@@ -487,7 +487,7 @@ function HomeworkResults({ task }) {
             : 'Auto-graded server-side on submit — one submission per student, auto-recorded into the next session.'}
         </p>
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <input className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[160px]" placeholder={isArabic ? '🔍 بحث...' : 'Search...'} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[160px]" placeholder={isArabic ? 'بحث...' : 'Search...'} value={search} onChange={(e) => setSearch(e.target.value)} />
           <span className="nk-pill nk-pill-neutral">{visible.length} {isArabic ? 'طالب' : 'students'}</span>
         </div>
         <div className="grid gap-2">

@@ -135,7 +135,7 @@ export default function HomeworkArea() {
         {hardest && hardest.m.avg < 50 && (
           <div className="nk-notice mt-3" role="status">
             <span className="text-[.72rem] font-bold">
-              ⚠ {isArabic
+              {isArabic
                 ? `أعلى واجب صعوبة: «${hardest.t.title}» — متوسط ${hardest.m.avg}% بس من ${hardest.m.solved} حلّوه. حطه في فريق التحليل قبل الحصة الجاية.`
                 : `Hardest homework: "${hardest.t.title}" — only ${hardest.m.avg}% average. Review it before the next session.`}
             </span>
@@ -148,7 +148,7 @@ export default function HomeworkArea() {
 
       {/* قوالب البدء السريع */}
       <section className="nk-content" data-tour="hw-templates">
-        <h3 className="text-[1rem] font-extrabold mt-0 mb-1">{isArabic ? '⚡ ابدأ من قالب جاهز' : '⚡ Start from a template'}</h3>
+        <h3 className="text-[1rem] font-extrabold mt-0 mb-1">{isArabic ? 'ابدأ من قالب جاهز' : 'Start from a template'}</h3>
         <p className="text-[.74rem] text-fg-muted mt-0 mb-3">
           {isArabic
             ? 'بضغطة واحدة يفتح البناء بعدد أسئلة جاهز — حدد الإجابات وانشر. جوّه البناء تقدر تغير الأنواع وتضيف وتحذف براحتك.'
@@ -170,7 +170,7 @@ export default function HomeworkArea() {
           {isArabic ? 'اضغط أي واجب لفتح النتائج والتحليل وإغلاقه/فتحه.' : 'Tap any homework to open results, analytics and close/reopen.'}
         </p>
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <input className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[160px]" placeholder={isArabic ? '🔍 بحث بعنوان الواجب أو المجموعة...' : 'Search by title or group...'} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[160px]" placeholder={isArabic ? 'بحث بعنوان الواجب أو المجموعة...' : 'Search by title or group...'} value={search} onChange={(e) => setSearch(e.target.value)} />
           <div className="flex gap-1.5">
             {[['all', isArabic ? 'الكل' : 'All'], ['published', isArabic ? 'منشورة' : 'Published'], ['closed', isArabic ? 'مغلقة' : 'Closed']].map(([k, label]) => (
               <button key={k} className="rounded-xl px-3 py-2 text-[.7rem] font-extrabold cursor-pointer" style={filter === k

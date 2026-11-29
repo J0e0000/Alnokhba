@@ -132,7 +132,7 @@ export function printExamReport({ exam, rows, stats, isArabic = true }) {
   host.innerHTML = `
     <style>${CSS}</style>
     <div class="nk-preview-bar">
-      <button class="nk-btn-print" id="nk-exam-print-go">🖨️ طباعة</button>
+      <button class="nk-btn-print" id="nk-exam-print-go"> طباعة</button>
       <button class="nk-btn-close" id="nk-exam-print-close">إغلاق</button>
     </div>
     <div class="nk-page" style="font-family:Cairo,Tahoma,sans-serif;color:${BRAND.ink};direction:rtl;">

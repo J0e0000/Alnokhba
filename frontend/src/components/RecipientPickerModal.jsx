@@ -127,7 +127,7 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
 
       <input
         className="glass-input rounded-xl px-3.5 py-2.5 text-sm w-full mb-3"
-        placeholder="🔍 بحث بالاسم أو الكود..."
+        placeholder="بحث بالاسم أو الكود..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         aria-label="بحث في المستلمين"
@@ -153,7 +153,7 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
                   />
                   {c.student?.name}
                   {(c.student?.warnings || 0) > 0 && (
-                    <span className="nk-pill nk-pill-danger !text-[.6rem] ms-2 align-middle" title="الإنذارات المسجلة">⚠ {c.student.warnings}</span>
+                    <span className="nk-pill nk-pill-danger !text-[.6rem] ms-2 align-middle" title="الإنذارات المسجلة">{c.student.warnings}</span>
                   )}
                 </b>
                 <small className="truncate">

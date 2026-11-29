@@ -218,7 +218,7 @@ export default function SettingsModal({ open, onClose, settings, onSave, onReset
       {!isAssistant && (
       <div className='mt-6 pt-4 border-t border-subtle'>
         <button type='button' onClick={() => setFinalConfirmOpen(true)} className='text-rose-400 hover:text-rose-300 text-xs font-bold bg-rose-500/10 border border-rose-500/30 px-4 py-2 rounded-lg transition-colors'>
-          ⚠️ {t('delete_all_data')}
+️ {t('delete_all_data')}
         </button>
         <p className='text-fg-subtle text-[11px] mt-1'>{t('delete_all_warning')}</p>
       </div>

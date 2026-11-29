@@ -92,7 +92,7 @@ export default function CustomMessageModal({ open, onClose, students = [], setti
           </button>
         ))}
         <button type="button" className="nk-att-chip" onClick={() => setText('')}>
-          🗑 {isArabic ? 'مسح النص' : 'Clear'}
+          {isArabic ? 'مسح النص' : 'Clear'}
         </button>
       </div>
 

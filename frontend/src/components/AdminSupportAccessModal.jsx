@@ -41,7 +41,7 @@ export default function AdminSupportAccessModal({ open, teacher, onClose, onStar
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="🛠️ وصول الدعم لحساب مستخدم">
+    <Modal open={open} onClose={onClose} title=" وصول الدعم لحساب مستخدم">
       <div className="space-y-4">
         <div className="bg-[var(--warn-bg)] border border-[var(--warn-border)] rounded-xl p-3 text-sm text-[var(--warn-strong)] leading-relaxed">
           أنت على وشك <span className="font-black">فتح حساب المستخدم مؤقتًا لمدة 30 دقيقة</span> لغرض الدعم الفني.

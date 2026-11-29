@@ -312,11 +312,11 @@ export default function SessionWorkspace({ params }) {
           <div className="mt-3 pt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5" style={{ borderTop: '1px dashed var(--surface-border)' }}>
             <small className="nk-ws-muted font-black text-[.66rem]">{isArabic ? 'المواعيد:' : 'Dates:'}</small>
             <span className="nk-pill nk-pill-gold" title={isArabic ? 'المعاد الأساسي للحصة' : 'Primary session date'}>
-              📅 {lesson.session_date}{isArabic ? ' · أساسي' : ' · primary'}
+              {lesson.session_date}{isArabic ? ' · أساسي' : ' · primary'}
             </span>
             {(Array.isArray(lesson.extra_dates) ? lesson.extra_dates : []).map((d) => (
               <span key={d} className="nk-pill nk-pill-pending !inline-flex items-center gap-1.5">
-                📅 {d}
+                {d}
                 {(lessonOpen || editingPast) && (
                   <button
                     className="bg-transparent border-0 p-0 m-0 cursor-pointer font-black leading-none"

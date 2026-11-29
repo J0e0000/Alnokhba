@@ -321,7 +321,7 @@ export default function HomePage() {
                       <span className="nk-next-badge mb-1.5">
                         {s.status === 'in_progress'
                           ? (ar ? '▶ أكمل هذه الحصة الآن' : '▶ Continue this session now')
-                          : (ar ? '★ الحصة القادمة' : '★ Next session')}
+                          : (ar ? 'الحصة القادمة' : 'Next session')}
                       </span>
                     )}
                     <b className="block text-[.88rem] truncate">{s.groupName}</b>
@@ -362,7 +362,7 @@ export default function HomePage() {
       {/* Attention (automation, rule 18) + its one-click CTA */}
       {dayIsToday && sessions.some((s) => s.status === 'in_progress' && s.counts.unrecorded > 0) && (
         <div className="nk-notice mt-5 flex flex-wrap items-center justify-between gap-3">
-          <span>⚠ {ar ? 'حصص جارية لديها طلاب لم يُرصد حضورهم بعد — أكمل الرصد قبل الإنهاء.' : 'Running sessions still have unrecorded students — finish marking before finalizing.'}</span>
+          <span>{ar ? 'حصص جارية لديها طلاب لم يُرصد حضورهم بعد — أكمل الرصد قبل الإنهاء.' : 'Running sessions still have unrecorded students — finish marking before finalizing.'}</span>
           {pendingSession && (
             <button className="btn-gold rounded-xl px-3.5 py-2 text-[.72rem] font-extrabold shrink-0" onClick={() => ui.openSession({ groupId: pendingSession.groupName })}>
               {ar ? 'إكمال الرصد ←' : 'Finish marking →'}

@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabaseClient'
 import { describeEdgeFunctionError } from '../lib/edgeFunctionErrors'
 
 /**
- * ⚙️ إعدادات البريد (Task 44j) — الأدمن يلصق مفتاح Resend من لوحة الأدمن نفسها
+ *️ إعدادات البريد (Task 44j) — الأدمن يلصق مفتاح Resend من لوحة الأدمن نفسها
  * بدل Supabase Dashboard/secrets. يُخزَّن في جدول admin_email_config (RLS
  * deny-all) عبر أكشن set_email_config في دالة admin-account-actions، والمفتاح
  * لا يُعاد كاملًا أبدًا للعميل — نسخة مقنّعة فقط. زر الإيميل التجريبي يتأكد
@@ -199,7 +199,7 @@ export default function EmailConfigModal({ open, onClose, showToast, onSaved }) 
                 disabled={saving || testing}
                 className="flex-1 bg-brand-gold hover:bg-brand-gold-hover text-brand-navy font-black py-2.5 rounded-lg text-sm disabled:opacity-60"
               >
-                {saving ? '… جاري الحفظ' : '💾 حفظ الإعدادات'}
+                {saving ? '… جاري الحفظ' : 'حفظ الإعدادات'}
               </button>
             </div>
           </>

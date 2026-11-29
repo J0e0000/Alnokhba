@@ -144,7 +144,7 @@ export default function AnnouncementsModal({ open, onClose, teacherId, studentCo
       })
       setTitle('')
       setMessage('')
-      showToast?.(`تم إرسال الإعلان لـ ${Number(data?.students_notified ?? 0)} طالب 📣`, 'success')
+      showToast?.(`تم إرسال الإعلان لـ ${Number(data?.students_notified ?? 0)} طالب`, 'success')
       // Round 7: push an instant refresh ping so every student portal that is
       // open RIGHT NOW shows the announcement within a second (the 10s poll
       // remains the fallback; push notifications cover closed browsers).
@@ -169,7 +169,7 @@ export default function AnnouncementsModal({ open, onClose, teacherId, studentCo
       setDeleteTarget(null)
       // Round 7: deleted announcement should also disappear from open portals.
       try { pingPortalRefresh(teacherId, 'announcement-deleted') } catch { /* polling covers it */ }
-      showToast?.('تم حذف الإعلان من البوابة والتنبيهات ✅', 'success')
+      showToast?.('تم حذف الإعلان من البوابة والتنبيهات', 'success')
     } catch (err) {
       console.error('[AnnouncementsModal] delete failed:', err)
       showToast?.('حدث خطأ أثناء الحذف', 'error')
@@ -179,21 +179,21 @@ export default function AnnouncementsModal({ open, onClose, teacherId, studentCo
   }
 
   const edgePill = {
-    ready: { text: '🟢 الإشعارات جاهزة', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' },
-    legacy: { text: '🟡 نسخة قديمة من دالة الإشعارات', cls: 'text-amber-300 border-amber-500/30 bg-amber-500/10' },
-    missing: { text: '⚪ دالة الإشعارات غير منشورة', cls: 'text-fg-subtle border-subtle bg-white/5' },
+    ready: { text: 'الإشعارات جاهزة', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' },
+    legacy: { text: 'نسخة قديمة من دالة الإشعارات', cls: 'text-amber-300 border-amber-500/30 bg-amber-500/10' },
+    missing: { text: 'دالة الإشعارات غير منشورة', cls: 'text-fg-subtle border-subtle bg-white/5' },
     checking: { text: '⏳ جاري فحص دالة الإشعارات', cls: 'text-fg-subtle border-subtle bg-white/5' },
-    unknown: { text: '⚪ تعذر فحص دالة الإشعارات', cls: 'text-fg-subtle border-subtle bg-white/5' },
+    unknown: { text: 'تعذر فحص دالة الإشعارات', cls: 'text-fg-subtle border-subtle bg-white/5' },
   }[edgeState]
 
   const dbPill = dbReady === null
     ? { text: '⏳ جاري فحص قاعدة البيانات', cls: 'text-fg-subtle border-subtle bg-white/5' }
     : dbReady
-      ? { text: '🟢 قاعدة البيانات جاهزة', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' }
+      ? { text: 'قاعدة البيانات جاهزة', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' }
       : { text: '⏳ في انتظار Migration 037', cls: 'text-amber-300 border-amber-500/30 bg-amber-500/10' }
 
   return (
-    <Modal open={open} onClose={onClose} title="📣 لوحة الإعلانات">
+    <Modal open={open} onClose={onClose} title="لوحة الإعلانات">
       <div className="space-y-4">
 
         {/* ── حالة التشغيل ── */}
@@ -223,7 +223,7 @@ export default function AnnouncementsModal({ open, onClose, teacherId, studentCo
         <div className="glass-card rounded-2xl p-4 border border-brand-gold/20 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="text-sm font-black">إعلان جديد</div>
-            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-brand-gold/15 text-brand-gold-hover border border-brand-gold/40">📣 لكل الطلاب ({studentCount})</span>
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-brand-gold/15 text-brand-gold-hover border border-brand-gold/40">لكل الطلاب ({studentCount})</span>
           </div>
 
           <div>
@@ -259,7 +259,7 @@ export default function AnnouncementsModal({ open, onClose, teacherId, studentCo
             disabled={sending || !title.trim() || !message.trim() || dbReady === false}
             className="btn-glow w-full rounded-xl px-4 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {sending ? 'جاري الإرسال...' : '📣 ابعت الإعلان للكل'}
+            {sending ? 'جاري الإرسال...' : 'ابعت الإعلان للكل'}
           </button>
 
           {lastResult && (

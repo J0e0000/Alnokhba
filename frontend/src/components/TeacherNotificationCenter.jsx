@@ -72,7 +72,7 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
   const { showToast } = useToast()
   const [events, setEvents] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
-  // The old ✨ pinned updates section is RETIRED (note #23): the popup in
+  // The old pinned updates section is RETIRED (note #23): the popup in
   // AppShell owns "what's new" now, and this stream only shows real events.
   // Opens DIRECTLY to the list (review round 2, note d) — the component only
   // ever mounts inside the AppShell modal, so a collapsed state there was
@@ -109,7 +109,7 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
       // حد الجلسة: افتراضيًا الرسايل الواصلة بعد فتح الموقع فقط
       if (!showAll && since) qy = qy.gte('created_at', since)
       const { data } = await qy.order('created_at', { ascending: false }).limit(30)
-      // ✨/🎴/📌 system bookkeeping rows (retired updates, card pool, popup
+      ////system bookkeeping rows (retired updates, card pool, popup
       // state) never render in the regular stream.
       const stream = (data || []).filter((e) => {
         const t = String(e.title || '')
@@ -125,7 +125,7 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
           .eq('teacher_id', effectiveTeacherId)
           .eq('is_read', false)
           .not('title', 'like', `${UPDATE_MARKER}%`)
-          .not('title', 'like', '🎴%')
+          .not('title', 'like', '%')
           .not('title', 'like', `${POPUP_MARKER}%`)
         if (profile?.created_at) cq = cq.gte('created_at', profile.created_at)
         cq = cq.lt('created_at', since)
@@ -180,10 +180,10 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
           table: 'teacher_notification_events',
           filter: `teacher_id=eq.${effectiveTeacherId}`,
         }, (payload) => {
-          // ✨/🎴 system bookkeeping rows (updates + card pool) never toast —
+          ///system bookkeeping rows (updates + card pool) never toast —
           // updates refresh the pinned section, pool rows are invisible.
           const t = String(payload.new?.title || '')
-          // ✨/🎴/📌 system bookkeeping rows never toast or surface — the
+          ////system bookkeeping rows never toast or surface — the
           // old updates are retired, pool rows are invisible, popup state too.
           if (t.startsWith(UPDATE_MARKER) || t.startsWith('🎴') || t.startsWith(POPUP_MARKER)) return
           setEvents((prev) => [payload.new, ...prev].slice(0, 30))
@@ -405,11 +405,11 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
             <div className="flex gap-1 px-4 pt-3 overflow-x-auto">
               {[
                 ['all', isArabic ? 'الكل' : 'All'],
-                ['reports', isArabic ? '📚 تقارير' : '📚 Reports'],
+                ['reports', isArabic ? 'تقارير' : 'Reports'],
                 ['payment', isArabic ? 'مدفوعات' : 'Payment'],
                 ['attendance', isArabic ? 'حضور' : 'Attendance'],
-                ['performance', isArabic ? '📊 أداء' : '📊 Performance'],
-                ['general', isArabic ? '📌 عام' : '📌 General'],
+                ['performance', isArabic ? 'أداء' : 'Performance'],
+                ['general', isArabic ? 'عام' : 'General'],
               ].map(([key, label]) => (
                 <button key={key} onClick={() => setCategoryFilter(key)}
                   className={`text-[11px] px-2.5 py-1 rounded-full border whitespace-nowrap transition-colors ${categoryFilter === key ? 'bg-brand-gold/15 text-brand-gold-hover border-brand-gold/40 font-bold' : 'text-fg-subtle border-subtle hover:text-fg'}`}>

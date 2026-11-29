@@ -297,7 +297,7 @@ function GradeGrid({ setup, groupId, lessonId, onDone, onCancel }) {
           : `Absent students (${absentCount}) are excluded by default — no grades, no penalties.`}
       </div>
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <input className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[160px]" placeholder={isArabic ? '🔍 بحث...' : 'Search...'} value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[160px]" placeholder={isArabic ? 'بحث...' : 'Search...'} value={search} onChange={(e) => setSearch(e.target.value)} />
         <div className="flex rounded-xl overflow-hidden border border-subtle">
           {[['present', isArabic ? 'الحاضرون' : 'Present'], ['absent', isArabic ? 'الغائبون' : 'Absent'], ['all', isArabic ? 'الكل' : 'All']].map(([key, label]) => (
             <button key={key} onClick={() => setFilter(key)} className="px-3 py-2 text-[.72rem] font-extrabold"
@@ -345,7 +345,7 @@ function GradeGrid({ setup, groupId, lessonId, onDone, onCancel }) {
 
       <div className="flex flex-wrap gap-2 mt-5 pt-4" style={{ borderTop: '1px solid var(--surface-border)' }}>
         <button className="btn-gold action-button !min-h-[3rem]" disabled={saving} onClick={saveAll}>
-          {saving ? '...' : `💾 ${isArabic ? 'حفظ الامتحان' : 'Save exam'}`}
+          {saving ? '...' : `${isArabic ? 'حفظ الامتحان' : 'Save exam'}`}
         </button>
         <button className="btn-ghost action-button !min-h-[3rem]" onClick={onCancel}>{isArabic ? 'رجوع' : 'Back'}</button>
       </div>
@@ -469,7 +469,7 @@ function ExamCard({ exam, groupId }) {
           {/* B) INDIVIDUAL STUDENT SCORES */}
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="text-[.72rem] font-extrabold" style={{ color: 'var(--accent-blue)' }}>ب · {isArabic ? 'تعديل درجة طالب' : 'B · Student scores'}</span>
-            <input className="glass-input rounded-xl px-3 py-2 text-sm flex-1 min-w-[150px]" placeholder={isArabic ? '🔍 بحث...' : 'Search...'} value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input className="glass-input rounded-xl px-3 py-2 text-sm flex-1 min-w-[150px]" placeholder={isArabic ? 'بحث...' : 'Search...'} value={search} onChange={(e) => setSearch(e.target.value)} />
             <div className="flex rounded-xl overflow-hidden border border-subtle">
               {[['present', isArabic ? 'الحاضرون' : 'Present'], ['absent', isArabic ? 'الغائبون' : 'Absent'], ['graded', isArabic ? 'المرصدون' : 'Graded']].map(([key, label]) => (
                 <button key={key} onClick={() => setFilter(key)} className="px-2.5 py-2 text-[.68rem] font-extrabold"

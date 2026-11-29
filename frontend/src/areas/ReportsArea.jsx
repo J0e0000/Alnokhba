@@ -112,7 +112,7 @@ export default function ReportsArea() {
   // CSV export removed from teacher panes (owner request): data export is an
   // ADMIN-ONLY action now — it lives in لوحة الأدمن only.
 
-  // 📄 ملخص الحصة PDF: سجل مطبوع للحصة المختارة (الدرس/الواجب/الحضور/الغائب
+  // ملخص الحصة PDF: سجل مطبوع للحصة المختارة (الدرس/الواجب/الحضور/الغائب
   // وحالة كل طالب) بهوية النخبة الرسمية — نفس أسلوب تقرير الطالب.
   const downloadLessonPdf = async () => {
     if (!lesson || busy === 'pdf') return
@@ -227,7 +227,7 @@ export default function ReportsArea() {
             <Icon name="arrow-up-right" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />{isArabic ? 'قائمة تقارير الحصة' : 'Session report queue'}
           </button>
           <button className="btn-ghost action-button !min-h-[3rem]" disabled={busy === 'qr'} onClick={buildQRQueue}>
-            ⛶ {isArabic ? 'قائمة روابط البوابة (QR)' : 'QR links queue'}
+            {isArabic ? 'قائمة روابط البوابة (QR)' : 'QR links queue'}
           </button>
           <button className="btn-ghost action-button !min-h-[3rem]" onClick={bulkWelcome}>
             <Icon name="phone" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />{isArabic ? 'رسالة ترحيب جماعية' : 'Bulk welcome message'}
@@ -264,14 +264,14 @@ export default function ReportsArea() {
           <small className="text-fg-muted block">{isArabic ? 'ترحيب، إنذار، ترقية، تقرير، رابط QR — تُستخدم في كل قوائم الإرسال.' : 'Welcome, warning, promotion, report, QR templates.'}</small>
         </button>
         <button className="nk-content text-right cursor-pointer" onClick={() => setAnnouncementsOpen(true)}>
-          <b className="block text-[.85rem] mb-1">📢 {isArabic ? 'الإعلانات والإشعارات' : 'Announcements'}</b>
+          <b className="block text-[.85rem] mb-1">{isArabic ? 'الإعلانات والإشعارات' : 'Announcements'}</b>
           <small className="text-fg-muted block">{isArabic ? 'إرسال إعلان لكل الطلاب أو طالب محدد مع إشعار فوري.' : 'Broadcast to all students or one, with push.'}</small>
         </button>
       </div>
 
       {/* ── باب واحد لكل تخصيص التقارير (كان استوديو بـ 6 كروت — اتبسّط) ── */}
       <button className="nk-content text-right cursor-pointer w-full mt-4" onClick={() => setStudioKind('session')}>
-        <b className="block text-[.85rem] mb-1">🎛 {isArabic ? 'قوالب التقارير' : 'Report templates'}</b>
+        <b className="block text-[.85rem] mb-1">{isArabic ? 'قوالب التقارير' : 'Report templates'}</b>
         <small className="text-fg-muted block">{isArabic ? 'ستة تقارير جاهزة (الحصة، الأسبوعي، الاختبار، وملخصات المدرس) — عدّل أسطر أي واحد أو ابعتوه زي ما هو.' : 'Six ready reports — edit any of them line by line, or send as-is.'}</small>
       </button>
 

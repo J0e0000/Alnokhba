@@ -16,9 +16,9 @@ import { describeEdgeFunctionError } from '../lib/edgeFunctionErrors'
 import { buildRenewalQueueItem } from '../lib/renewalReceipt'
 
 const STATUS_LABEL = { trial: 'تجربة مجانية', active: 'مشترك فعّال', expired: 'منتهي', cancelled: 'ملغي' }
-const ACTION_LABEL = { extend: 'تفعيل/تمديد', cancel: 'إلغاء اشتراك', verify: 'تأكيد حساب', password_change: 'تغيير كلمة مرور', backup_failed: '⚠️ فشل نسخة احتياطية' }
+const ACTION_LABEL = { extend: 'تفعيل/تمديد', cancel: 'إلغاء اشتراك', verify: 'تأكيد حساب', password_change: 'تغيير كلمة مرور', backup_failed: ' فشل نسخة احتياطية' }
 const ACCOUNT_TYPE_LABEL = { assistant: 'مساعد', teacher: 'مدرّس' }
-const EMAIL_STATUS_LABEL = { sent: '✅ الإيميل اتبعت', failed: '⚠️ فشل إرسال الإيميل', not_sent: '— الإيميل لم يُحاول إرساله' }
+const EMAIL_STATUS_LABEL = { sent: 'الإيميل اتبعت', failed: ' فشل إرسال الإيميل', not_sent: '— الإيميل لم يُحاول إرساله' }
 
 const TABS = [
   ['teachers', 'المدرّسون'],
@@ -459,13 +459,13 @@ export default function AdminDashboard({ onBack }) {
                 <p className="font-bold text-fg text-sm mb-2">تنبيهات تشغيلية</p>
                 <div className="space-y-1.5 text-xs">
                   {opsAlerts.newAccounts.map(({ t, when }) => (
-                    <p key={`new-${t.id}`} className="m-0 text-fg-muted">👤 حساب جديد: <b className="text-fg">{t.full_name || t.email}</b> · {when}</p>
+                    <p key={`new-${t.id}`} className="m-0 text-fg-muted">حساب جديد: <b className="text-fg">{t.full_name || t.email}</b> · {when}</p>
                   ))}
                   {opsAlerts.expiring.map(({ t, daysLeft }) => (
                     <p key={`exp-${t.id}`} className="m-0" style={{ color: 'var(--warn-strong)' }}>⏳ اشتراك <b>{t.full_name || t.email}</b> يقرب من الانتهاء · متبقي {daysLeft} يوم</p>
                   ))}
                   {opsAlerts.expired.map(({ t }) => (
-                    <p key={`x-${t.id}`} className="m-0" style={{ color: 'var(--danger-strong)' }}>🔴 انتهى اشتراك <b>{t.full_name || t.email}</b></p>
+                    <p key={`x-${t.id}`} className="m-0" style={{ color: 'var(--danger-strong)' }}>انتهى اشتراك <b>{t.full_name || t.email}</b></p>
                   ))}
                 </div>
               </div>
@@ -520,7 +520,7 @@ export default function AdminDashboard({ onBack }) {
                       <p className="text-fg-muted text-xs mt-1">
                         <StatusBadge status={effectiveStatus} />
                         {t.is_verified ? (
-                          <span className="text-[var(--ok-strong)] mr-2">· ✅ مفعّل</span>
+                          <span className="text-[var(--ok-strong)] mr-2">· مفعّل</span>
                         ) : (
                           <span className="text-[var(--warn-strong)] mr-2">· ⏳ بانتظار التفعيل</span>
                         )}
@@ -580,9 +580,9 @@ export default function AdminDashboard({ onBack }) {
                     ) : (
                       <div className="flex flex-col sm:flex-row flex-wrap gap-2 items-end">
                         <div className="flex gap-1.5 flex-wrap justify-end">
-                          <button onClick={() => setDetailId(detailId === t.id ? null : t.id)} className="bg-surface-container-high text-fg text-xs font-bold px-2.5 py-1.5 rounded-lg">👁 عرض</button>
+                          <button onClick={() => setDetailId(detailId === t.id ? null : t.id)} className="bg-surface-container-high text-fg text-xs font-bold px-2.5 py-1.5 rounded-lg">عرض</button>
                           {!t.is_admin && (
-                            <button onClick={() => setSupportTarget(t)} className="bg-[var(--warn-bg)] border border-[var(--warn-border)] text-[var(--warn-strong)] text-xs font-bold px-2.5 py-1.5 rounded-lg">🛠️ وصول الدعم</button>
+                            <button onClick={() => setSupportTarget(t)} className="bg-[var(--warn-bg)] border border-[var(--warn-border)] text-[var(--warn-strong)] text-xs font-bold px-2.5 py-1.5 rounded-lg"> وصول الدعم</button>
                           )}
                         </div>
                         <div className="flex gap-1.5 flex-wrap justify-end">
@@ -593,7 +593,7 @@ export default function AdminDashboard({ onBack }) {
                             <button onClick={() => toggleVerify(t.id, true)} className="bg-surface-container-high text-fg text-xs font-bold px-3 py-1.5 rounded-lg">إلغاء التفعيل</button>
                           )}
                           <button onClick={() => openSubscriptionEditor(t)} className="bg-brand-gold/15 text-brand-gold-hover border border-brand-gold/40 text-xs font-bold px-3 py-1.5 rounded-lg">✏️ تحديد الانتهاء</button>
-                          <button onClick={() => changePassword(t)} className="bg-[var(--info-bg)] text-[var(--info-strong)] border border-[var(--info-border)] text-xs font-bold px-3 py-1.5 rounded-lg">🔑 كلمة المرور</button>
+                          <button onClick={() => changePassword(t)} className="bg-[var(--info-bg)] text-[var(--info-strong)] border border-[var(--info-border)] text-xs font-bold px-3 py-1.5 rounded-lg">كلمة المرور</button>
                           <button onClick={() => setCancelTarget(t)} className="bg-[var(--danger-bg)] text-[var(--danger-strong)] border border-[var(--danger-border)] text-xs font-bold px-3 py-1.5 rounded-lg">إلغاء الاشتراك</button>
                         </div>
                       </div>
@@ -638,7 +638,7 @@ export default function AdminDashboard({ onBack }) {
             )}
             {renewalsLoaded && failedRenewals.length > 0 && (
               <div className="mb-3 bg-[var(--warn-bg)] border border-[var(--warn-border)] rounded-xl p-3 text-xs leading-relaxed">
-                <p className="font-bold text-[var(--warn-strong)]">⚠️ فشل إرسال {failedRenewals.length} إيميل تجديد</p>
+                <p className="font-bold text-[var(--warn-strong)]"> فشل إرسال {failedRenewals.length} إيميل تجديد</p>
                 <p className="text-fg-muted mt-1">
                   الإيميل مش ضروري — أبعت «وصل تجديد واتساب» مبراندج لكل عضو بزر «<Icon name="phone" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />وصل واتساب» جنب كل صف
                   (بيوصل على الرقم المسجل بتاريخ التجديد والمدة والانتهاء). ولو لسه عايز الإيميل: اضغط

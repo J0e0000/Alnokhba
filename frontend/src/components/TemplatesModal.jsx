@@ -24,11 +24,11 @@ import { DEFAULT_PRESENT_TEMPLATE, DEFAULT_ABSENT_TEMPLATE } from '../lib/qrPdfW
 const READY_EGYPTIAN = {
   present: DEFAULT_PRESENT_TEMPLATE,
   absent: DEFAULT_ABSENT_TEMPLATE,
-  welcome: 'أهلًا بيك يا {studentName} في عيلة النخبة 🌟\nسعداء جدًا بإنضمامك، وإن شاء الله تكون سنة مليانة نجاح وتفوق.\nأي حاجة محتاجها إحنا معاك في أي وقت 💪',
-  warning: 'تنبيه مهم حضرتك ⚠️\nالطالب وصل لعدد إنذارات كبير في المركز، ولو الاستمرار هيتم منعه مؤقتًا من بوابة الطالب.\nمحتاجين متابعة من حضرتك في البيت، وشكرًا لتعاونكم.',
-  promotion: 'مبروووك! 🎉\nاستحقت الترقية للرتبة الجديدة بمجهودك والتزامك 🔥\nكمّل على البركة — إحنا فخورين بيك.',
-  qrMessage: 'أهلًا يا {studentName} 👋\nدي بوابتك الشخصية في النخبة:\n{link}\nهتتابع منها حضورك ونقاطك ورتبتك كل ما تتقدم. احفظ اللينك عندك ✅',
-  reportTemplate: 'السلام عليكم حضرتك،\nدي خلاصة حصة النهارده:\n• الموضوع: …\n• الواجب: …\n• ملاحظات عن الطالب: …\nشكرًا لمتابعتكم 🌟',
+  welcome: 'أهلًا بيك يا {studentName} في عيلة النخبة\nسعداء جدًا بإنضمامك، وإن شاء الله تكون سنة مليانة نجاح وتفوق.\nأي حاجة محتاجها إحنا معاك في أي وقت',
+  warning: 'تنبيه مهم حضرتك️\nالطالب وصل لعدد إنذارات كبير في المركز، ولو الاستمرار هيتم منعه مؤقتًا من بوابة الطالب.\nمحتاجين متابعة من حضرتك في البيت، وشكرًا لتعاونكم.',
+  promotion: 'مبروووك!\nاستحقت الترقية للرتبة الجديدة بمجهودك والتزامك\nكمّل على البركة — إحنا فخورين بيك.',
+  qrMessage: 'أهلًا يا {studentName}\nدي بوابتك الشخصية في النخبة:\n{link}\nهتتابع منها حضورك ونقاطك ورتبتك كل ما تتقدم. احفظ اللينك عندك',
+  reportTemplate: 'السلام عليكم حضرتك،\nدي خلاصة حصة النهارده:\n• الموضوع: …\n• الواجب: …\n• ملاحظات عن الطالب: …\nشكرًا لمتابعتكم',
 }
 
 export default function TemplatesModal({ open, onClose, settings, onSave }) {
@@ -72,7 +72,7 @@ export default function TemplatesModal({ open, onClose, settings, onSave }) {
   return (
     <Modal open={open} onClose={onClose} title="قوالب رسائل واتساب" wide>
       <p className="text-fg-subtle text-xs mb-3">
-        استخدم اللبنات الجاهزة أو اكتبها يدويًا وسيتم استبدالها تلقائيًا عند الإرسال. لو تركت قالب الحضور/الغياب فاضيًا هيُستخدم النص الافتراضي (بالمصري). زر ✨ بيكتبلك قالب مصري جاهز للإرسال في أي خانة.
+        استخدم اللبنات الجاهزة أو اكتبها يدويًا وسيتم استبدالها تلقائيًا عند الإرسال. لو تركت قالب الحضور/الغياب فاضيًا هيُستخدم النص الافتراضي (بالمصري). زر بيكتبلك قالب مصري جاهز للإرسال في أي خانة.
       </p>
       <form onSubmit={submit} className="space-y-3">
         <TemplateField
@@ -91,7 +91,7 @@ export default function TemplatesModal({ open, onClose, settings, onSave }) {
             ['النقاط', '{pointsLine}'],
             ['موضوع الحصة', '{lessonLine}'],
           ]}
-          hint="تُرسل للطلاب الحاضرين فقط — درجة الامتحان وحالة واجب الطالب (تم الحل ✅ / ناقص ⚠️ / لم يتم ❌) يظهرون تلقائيًا لو متسجلين، وبيختفوا لو مفيش بيانات (من غير سطر فاضي)."
+          hint="تُرسل للطلاب الحاضرين فقط — درجة الامتحان وحالة واجب الطالب (تم الحل / ناقص️ / لم يتم) يظهرون تلقائيًا لو متسجلين، وبيختفوا لو مفيش بيانات (من غير سطر فاضي)."
         />
         <TemplateField
           label="رسالة الغائب (تقرير الغياب)"
@@ -191,7 +191,7 @@ function TemplateField({ label, value, onChange, bricks = [], hint, placeholder,
               ? 'rounded-full px-2.5 py-1 text-[11px] font-extrabold bg-brand-gold text-nk-navy border border-brand-gold'
               : 'rounded-full border border-brand-gold/40 bg-brand-gold/10 px-2.5 py-1 text-[11px] font-extrabold text-brand-gold-hover hover:bg-brand-gold/20'}
           >
-            {armed ? 'متأكد؟ اضغط تاني للاستبدال' : '✨ قالب مصري جاهز'}
+            {armed ? 'متأكد؟ اضغط تاني للاستبدال' : 'قالب مصري جاهز'}
           </button>
         )}
       </div>

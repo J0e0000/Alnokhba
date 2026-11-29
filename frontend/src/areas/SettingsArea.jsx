@@ -186,7 +186,7 @@ export default function SettingsArea() {
         <h3 className="text-[.85rem] font-extrabold mt-0 mb-3">{isArabic ? 'المظهر واللغة وأدوات التطبيق' : 'Appearance, language & tools'}</h3>
         <div className="flex flex-wrap gap-2">
           <button className="nk-wf-ghost" onClick={toggleTheme}>
-            {isDark ? '☀' : '☾'} {isDark ? (isArabic ? 'الوضع الفاتح' : 'Light mode') : (isArabic ? 'الوضع الليلي' : 'Dark mode')}
+            {isDark ? '' : ''} {isDark ? (isArabic ? 'الوضع الفاتح' : 'Light mode') : (isArabic ? 'الوضع الليلي' : 'Dark mode')}
           </button>
           <button className="nk-wf-ghost" onClick={toggleLang}>
             {lang === 'ar' ? 'English' : 'العربية'}
@@ -312,7 +312,7 @@ export default function SettingsArea() {
       {/* Quick settings cards */}
       <div className="grid sm:grid-cols-2 gap-3 mb-4">
         <button className="nk-content text-right cursor-pointer" onClick={() => setSettingsOpen(true)}>
-          <b className="block text-[.85rem] mb-1">⚖ {isArabic ? 'النقاط والرتب والتنبيهات' : 'Points, ranks & alerts'}</b>
+          <b className="block text-[.85rem] mb-1">{isArabic ? 'النقاط والرتب والتنبيهات' : 'Points, ranks & alerts'}</b>
           <small className="text-fg-muted block">{isArabic ? 'نقاط الحضور والتفاعل، رتب النقاط، عتبات الغياب، تفضيلات الإشعارات، ربط المساعد.' : 'Attendance/interaction points, rank tiers, absence thresholds, notifications, assistant link.'}</small>
         </button>
         <button className="nk-content text-right cursor-pointer" onClick={() => setTemplatesOpen(true)}>
@@ -321,7 +321,7 @@ export default function SettingsArea() {
         </button>
         {!isAssistant && (
           <button className="nk-content text-right cursor-pointer" onClick={() => setBrandingOpen(true)}>
-            <b className="block text-[.85rem] mb-1">🎨 {isArabic ? 'هوية المركز' : 'Center branding'}</b>
+            <b className="block text-[.85rem] mb-1">{isArabic ? 'هوية المركز' : 'Center branding'}</b>
             <small className="text-fg-muted block">{isArabic ? 'اسم المدرس، اسم المركز، الشعار، الألوان.' : 'Teacher name, center name, logo, palette.'}</small>
           </button>
         )}
@@ -338,7 +338,7 @@ export default function SettingsArea() {
               import('../demo/demoClient').then((m) => m.resetDemoData())
             }
           }}>
-            <b className="block text-[.85rem] mb-1">♻ {isArabic ? 'إعادة تعيين البيئة التجريبية' : 'Reset demo data'}</b>
+            <b className="block text-[.85rem] mb-1">{isArabic ? 'إعادة تعيين البيئة التجريبية' : 'Reset demo data'}</b>
             <small className="text-fg-muted block">{isArabic ? 'إرجاع بيانات العرض لأصلها.' : 'Restore the demo seed data.'}</small>
           </button>
         )}

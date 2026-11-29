@@ -595,7 +595,7 @@ export default function PublicQRPage() {
     return (
       <Shell>
         <div style={errorCard}>
-          <div style={errorIcon}>🔒</div>
+          <div style={errorIcon}></div>
           <h2 style={errorTitle}>الرابط غير متاح</h2>
           <p style={errorDesc}>هذا الرابط غير صالح أو تم إلغاؤه. تواصل مع المدرس للحصول على رابط جديد.</p>
         </div>
@@ -609,7 +609,7 @@ export default function PublicQRPage() {
     return (
       <Shell>
         <div style={errorCard}>
-          <div style={errorIcon}>⚠️</div>
+          <div style={errorIcon}></div>
           <h2 style={errorTitle}>حدث خطأ</h2>
           <p style={errorDesc}>{errorMsg || 'حدث خطأ أثناء التحميل. حاول مرة أخرى.'}</p>
         </div>
@@ -680,7 +680,7 @@ export default function PublicQRPage() {
         <div style={statRow}>
           <StatPill label="النقاط" value={student.points ?? 0} />
           <StatPill label="الحضور" value={student.attendance_status || 'لم يرصد'} />
-          {streak > 0 && <StatPill label="تتابع الحضور" value={`${streak} حصص 🔥`} />}
+          {streak > 0 && <StatPill label="تتابع الحضور" value={`${streak} حصص`} />}
         </div>
         {accessStatus && (
           <div style={{
@@ -693,7 +693,7 @@ export default function PublicQRPage() {
             background: accessStatus.paymentStatus === 'partial' ? 'rgba(255,215,0,0.15)' : accessStatus.paymentStatus === 'paid' ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
             color: accessStatus.paymentStatus === 'partial' ? GOLD : accessStatus.paymentStatus === 'paid' ? '#86EFAC' : '#FCA5A5',
           }}>
-            {accessStatus.blockedByWarnings ? `⛔ ممنوع الدخول بعد ${accessStatus.warnings} إنذارات` : accessStatus.entryAllowed ? `✅ مسموح بالدخول` : `⚠ الدفع مطلوب — المتبقي ${Math.max(0, Number(accessStatus.lessonPrice || 0) - Number(accessStatus.totalPaid || 0))} ج.م`}
+            {accessStatus.blockedByWarnings ? `ممنوع الدخول بعد ${accessStatus.warnings} إنذارات` : accessStatus.entryAllowed ? `مسموح بالدخول` : `الدفع مطلوب — المتبقي ${Math.max(0, Number(accessStatus.lessonPrice || 0) - Number(accessStatus.totalPaid || 0))} ج.م`}
           </div>
         )}
       </div>
@@ -737,7 +737,7 @@ export default function PublicQRPage() {
             <InfoLine label="حالة الواجب النهائية" value={lesson.homework_status || 'لم يرصد'} />
             {lesson.lesson_topic && <InfoLine label="موضوع الدرس" value={lesson.lesson_topic} />}
             {lesson.homework_text && <InfoLine label="الواجب" value={lesson.homework_text} />}
-            {lesson.video_link && <a href={lesson.video_link} target="_blank" rel="noreferrer" style={{ ...goldBtn, display: 'inline-block', textDecoration: 'none', textAlign: 'center', marginTop: 8 }}>🎥 مشاهدة فيديو الحصة</a>}
+            {lesson.video_link && <a href={lesson.video_link} target="_blank" rel="noreferrer" style={{ ...goldBtn, display: 'inline-block', textDecoration: 'none', textAlign: 'center', marginTop: 8 }}>مشاهدة فيديو الحصة</a>}
           </div>
         )) : <EmptyLine text="لا يوجد سجل حصة حتى الآن" />}
       </SectionCard>
@@ -882,7 +882,7 @@ export default function PublicQRPage() {
                 {parentPushMessage && <p style={{ ...feedMsg, color: parentPushMessage.startsWith('تم تفعيل') ? '#86EFAC' : GOLD }}>{parentPushMessage}</p>}
               </>
             )}
-            {parentPushEnabled && <p style={{ ...feedMsg, color: '#86EFAC', marginTop: 8 }}>✅ إشعارات المتصفح مفعّلة لهذا الطالب على هذا الجهاز.</p>}
+            {parentPushEnabled && <p style={{ ...feedMsg, color: '#86EFAC', marginTop: 8 }}>إشعارات المتصفح مفعّلة لهذا الطالب على هذا الجهاز.</p>}
           </>
         )}
       </SectionCard>
@@ -891,7 +891,7 @@ export default function PublicQRPage() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
         {whatsappNumber && (
           <button onClick={handleWhatsAppTeacher} style={whatsappBtn}>
-            💬 تواصل مع المستر
+            تواصل مع المستر
           </button>
         )}
         <button onClick={handleDownloadReport} style={outlineBtn} disabled={downloading}>

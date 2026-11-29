@@ -223,7 +223,7 @@ export default function ReportTab({ groupId, lesson, lessonOpen, lessonCompleted
           <div className="flex flex-wrap gap-1.5 mt-3">
             {topStudents.map((s, i) => (
               <span key={s.id} className="nk-pill nk-pill-gold">
-                {['🥇', '🥈', '🥉'][i]} {s.name} · {s.points} {isArabic ? 'نقطة' : 'pts'}
+                {['', '', ''][i]} {s.name} · {s.points} {isArabic ? 'نقطة' : 'pts'}
               </span>
             ))}
           </div>
@@ -255,7 +255,7 @@ export default function ReportTab({ groupId, lesson, lessonOpen, lessonCompleted
           </label>
           <div className="flex flex-wrap gap-2 items-center">
             <button className="btn-gold action-button !min-h-[3rem]" disabled={saving || !dirty} onClick={save}>
-              💾 {saving ? (isArabic ? 'جاري الحفظ...' : 'Saving...') : isArabic ? 'حفظ بيانات الحصة' : 'Save session data'}
+              {saving ? (isArabic ? 'جاري الحفظ...' : 'Saving...') : isArabic ? 'حفظ بيانات الحصة' : 'Save session data'}
             </button>
             {dirty && <span className="text-[.68rem] font-extrabold" style={{ color: 'var(--warn)' }}>{isArabic ? 'تغييرات غير محفوظة' : 'Unsaved changes'}</span>}
           </div>
@@ -313,7 +313,7 @@ export default function ReportTab({ groupId, lesson, lessonOpen, lessonCompleted
                   <small>{counts.total} · {isArabic ? 'رسالة حسب حالة كل طالب' : 'message per student status'}</small>
                 </button>
                 <button role="menuitem" disabled={counts.total === 0} onClick={() => openQueue('manual')}>
-                  <span>☰ {isArabic ? 'تحديد يدوي' : 'Manual selection'}</span>
+                  <span>{isArabic ? 'تحديد يدوي' : 'Manual selection'}</span>
                   <small>{isArabic ? 'اخترهم واحدًا واحدًا' : 'Pick students one by one'}</small>
                 </button>
               </div>

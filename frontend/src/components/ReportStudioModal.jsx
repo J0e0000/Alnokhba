@@ -249,7 +249,7 @@ export default function ReportStudioModal({
     onBell({ title, body })
   }
 
-  // 📄 تحميل التقرير PDF: نفس النص المعروض — ملف A4 بهوية النخبة الرسمية
+  // تحميل التقرير PDF: نفس النص المعروض — ملف A4 بهوية النخبة الرسمية
   // (كحلي + ذهبي + Cairo + ترويسة «النخبة») جاهز للطباعة أو الأرشفة.
   const [pdfBusy, setPdfBusy] = useState(false)
   const downloadTextPdf = async (text) => {
@@ -351,7 +351,7 @@ export default function ReportStudioModal({
             />
           </label>
           <button type="button" className="btn-navy action-button !min-h-[2.9rem] w-full" disabled={!dirty} onClick={save}>
-            💾 {isArabic ? 'حفظ القالب' : 'Save template'}
+            {isArabic ? 'حفظ القالب' : 'Save template'}
           </button>
         </div>
 
@@ -418,7 +418,7 @@ export default function ReportStudioModal({
 
           {kind === 'followup' && previewBox(followUpData?.text, followUpData?.stats.followups.length
             ? (isArabic ? `${followUpData.stats.followups.length} طلاب اتكشفوا من القواعد الحقيقية (غياب متكرر / واجب / تراجع درجات / إنذارات).` : 'Detected by real rules only.')
-            : (isArabic ? 'مفيش حد محتاج متابعة حاليًا حسب نفس القواعد 👍' : 'Nobody needs follow-up right now 👍'))}
+            : (isArabic ? 'مفيش حد محتاج متابعة حاليًا حسب نفس القواعد' : 'Nobody needs follow-up right now'))}
 
           {/* الأفعال */}
           <div className="flex flex-wrap gap-2 mt-3">
@@ -455,10 +455,10 @@ export default function ReportStudioModal({
                     ⧉ {isArabic ? 'نسخ التقرير' : 'Copy report'}
                   </button>
                   <button type="button" className="btn-ghost action-button !min-h-[2.9rem] flex-1" disabled={!hasContent} onClick={() => saveToBell(out)}>
-                    🔔 {isArabic ? 'حفظ في التنبيهات' : 'Save to notifications'}
+                    {isArabic ? 'حفظ في التنبيهات' : 'Save to notifications'}
                   </button>
                   <button type="button" className="btn-gold action-button !min-h-[2.9rem] flex-1" disabled={!hasContent || pdfBusy} onClick={() => downloadTextPdf(out)} title={isArabic ? 'تحميل التقرير PDF بالهوية الرسمية' : 'Download the report as a branded PDF'}>
-                    {pdfBusy ? (isArabic ? '… جاري التجهيز' : 'Preparing…') : `📄 ${isArabic ? 'تحميل PDF' : 'Download PDF'}`}
+                    {pdfBusy ? (isArabic ? '… جاري التجهيز' : 'Preparing…') : `${isArabic ? 'تحميل PDF' : 'Download PDF'}`}
                   </button>
                 </>
               )

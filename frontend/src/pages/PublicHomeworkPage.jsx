@@ -187,7 +187,7 @@ export default function PublicHomeworkPage() {
     return (
       <Shell centerName={centerName}>
         <div style={card}>
-          <div style={bigIcon}>🔒</div>
+          <div style={bigIcon}></div>
           <h2 style={title}>الرابط غير متاح</h2>
           <p style={desc}>الواجبات دي مش موجودة أو الرابط قديم/اتقفل. اطلب لينك جديد من المدرس.</p>
         </div>
@@ -198,7 +198,7 @@ export default function PublicHomeworkPage() {
     return (
       <Shell centerName={centerName}>
         <div style={card}>
-          <div style={bigIcon}>⚠️</div>
+          <div style={bigIcon}></div>
           <h2 style={title}>حدث خطأ</h2>
           <p style={desc}>{errorMsg || 'حاول مرة أخرى.'}</p>
           <button style={primaryBtn} onClick={() => { setState('loading'); load() }}>إعادة المحاولة</button>
@@ -221,7 +221,7 @@ export default function PublicHomeworkPage() {
         <button style={backBtn} onClick={() => { setOpenTaskId(null); setSubmitError('') }}>→ رجوع للواجبات</button>
 
         <div style={headerCard}>
-          <div style={hwBadge}>📝 {openTask.title}</div>
+          <div style={hwBadge}>{openTask.title}</div>
           {openTask.description && <p style={desc}>{openTask.description}</p>}
           <p style={meta}>
             {questions.length} سؤال · إجمالي {Number(openTask.max_score) || questions.length} درجة
@@ -275,7 +275,7 @@ export default function PublicHomeworkPage() {
                 {busy ? 'جاري التصحيح...' : `تسليم الواجب ✓ (${answered}/${questions.length})`}
               </button>
               <p style={{ ...hint, textAlign: 'center', margin: '8px 0 0' }}>
-                ⚠️ التسليم مرة واحدة بس — بعد ما تدوس تسليم مفيش إعادة ولا تعديل.
+️ التسليم مرة واحدة بس — بعد ما تدوس تسليم مفيش إعادة ولا تعديل.
               </p>
               {submitError && <p style={{ ...errorText, textAlign: 'center' }}>{submitError}</p>}
             </div>
@@ -289,7 +289,7 @@ export default function PublicHomeworkPage() {
   return (
     <Shell centerName={centerName}>
       <div style={headerCard}>
-        <div style={hwBadge}>📚 صفحة الواجبات</div>
+        <div style={hwBadge}>صفحة الواجبات</div>
         {/* Task 44g إصلاح تباين: العنوان كان NAVY على خلفية NAVY (شبه مخفي في الصورة) —
             الهيدر الملاكي دايمًا غامق فلازم اللون أبيض ثابت في الوضعين */}
         <h1 style={titleLight}>واجبات {student.name || 'الطالب'}</h1>
@@ -299,7 +299,7 @@ export default function PublicHomeworkPage() {
 
       {tasks.length === 0 && simpleTasks.length === 0 && (
         <div style={card}>
-          <div style={bigIcon}>🎉</div>
+          <div style={bigIcon}></div>
           <h2 style={title}>مفيش واجبات حالية</h2>
           <p style={desc}>لحد ما المستر ينزل واجب جديد — ساعتها هيظهر هنا على طول.</p>
         </div>
@@ -369,7 +369,7 @@ function ResultView({ task, sub }) {
   return (
     <>
       <div style={{ ...card, textAlign: 'center' }}>
-        <div style={hwBadge}>✅ التسليم وصل — الدرجة اتحفظت</div>
+        <div style={hwBadge}>التسليم وصل — الدرجة اتحفظت</div>
         <div style={scoreRing(pct)}>
           <div style={scoreInner}>
             <b style={{ fontSize: 30, color: NAVY }}>{Number(sub.score)}<small style={{ fontSize: 15, color: '#64748B' }}> / {Number(sub.max_score)}</small></b>
@@ -388,7 +388,7 @@ function ResultView({ task, sub }) {
       {/* فيديو الشرح — مقفول قبل التسليم، مفتوح هنا فقط (السيرفر هو اللي بيبعته) */}
       {task.video_url && (
         <div style={{ ...card, borderColor: 'rgba(166,87,0,.5)' }}>
-          <b style={{ color: GOLD, display: 'block', marginBottom: 8 }}>🎬 فيديو شرح الواجب — اتفتح ليك بعد ما سلّمت</b>
+          <b style={{ color: GOLD, display: 'block', marginBottom: 8 }}>فيديو شرح الواجب — اتفتح ليك بعد ما سلّمت</b>
           <a href={task.video_url} target="_blank" rel="noopener noreferrer" style={videoBtn}>افتح الفيديو ↗</a>
         </div>
       )}

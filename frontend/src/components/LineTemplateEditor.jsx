@@ -204,7 +204,7 @@ export default function LineTemplateEditor({ value, onChange, bricks = [], ready
               ? 'rounded-full px-2.5 py-1 text-[11px] font-extrabold bg-brand-gold text-nk-navy border border-brand-gold'
               : 'rounded-full border border-brand-gold/40 bg-brand-gold/10 px-2.5 py-1 text-[11px] font-extrabold text-brand-gold-hover hover:bg-brand-gold/20'}
           >
-            {armed ? 'متأكد؟ اضغط تاني للاستبدال' : '✨ قالب جاهز'}
+            {armed ? 'متأكد؟ اضغط تاني للاستبدال' : 'قالب جاهز'}
           </button>
         )}
       </div>

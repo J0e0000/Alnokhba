@@ -84,7 +84,7 @@ export default function InteractionHomeworkTab({ groupId, lessonOpen, editingPas
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <input
           className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[180px]"
-          placeholder={isArabic ? '🔍 بحث بالاسم أو الكود...' : 'Search name / code...'}
+          placeholder={isArabic ? 'بحث بالاسم أو الكود...' : 'Search name / code...'}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label={isArabic ? 'بحث' : 'Search'}

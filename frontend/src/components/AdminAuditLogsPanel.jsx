@@ -2,32 +2,32 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 
 const ACTION_LABEL = {
-  support_access_started: '🛠️ فتح وصول دعم',
+  support_access_started: ' فتح وصول دعم',
   support_access_ended: '⏏ إنهاء وصول دعم',
   support_insert_students: '➕ إضافة طالب (وصول دعم)',
   support_update_students: '✏️ تعديل طالب (وصول دعم)',
-  support_delete_students: '🗑️ حذف طالب (وصول دعم)',
+  support_delete_students: ' حذف طالب (وصول دعم)',
   support_insert_attendance_records: '➕ رصد حضور (وصول دعم)',
   support_update_attendance_records: '✏️ تعديل حضور (وصول دعم)',
-  team_created: '👥 إنشاء فريق',
-  team_updated: '👥 تعديل فريق',
-  team_deleted: '👥 حذف فريق',
-  team_members_added: '👥 إضافة أعضاء فريق',
-  team_member_removed: '👥 إزالة عضو من فريق',
-  backup_completed: '💾 اكتمال نسخة احتياطية',
-  backup_completed_partial: '💾 اكتمال نسخة جزئية',
-  backup_failed: '⚠️ فشل نسخة احتياطية',
-  backup_deleted: '🗑️ حذف نسخة احتياطية',
-  backup_deleted_retention: '🗑️ حذف تلقائي (سياسة الاحتفاظ)',
-  backup_schedule_updated: '⚙️ تحديث إعدادات النسخ',
-  restore_applied: '♻️ استعادة بيانات',
-  confirm_account: '✅ تأكيد حساب',
-  set_password: '🔑 تغيير كلمة مرور',
-  renew_subscription: '🔄 تجديد اشتراك',
-  disable_user: '⛔ تعطيل حساب',
+  team_created: 'إنشاء فريق',
+  team_updated: 'تعديل فريق',
+  team_deleted: 'حذف فريق',
+  team_members_added: 'إضافة أعضاء فريق',
+  team_member_removed: 'إزالة عضو من فريق',
+  backup_completed: 'اكتمال نسخة احتياطية',
+  backup_completed_partial: 'اكتمال نسخة جزئية',
+  backup_failed: ' فشل نسخة احتياطية',
+  backup_deleted: ' حذف نسخة احتياطية',
+  backup_deleted_retention: ' حذف تلقائي (سياسة الاحتفاظ)',
+  backup_schedule_updated: ' تحديث إعدادات النسخ',
+  restore_applied: ' استعادة بيانات',
+  confirm_account: 'تأكيد حساب',
+  set_password: 'تغيير كلمة مرور',
+  renew_subscription: 'تجديد اشتراك',
+  disable_user: 'تعطيل حساب',
   enable_user: '▶️ إعادة تفعيل حساب',
   backup_download: '⬇️ تنزيل نسخة احتياطية',
-  rate_limit_block: '🚫 حظر مؤقت (كثرة عمليات)',
+  rate_limit_block: 'حظر مؤقت (كثرة عمليات)',
 }
 
 /**
@@ -85,7 +85,7 @@ export default function AdminAuditLogsPanel({ teams, showToast }) {
       <div className="bg-surface border border-outline rounded-xl p-4">
         <div className="flex items-center justify-between gap-3 mb-3">
           <div>
-            <h2 className="font-black text-fg">🛡️ سجل التدقيق</h2>
+            <h2 className="font-black text-fg"> سجل التدقيق</h2>
             <p className="text-fg-muted text-xs mt-1">
               سجل دائم للإضافة فقط — لا يمكن تعديله أو حذفه حتى من الأدمن. يشمل وصول الدعم وكل عمليات النسخ والفرق والاستعادة.
             </p>

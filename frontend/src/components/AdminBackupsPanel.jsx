@@ -155,7 +155,7 @@ export default function AdminBackupsPanel({ showToast }) {
         pollRef.current = null
         setActiveBackupId(null)
         if (row.status === 'SUCCESS' || row.status === 'PARTIAL') {
-          showToast?.(`اكتملت النسخة الاحتياطية ${row.status === 'PARTIAL' ? '(جزئية)' : 'بنجاح'} ✅`, 'success')
+          showToast?.(`اكتملت النسخة الاحتياطية ${row.status === 'PARTIAL' ? '(جزئية)' : 'بنجاح'}`, 'success')
         } else if (row.status === 'FAILED') {
           showToast?.('فشلت النسخة الاحتياطية — راجع التفاصيل بالأسفل', 'error')
         }
@@ -299,7 +299,7 @@ export default function AdminBackupsPanel({ showToast }) {
   if (setupMissing) {
     return (
       <div className="bg-[var(--warn-bg)] border border-[var(--warn-border)] rounded-xl p-5 text-sm text-[var(--warn-strong)] leading-relaxed">
-        <p className="font-black mb-2">⚙️ خطوة إعداد مطلوبة (مرة واحدة)</p>
+        <p className="font-black mb-2"> خطوة إعداد مطلوبة (مرة واحدة)</p>
         <p className="mb-2">نظام النسخ الاحتياطي محتاج تشغيل <span className="font-bold font-mono">migration_036_admin_backup_teams_support.sql</span> في Supabase SQL Editor، ونشر <span className="font-bold font-mono">Edge Function: admin-backup</span> من مجلد supabase/functions.</p>
         <p className="text-xs text-[var(--warn-strong)]">بعد التشغيل، ارجع لهذا التاب — كل حاجة هتشتغل تلقائيًا (الجدولة الأسبوعية الجمعة 22:00 بتوقيت القاهرة).</p>
       </div>
@@ -340,9 +340,9 @@ export default function AdminBackupsPanel({ showToast }) {
       {/* ── الدالة غير منشورة: إرشاد تجهيز دائم (بدل انتظار الخطأ بعد الضغط) ── */}
       {edgeState === 'missing' && (
         <div className="bg-[var(--warn-bg)] border-2 border-[var(--warn-border)] rounded-xl p-4">
-          <p className="font-black text-[var(--warn-strong)] text-sm mb-1">⚙️ خطوة أخيرة لتفعيل النسخ الاحتياطي — نشر الدالة (Edge Function)</p>
+          <p className="font-black text-[var(--warn-strong)] text-sm mb-1"> خطوة أخيرة لتفعيل النسخ الاحتياطي — نشر الدالة (Edge Function)</p>
           <p className="text-xs text-[var(--warn-strong)] leading-relaxed mb-3">
-            قاعدة البيانات والإعدادات جاهزة ✅ — المتبقّي نشر دالة <span className="font-mono font-bold">admin-backup</span> فقط، وبدونها لن تعمل الأزرار أعلاه.
+            قاعدة البيانات والإعدادات جاهزة — المتبقّي نشر دالة <span className="font-mono font-bold">admin-backup</span> فقط، وبدونها لن تعمل الأزرار أعلاه.
           </p>
           <ol className="text-xs text-[var(--warn-strong)] space-y-1.5 list-decimal list-inside mb-3">
             <li>افتح مشروعك في supabase.com ← <span className="font-bold">Edge Functions ← Create a new function</span></li>
@@ -365,7 +365,7 @@ export default function AdminBackupsPanel({ showToast }) {
         <div className="bg-[var(--danger-bg)] border border-[var(--danger-border)] rounded-xl p-4">
           <div className="flex flex-wrap justify-between items-center gap-3">
             <div className="min-w-0">
-              <p className="font-black text-[var(--danger-strong)] text-sm">⚠️ فشلت النسخة الاحتياطية</p>
+              <p className="font-black text-[var(--danger-strong)] text-sm"> فشلت النسخة الاحتياطية</p>
               <p className="text-xs text-[var(--danger-strong)] mt-1">
                 {fmtDate(latestFailed.created_at)} · المحاولات: {latestFailed.retry_count}
                 {latestFailed.error_message && <span className="block truncate mt-0.5" title={latestFailed.error_message}>السبب: {latestFailed.error_message}</span>}
@@ -390,11 +390,11 @@ export default function AdminBackupsPanel({ showToast }) {
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
             <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${settings?.schedule_enabled ? 'bg-[var(--ok-bg)] text-[var(--ok-strong)]' : 'bg-surface-container-high text-fg-muted'}`}>
-              {settings?.schedule_enabled ? '🟢 الجدولة مفعّلة' : '⚪ الجدولة متوقفة'}
+              {settings?.schedule_enabled ? 'الجدولة مفعّلة' : 'الجدولة متوقفة'}
             </span>
             {edgeState !== 'missing' && (
               <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${edgeState === 'ready' ? 'bg-[var(--ok-bg)] text-[var(--ok-strong)]' : 'bg-surface-container-high text-fg-muted'}`}>
-                {edgeState === 'ready' ? '🟢 دالة النسخ منشورة' : edgeState === 'checking' ? '⏳ جاري فحص دالة النسخ...' : '⚪ تعذّر فحص دالة النسخ'}
+                {edgeState === 'ready' ? 'دالة النسخ منشورة' : edgeState === 'checking' ? '⏳ جاري فحص دالة النسخ...' : 'تعذّر فحص دالة النسخ'}
               </span>
             )}
           </div>
@@ -417,13 +417,13 @@ export default function AdminBackupsPanel({ showToast }) {
 
         <div className="flex flex-wrap gap-2">
           <button onClick={createNow} disabled={creating || !!activeRunning} className="bg-brand-gold hover:bg-brand-gold-hover disabled:opacity-50 text-brand-navy font-black px-4 py-2 rounded-lg text-sm">
-            {creating ? 'جاري البدء...' : '⚡ إنشاء نسخة الآن'}
+            {creating ? 'جاري البدء...' : 'إنشاء نسخة الآن'}
           </button>
           <button onClick={() => latest && download(latest)} disabled={!latest} className="bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 text-white font-bold px-4 py-2 rounded-lg text-sm">
             ⬇ تنزيل آخر نسخة
           </button>
           <button onClick={() => latest && openRestore(latest)} disabled={!latest} className="bg-[var(--info-bg)] border border-[var(--info-border)] text-[var(--info-strong)] hover:opacity-90 disabled:opacity-40 font-bold px-4 py-2 rounded-lg text-sm">
-            ♻ استعادة / استرداد
+            استعادة / استرداد
           </button>
         </div>
       </div>
@@ -489,7 +489,7 @@ export default function AdminBackupsPanel({ showToast }) {
       {/* ── إعدادات الجدولة والاحتفاظ ── */}
       {scheduleDraft && (
         <div className="bg-surface border border-outline rounded-xl p-4">
-          <h3 className="font-black text-fg text-sm mb-3">⚙️ إعدادات الجدولة والاحتفاظ</h3>
+          <h3 className="font-black text-fg text-sm mb-3"> إعدادات الجدولة والاحتفاظ</h3>
           <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
             <label className="text-xs font-bold text-fg-muted">
               تشغيل الجدولة الأسبوعية
@@ -553,7 +553,7 @@ export default function AdminBackupsPanel({ showToast }) {
       </Modal>
 
       {/* ── معالج الاستعادة ── */}
-      <Modal open={restoreOpen} onClose={() => setRestoreOpen(false)} title="♻ استعادة بيانات من نسخة احتياطية">
+      <Modal open={restoreOpen} onClose={() => setRestoreOpen(false)} title="استعادة بيانات من نسخة احتياطية">
         <div className="space-y-4">
           {restoreBusy && <div className="text-sm text-fg-muted bg-surface-container border border-outline rounded-lg p-3">⏳ جاري تحليل النسخة ومقارنة البيانات...</div>}
 
@@ -617,7 +617,7 @@ export default function AdminBackupsPanel({ showToast }) {
                     <label className="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" checked={restoreStrategy === 'skip'} onChange={() => setRestoreStrategy('skip')} /><span>تخطّي الموجود (آمن — يضيف الجديد فقط)</span></label>
                     <label className="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" checked={restoreStrategy === 'overwrite'} onChange={() => setRestoreStrategy('overwrite')} /><span className="text-[var(--warn-strong)] font-bold">استبدال المتعارض ببيانات النسخة</span></label>
                   </div>
-                  <p className="text-[11px] text-fg-muted mt-2 leading-relaxed">🔒 الاستعادة لا تحذف أي بيانات نهائيًا ولا تلمس بيانات مستخدمين آخرين، وكل صف بمعرّف موجود بيتسجل إما "تخطي" أو "تحديث" — أبدًا لا حذف.</p>
+                  <p className="text-[11px] text-fg-muted mt-2 leading-relaxed">الاستعادة لا تحذف أي بيانات نهائيًا ولا تلمس بيانات مستخدمين آخرين، وكل صف بمعرّف موجود بيتسجل إما "تخطي" أو "تحديث" — أبدًا لا حذف.</p>
                 </div>
               )}
 
@@ -632,7 +632,7 @@ export default function AdminBackupsPanel({ showToast }) {
                   <>
                     <button onClick={() => setRestoreStep('teacher')} className="flex-1 bg-surface-container-high text-fg font-bold py-2.5 rounded-lg text-sm">رجوع</button>
                     <button disabled={!restoreBlocks.length || restoreBusy} onClick={applyRestore} className="flex-1 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 text-white font-black py-2.5 rounded-lg text-sm">
-                      {restoreStrategy === 'overwrite' ? '⚠ تأكيد الاستعادة (مع الاستبدال)' : 'تأكيد الاستعادة الآمنة'}
+                      {restoreStrategy === 'overwrite' ? 'تأكيد الاستعادة (مع الاستبدال)' : 'تأكيد الاستعادة الآمنة'}
                     </button>
                   </>
                 )}
@@ -642,7 +642,7 @@ export default function AdminBackupsPanel({ showToast }) {
 
           {!restoreBusy && restoreStep === 'result' && (
             <div className="space-y-3">
-              <p className="text-sm font-black text-[var(--ok-strong)]">✅ تمت الاستعادة بنجاح — ملخص العملية:</p>
+              <p className="text-sm font-black text-[var(--ok-strong)]">تمت الاستعادة بنجاح — ملخص العملية:</p>
               <div className="max-h-64 overflow-y-auto space-y-1.5 text-xs">
                 {Object.entries(restoreResult || {}).map(([table, r]) => (
                   <div key={table} className="bg-surface-container border border-outline rounded-lg px-3 py-2">

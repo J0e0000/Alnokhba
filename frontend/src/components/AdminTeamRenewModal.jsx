@@ -8,7 +8,7 @@ import { normalizeEgyptianPhone } from '../lib/helpers'
 const STATUS_LABEL = { trial: 'تجربة', active: 'فعّال', expired: 'منتهي', cancelled: 'ملغي' }
 
 /**
- * 🔄 تجديد اشتراك فريق كامل دفعة واحدة (Task 44j، وصول واتساب في 44l).
+ * تجديد اشتراك فريق كامل دفعة واحدة (Task 44j، وصول واتساب في 44l).
  * وضعان: تاريخ انتهاء موحّد لكل الأعضاء («اشتراكه هيخلص يوم ١/١٠ يبقى كل
  * التيم نفس الكلام»)، أو تمديد بالأيام يُحسب لكل عضو من أقصى(الآن، انتهاؤه
  * الحالي) — نفس قاعدة التجديد الفردي. الحفظ أولًا على السيرفر → صف سجل دائم
@@ -121,7 +121,7 @@ export default function AdminTeamRenewModal({ open, team, members, onClose, show
   }
 
   return (
-    <Modal open={open} onClose={saving ? undefined : onClose} title={`🔄 تجديد اشتراك الفريق — ${team?.name || ''}`} wide>
+    <Modal open={open} onClose={saving ? undefined : onClose} title={`تجديد اشتراك الفريق — ${team?.name || ''}`} wide>
       <div className="space-y-4">
         {loading ? (
           <p className="text-fg-muted text-sm text-center py-4">جاري تحميل أعضاء الفريق...</p>
@@ -134,11 +134,11 @@ export default function AdminTeamRenewModal({ open, team, members, onClose, show
                 <p className="font-bold text-fg">{result.summary || 'نتيجة التجديد'}</p>
                 <p className="text-fg-muted">
                   ✓ اتجدد: <b className="text-[var(--ok-strong)]">{result.renewed?.length ?? 0}</b>
-                  {result.failures?.length > 0 && <> · ⚠️ فشل: <b className="text-[var(--warn-strong)]">{result.failures.length}</b></>}
+                  {result.failures?.length > 0 && <> ·️ فشل: <b className="text-[var(--warn-strong)]">{result.failures.length}</b></>}
                   {result.email && <> · الإيميلات: <b>{result.email.sent}</b> وصل / <b>{result.email.failed?.length ?? 0}</b> فشل</>}
                 </p>
                 {result.failures?.map((f) => (
-                  <p key={f.id} className="text-[var(--warn-strong)]">⚠️ {f.name}: {f.error}</p>
+                  <p key={f.id} className="text-[var(--warn-strong)]"> {f.name}: {f.error}</p>
                 ))}
                 {result.email?.failed?.map((f, i) => (
                   <p key={i} className="text-[var(--warn-strong)]">✉️ {f.name}: {f.error}</p>
@@ -150,9 +150,9 @@ export default function AdminTeamRenewModal({ open, team, members, onClose, show
                 أو نسخ الوصول بدون إعادة التجديد نفسه. */}
             {result?.renewed?.length > 0 && receiptItems.length > 0 && (
               <div className="border rounded-xl p-3 text-xs space-y-2" style={{ borderColor: 'rgba(37,211,102,.35)', background: 'rgba(37,211,102,.07)' }}>
-                <p className="font-bold text-fg">🧾 وصول واتساب — وصل تجديد مبراندج لكل عضو ({receiptItems.length})</p>
+                <p className="font-bold text-fg">وصول واتساب — وصل تجديد مبراندج لكل عضو ({receiptItems.length})</p>
                 {receiptNoPhone.length > 0 && (
-                  <p className="text-[var(--warn-strong)]">⚠️ بدون رقم مسجل ({receiptNoPhone.length}): {receiptNoPhone.map((m) => m.name).join('، ')} — حدّث أرقامهم من ملفاتهم ثم أرسل من سجل التجديدات.</p>
+                  <p className="text-[var(--warn-strong)]"> بدون رقم مسجل ({receiptNoPhone.length}): {receiptNoPhone.map((m) => m.name).join('، ')} — حدّث أرقامهم من ملفاتهم ثم أرسل من سجل التجديدات.</p>
                 )}
                 <pre className="whitespace-pre-line bg-surface-container rounded-lg p-2.5 leading-6 text-[11px] m-0 text-fg-subtle max-h-44 overflow-y-auto">{receiptItems[0].message}{receiptItems.length > 1 && `\n… وباقي ${receiptItems.length - 1} عضو بنفس الشكل`}</pre>
                 <div className="flex flex-wrap gap-2">
@@ -247,7 +247,7 @@ export default function AdminTeamRenewModal({ open, team, members, onClose, show
               <label className="flex items-end gap-2 text-sm font-bold text-fg pb-1">
                 <input type="checkbox" checked={sendWhatsApp} onChange={(e) => setSendWhatsApp(e.target.checked)}
                   className="w-4 h-4 accent-[#25D366]" disabled={saving} />
-                🧾 وصل واتساب بعد التجديد
+                وصل واتساب بعد التجديد
                 <span className="text-[10px] font-normal text-fg-muted">(على الرقم المسجل لكل عضو)</span>
               </label>
             </div>
@@ -255,7 +255,7 @@ export default function AdminTeamRenewModal({ open, team, members, onClose, show
               <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)}
                 className="w-4 h-4 accent-[var(--brand-gold,#D4AF37)]" disabled={saving} />
               إرسال إيميل أيضًا (اختياري)
-              <span className="text-[10px] font-normal text-fg-muted">(يحتاج ⚙️ إعدادات البريد — الوصل عالواتساب مش محتاج حاجة)</span>
+              <span className="text-[10px] font-normal text-fg-muted">(يحتاج️ إعدادات البريد — الوصل عالواتساب مش محتاج حاجة)</span>
             </label>
 
             <p className="text-[11px] text-fg-muted bg-surface-container border border-outline rounded-lg px-3 py-2">
@@ -271,7 +271,7 @@ export default function AdminTeamRenewModal({ open, team, members, onClose, show
               </button>
               <button onClick={submit} disabled={saving || loading || !rows.length}
                 className="flex-1 bg-brand-gold hover:bg-brand-gold-hover text-brand-navy font-black py-2.5 rounded-lg text-sm disabled:opacity-60">
-                {saving ? '… جاري تجديد الفريق' : `🔄 تجديد ${rows.length} عضو الآن`}
+                {saving ? '… جاري تجديد الفريق' : `تجديد ${rows.length} عضو الآن`}
               </button>
             </div>
           </>

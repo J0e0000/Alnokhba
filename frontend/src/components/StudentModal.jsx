@@ -193,7 +193,7 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
           {form.phone && !errors.phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.phone)}</p>}
           {guardianPhoneDupe && (
             <p className='text-[11px] m-0 mt-1' style={{ color: 'var(--warn-strong)' }}>
-              ⚠ نفس رقم ولي الأمر مسجّل للطالب «{guardianPhoneDupe.name}» — سيُسمح بالحفظ عادي (أخوة لنفس الوالد).
+              نفس رقم ولي الأمر مسجّل للطالب «{guardianPhoneDupe.name}» — سيُسمح بالحفظ عادي (أخوة لنفس الوالد).
             </p>
           )}
         </div>
@@ -232,12 +232,12 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
         )}
         {stageClearedGroup && (
           <p className='text-[11px] m-0' style={{ color: 'var(--warn-strong)' }}>
-            ⚠ المجموعة السابقة لا تطابق المرحلة المختارة — تم فصل الطالب عنها؛ اختر مجموعة متوافقة.
+            المجموعة السابقة لا تطابق المرحلة المختارة — تم فصل الطالب عنها؛ اختر مجموعة متوافقة.
           </p>
         )}
         {student && student.group_name && form.group === student.group_name && !isStageCompatible(form.stage, meta[form.group]?.stage) && (
           <p className='text-[11px] m-0' style={{ color: 'var(--warn-strong)' }}>
-            ⚠ بيانات قديمة: مرحلة الطالب ({form.stage}) لا تطابق مرحلة مجموعته ({meta[form.group]?.stage || 'غير محددة'}).
+            بيانات قديمة: مرحلة الطالب ({form.stage}) لا تطابق مرحلة مجموعته ({meta[form.group]?.stage || 'غير محددة'}).
           </p>
         )}
 

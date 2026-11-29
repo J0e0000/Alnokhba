@@ -226,14 +226,14 @@ function OnlineExamBuilder({ onCreated, onCancel }) {
           <div className="rounded-xl p-3" style={{ background: 'var(--surface-container)', border: '1px solid var(--surface-border)' }}>
             <button className="flex items-center justify-between w-full bg-transparent border-0 cursor-pointer p-0" onClick={() => setBankOpen((v) => !v)}>
               <span className="text-[.78rem] font-extrabold" style={{ color: 'var(--navy-ink)' }}>
-                🏦 {isArabic ? 'بنك الأسئلة' : 'Question bank'} {bank.length ? `(${bank.length})` : ''}
+                {isArabic ? 'بنك الأسئلة' : 'Question bank'} {bank.length ? `(${bank.length})` : ''}
               </span>
               <span className="text-[.72rem] font-extrabold" style={{ color: 'var(--brand-gold)' }}>{bankOpen ? '▲' : '▼'}</span>
             </button>
             {bankOpen && (
               <div className="mt-3 grid gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <input className="glass-input rounded-xl px-3 py-2 text-sm flex-1 min-w-[140px]" placeholder={isArabic ? '🔍 بحث في البنك...' : 'Search bank...'} value={bankSearch} onChange={(e) => setBankSearch(e.target.value)} />
+                  <input className="glass-input rounded-xl px-3 py-2 text-sm flex-1 min-w-[140px]" placeholder={isArabic ? 'بحث في البنك...' : 'Search bank...'} value={bankSearch} onChange={(e) => setBankSearch(e.target.value)} />
                   <button className="btn-ghost rounded-xl px-3 py-2 text-[.7rem] font-extrabold" onClick={loadBank}>{isArabic ? '↻ تحديث' : '↻ Refresh'}</button>
                 </div>
                 {bankLoading && <p className="text-[.72rem] text-fg-muted m-0">{isArabic ? '...' : 'Loading...'}</p>}
@@ -381,9 +381,9 @@ function OnlineExamMonitor({ exam }) {
     const targets = pool.filter((s) => !s.archived)
     const ok = await ui.askConfirm(
       isArabic
-        ? `تبعت لينك الامتحان لـ ${targets.length} طالب${exam.group_name ? ` (مجموعة ${exam.group_name})` : ''}؟ هيوصلهم إشعار فيه لينك يفتح الامتحان على طول${open ? '' : '\n⚠️ الامتحان مقفول حاليًا — ابعته تاني بعد ما تفتحه أو نبههم إنه هيتفتح.'}`
+        ? `تبعت لينك الامتحان لـ ${targets.length} طالب${exam.group_name ? ` (مجموعة ${exam.group_name})` : ''}؟ هيوصلهم إشعار فيه لينك يفتح الامتحان على طول${open ? '' : '\n الامتحان مقفول حاليًا — ابعته تاني بعد ما تفتحه أو نبههم إنه هيتفتح.'}`
         : `Send the exam link to ${targets.length} students? They get a notification that opens the exam directly.`,
-      { title: isArabic ? 'إرسال لينك الامتحان' : 'Send exam link', confirmLabel: isArabic ? 'ابعت 📨' : 'Send' },
+      { title: isArabic ? 'إرسال لينك الامتحان' : 'Send exam link', confirmLabel: isArabic ? 'ابعت' : 'Send' },
     )
     if (!ok) return
     setSendingLink(true)
@@ -391,7 +391,7 @@ function OnlineExamMonitor({ exam }) {
     setSendingLink(false)
     ws.showToast?.(
       res.sent > 0
-        ? `📨 اللينك وصل لـ ${res.sent} طالب${res.dupes ? ` (تخطّينا ${res.dupes} وصلتهم للتو)` : ''}`
+        ? `اللينك وصل لـ ${res.sent} طالب${res.dupes ? ` (تخطّينا ${res.dupes} وصلتهم للتو)` : ''}`
         : (isArabic ? 'مفيش طلاب لهم بوابة — الإشعار ماتبعتش' : 'No students with portal access'),
       res.sent > 0 ? 'success' : 'error',
     )
@@ -431,11 +431,11 @@ function OnlineExamMonitor({ exam }) {
                 disabled={sendingLink}
                 title={isArabic ? 'إرسال لينك الامتحان لكل الطلاب كإشعار' : 'Send exam link to all students as a notification'}
               >
-                {sendingLink ? '...' : '📨 ابعت اللينك'}
+                {sendingLink ? '...' : 'ابعت اللينك'}
               </button>
               <button className="btn-ghost rounded-lg px-2.5 py-1.5 text-[.68rem] font-extrabold" onClick={() => ws.refreshOnlineExams()} aria-label={isArabic ? 'تحديث' : 'Refresh'}>↻</button>
               <button className="btn-ghost rounded-lg px-2.5 py-1.5 text-[.68rem] font-extrabold" onClick={toggleStatus}>
-                {open ? (isArabic ? '🔒 إغلاق' : '🔒 Close') : (isArabic ? '🔓 فتح' : '🔓 Open')}
+                {open ? (isArabic ? 'إغلاق' : 'Close') : (isArabic ? 'فتح' : 'Open')}
               </button>
               <button className="btn-ghost rounded-lg px-2.5 py-1.5 text-[.68rem] font-extrabold" style={{ color: 'var(--danger-strong)' }} onClick={deleteExam} aria-label={isArabic ? 'حذف الامتحان' : 'Delete exam'}><Icon name="trash" size={14} /></button>
             </span>
@@ -458,7 +458,7 @@ function OnlineExamMonitor({ exam }) {
             : 'Timers are server-computed from the moment a student starts — closing the page does not pause anything.'}
         </p>
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <input className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[160px]" placeholder={isArabic ? '🔍 بحث...' : 'Search...'} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[160px]" placeholder={isArabic ? 'بحث...' : 'Search...'} value={search} onChange={(e) => setSearch(e.target.value)} />
           <span className="nk-pill nk-pill-neutral">{visible.length} {isArabic ? 'طالب' : 'students'}</span>
         </div>
         <div className="grid gap-2">

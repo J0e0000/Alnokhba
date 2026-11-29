@@ -116,8 +116,8 @@ export default function QRSessionScanner({ open, onClose, students, activeLesson
         <div className="space-y-3 text-center">
           <div className="rounded-xl p-4 text-sm font-bold" style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-strong)' }}>{error}</div>
           <div className="flex gap-2">
-            <button onClick={startScanner} className="btn-navy flex-1 rounded-xl py-2.5 text-sm font-bold">🔄 {isArabic ? 'إعادة المحاولة' : 'Retry'}</button>
-            <button onClick={() => window.location.reload()} className="btn-ghost flex-1 rounded-xl py-2.5 text-sm font-bold">🔃 {isArabic ? 'تحديث الصفحة' : 'Reload'}</button>
+            <button onClick={startScanner} className="btn-navy flex-1 rounded-xl py-2.5 text-sm font-bold">{isArabic ? 'إعادة المحاولة' : 'Retry'}</button>
+            <button onClick={() => window.location.reload()} className="btn-ghost flex-1 rounded-xl py-2.5 text-sm font-bold">{isArabic ? 'تحديث الصفحة' : 'Reload'}</button>
           </div>
         </div>
       ) : (
@@ -138,7 +138,7 @@ export default function QRSessionScanner({ open, onClose, students, activeLesson
           <div className="mt-4 flex flex-col items-center gap-2">
             <p className="text-sm font-bold" style={{ color: isProcessing ? 'var(--brand-gold)' : 'var(--fg-subtle)' }}>{hint}</p>
             <span className="text-xs font-bold" style={{ color: 'var(--ok)' }}>
-              {scanCount > 0 ? (isArabic ? `✅ تم تسجيل ${scanCount} طالب` : `✅ Registered ${scanCount} students`) : (isArabic ? 'لم يتم مسح أي كود بعد' : 'No code scanned yet')}
+              {scanCount > 0 ? (isArabic ? `تم تسجيل ${scanCount} طالب` : `Registered ${scanCount} students`) : (isArabic ? 'لم يتم مسح أي كود بعد' : 'No code scanned yet')}
             </span>
           </div>
         </>

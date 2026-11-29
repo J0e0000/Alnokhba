@@ -1141,7 +1141,7 @@ export function WorkspaceProvider({ children }) {
         await supabase.from('teacher_notification_events').insert({
           teacher_id: effectiveTeacherId,
           event_type: 'other',
-          title: `📚 تقرير جلسة ${targetGroup} — ${lesson?.session_date || ''}`.trim(),
+          title: `تقرير جلسة ${targetGroup} — ${lesson?.session_date || ''}`.trim(),
           body: reportBody,
         })
       } catch (reportError) { console.warn('teacher session report insert failed:', reportError?.message) }

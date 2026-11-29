@@ -663,7 +663,7 @@ function ExamGrading({ exam }) {
         </p>
 
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <input className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[160px]" placeholder={isArabic ? '🔍 بحث...' : 'Search...'} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[160px]" placeholder={isArabic ? 'بحث...' : 'Search...'} value={search} onChange={(e) => setSearch(e.target.value)} />
           <span className="nk-pill nk-pill-neutral">{visible.length} {isArabic ? 'طالب' : 'students'}</span>
         </div>
 
@@ -835,7 +835,7 @@ function AuditPanel({ exam, open, setOpen, isArabic }) {
     <section className="nk-content !py-3">
       <button className="w-full flex items-center justify-between gap-2 bg-transparent border-0 p-0 cursor-pointer" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="text-[.85rem] font-extrabold">
-          🧾 {isArabic ? 'سجل التعديلات' : 'Change log'}
+          {isArabic ? 'سجل التعديلات' : 'Change log'}
           {rows.length > 0 && <span className="nk-pill nk-pill-neutral !text-[.6rem] ms-2">{rows.length}</span>}
         </span>
         <span className="text-[.7rem] text-fg-muted">{open ? '▲' : '▼'}</span>

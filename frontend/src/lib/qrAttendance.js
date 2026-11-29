@@ -19,11 +19,11 @@ import { supabase } from './supabaseClient'
 const SERVER_ERROR_MESSAGES = {
   not_authenticated: 'لازم تسجل دخول تاني.',
   empty_payload: 'الكود فاضي.',
-  invalid_payload: '❌ الكود غير صالح.',
-  unsupported_url: '❌ ده رابط مش كود النخبة — امسح كود QR بتاع الطالب.',
-  token_invalid: '❌ كود غير صالح أو منتهي — اطلب كود جديد للمدرس.',
-  student_not_found: '❌ الكود غير معروف.',
-  not_authorized: '⛔ الطالب ده مش في مساحة عملك.',
+  invalid_payload: 'الكود غير صالح.',
+  unsupported_url: 'ده رابط مش كود النخبة — امسح كود QR بتاع الطالب.',
+  token_invalid: 'كود غير صالح أو منتهي — اطلب كود جديد للمدرس.',
+  student_not_found: 'الكود غير معروف.',
+  not_authorized: 'الطالب ده مش في مساحة عملك.',
 }
 
 /**
@@ -57,7 +57,7 @@ export async function resolveStudentByQr(payload) {
   }
   if (!data || data.ok !== true) {
     const code = data?.error || 'invalid'
-    return { err: code, message: SERVER_ERROR_MESSAGES[code] || '❌ كود غير مدعوم.' }
+    return { err: code, message: SERVER_ERROR_MESSAGES[code] || 'كود غير مدعوم.' }
   }
   return { ok: data }
 }
@@ -76,8 +76,8 @@ export function checkStudentEntry(merged, paymentStatuses, isArabic = true) {
     return {
       blocked: true,
       message: isArabic
-        ? `⛔ ${merged.name} ممنوع من الدخول بعد ${merged.warnings || 0} إنذارات`
-        : `⛔ ${merged.name} is blocked after repeated warnings`,
+        ? `${merged.name} ممنوع من الدخول بعد ${merged.warnings || 0} إنذارات`
+        : `${merged.name} is blocked after repeated warnings`,
     }
   }
   if (payStatus && payStatus.status !== 'paid') {
@@ -131,8 +131,8 @@ export async function handleScannedPayload(decodedText, callbacks) {
       return {
         type: 'error',
         text: isArabic
-          ? `💳 لم يتم تأكيد الدفع — لا يمكن تسجيل دخول ${merged.name}`
-          : `💳 Payment not confirmed — ${merged.name} cannot enter`,
+          ? `لم يتم تأكيد الدفع — لا يمكن تسجيل دخول ${merged.name}`
+          : `Payment not confirmed — ${merged.name} cannot enter`,
       }
     }
     if (confirmPayment) {
@@ -146,7 +146,7 @@ export async function handleScannedPayload(decodedText, callbacks) {
         }
       }
     }
-    payText = isArabic ? ' | ✅ تم تأييد الدفع' : ' | ✅ Payment confirmed'
+    payText = isArabic ? ' | تم تأييد الدفع' : ' | Payment confirmed'
   }
 
   if (!activeLessonId) {
@@ -171,15 +171,15 @@ export async function handleScannedPayload(decodedText, callbacks) {
     return {
       type: 'success',
       text: isArabic
-        ? `✅ ${merged.name} مؤكد حضوره في الحصة دي${payText}`
-        : `✅ ${merged.name} confirmed in this session${payText}`,
+        ? `${merged.name} مؤكد حضوره في الحصة دي${payText}`
+        : `${merged.name} confirmed in this session${payText}`,
     }
   }
   return {
     type: 'success',
     text: isArabic
-      ? `✅ تم تسجيل: ${merged.name}${payText}`
-      : `✅ Registered: ${merged.name}${payText}`,
+      ? `تم تسجيل: ${merged.name}${payText}`
+      : `Registered: ${merged.name}${payText}`,
   }
 }
 

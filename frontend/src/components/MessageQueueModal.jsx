@@ -208,12 +208,12 @@ export default function MessageQueueModal({ open, onClose, queue, index, status,
             onClick={handleSendTap}
             className={greenButtonClass}
           >
-            <span aria-hidden="true">💬</span>
+            <span aria-hidden="true"></span>
             {failed ? 'إعادة المحاولة' : 'إرسال WhatsApp'}
           </a>
         ) : (
           <button type="button" className={`${greenButtonClass} opacity-40 cursor-not-allowed`} disabled>
-            <span aria-hidden="true">💬</span>
+            <span aria-hidden="true"></span>
             إرسال WhatsApp
           </button>
         )}

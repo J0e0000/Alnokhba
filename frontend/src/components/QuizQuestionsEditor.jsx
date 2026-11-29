@@ -143,7 +143,7 @@ export default function QuizQuestionsEditor({ questions, setQuestions, isArabic,
       {/* لوحة الأدوات السريعة */}
       <div className="rounded-xl p-3" style={{ background: 'var(--surface-container)', border: '1px dashed var(--surface-border)' }}>
         <div className="flex flex-wrap items-center gap-2">
-          <b className="text-[.74rem] font-extrabold">{isArabic ? '⚡ توليد سريع:' : '⚡ Quick generate:'}</b>
+          <b className="text-[.74rem] font-extrabold">{isArabic ? 'توليد سريع:' : 'Quick generate:'}</b>
           <div className="flex rounded-lg overflow-hidden" style={{ border: '1px solid var(--surface-border)' }}>
             <button type="button" className="px-3 py-1.5 text-[.68rem] font-extrabold cursor-pointer border-0" style={genType === 'mcq' ? { background: 'var(--brand-navy)', color: '#fff' } : { background: 'transparent' }} onClick={() => setGenType('mcq')}>{isArabic ? 'اختيارات' : 'MCQ'}</button>
             <button type="button" className="px-3 py-1.5 text-[.68rem] font-extrabold cursor-pointer border-0" style={genType === 'tf' ? { background: 'var(--brand-navy)', color: '#fff' } : { background: 'transparent' }} onClick={() => setGenType('tf')}>{isArabic ? 'صح / غلط' : 'True/False'}</button>
@@ -164,7 +164,7 @@ export default function QuizQuestionsEditor({ questions, setQuestions, isArabic,
         </div>
 
         <div className="flex flex-wrap items-center gap-2 mt-2.5">
-          <b className="text-[.74rem] font-extrabold">{isArabic ? '🔑 مفتاح الإجابات:' : '🔑 Answer key:'}</b>
+          <b className="text-[.74rem] font-extrabold">{isArabic ? 'مفتاح الإجابات:' : 'Answer key:'}</b>
           <input
             dir="rtl"
             className="glass-input rounded-lg px-3 py-1.5 text-sm flex-1 min-w-[180px]"
@@ -193,7 +193,7 @@ export default function QuizQuestionsEditor({ questions, setQuestions, isArabic,
           </div>
         )}
         <p className="text-[.62rem] text-fg-muted mt-2 mb-0">
-          💡 {isArabic
+          {isArabic
             ? 'اكتب الاختيار واضغط Enter — بينقلك للاختيار اللي بعده وللسؤال اللي بعده، وآخر سؤال بيعمل سؤال جديد لوحده.'
             : 'Type a choice and press Enter — jumps to the next choice, then the next question; the last question spawns a new one.'}
         </p>

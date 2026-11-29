@@ -84,8 +84,8 @@ export default function AdminTeamsPanel({ teachers = [], showToast, onViewAccoun
     setSaving(false)
     if (error) { showToast?.(error.message || 'تعذر حفظ الفريق', 'error'); return }
     await load()
-    if (!editMode && data) { setSelectedTeamId(data); showToast?.('تم إنشاء الفريق ✅', 'success') }
-    else showToast?.('تم تحديث الفريق ✅', 'success')
+    if (!editMode && data) { setSelectedTeamId(data); showToast?.('تم إنشاء الفريق', 'success') }
+    else showToast?.('تم تحديث الفريق', 'success')
     setForm({ name: '', description: '', color: TEAM_COLORS[0], logo_url: '' })
     setEditMode(false)
   }
@@ -183,7 +183,7 @@ export default function AdminTeamsPanel({ teachers = [], showToast, onViewAccoun
         </div>
         <div className="flex gap-2">
           <button type="submit" disabled={saving || !form.name.trim()} className="bg-brand-gold hover:bg-brand-gold-hover disabled:opacity-50 text-brand-navy font-black px-4 py-2 rounded-lg text-sm">
-            {editMode ? '💾 حفظ التعديل' : '＋ إنشاء فريق'}
+            {editMode ? 'حفظ التعديل' : '＋ إنشاء فريق'}
           </button>
           {editMode && (
             <button type="button" onClick={() => { setEditMode(false); setForm({ name: '', description: '', color: TEAM_COLORS[0], logo_url: '' }) }} className="bg-surface-container-high text-fg font-bold px-4 py-2 rounded-lg text-sm">
@@ -228,14 +228,14 @@ export default function AdminTeamsPanel({ teachers = [], showToast, onViewAccoun
                     <p className="text-xs text-fg-muted mt-1">{selectedMembers.length} عضو · أُنشئ {new Date(selectedTeam.created_at).toLocaleDateString('ar-EG', { dateStyle: 'medium' })}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={() => setRenewTarget(selectedTeam)} disabled={saving || !selectedMembers.length} className="bg-brand-gold text-brand-navy font-black px-3 py-1.5 rounded-lg text-xs disabled:opacity-50" title="تجديد اشتراك كل أعضاء الفريق دفعة واحدة">🔄 تجديد الفريق بالكامل</button>
+                    <button onClick={() => setRenewTarget(selectedTeam)} disabled={saving || !selectedMembers.length} className="bg-brand-gold text-brand-navy font-black px-3 py-1.5 rounded-lg text-xs disabled:opacity-50" title="تجديد اشتراك كل أعضاء الفريق دفعة واحدة">تجديد الفريق بالكامل</button>
                     <button onClick={startEdit} disabled={saving} className="bg-brand-gold/15 border border-brand-gold/40 text-brand-gold-hover font-bold px-3 py-1.5 rounded-lg text-xs">✏️ تعديل</button>
                     {selectedTeam.status === 'active' ? (
                       <button onClick={() => setStatus('disabled')} disabled={saving} className="bg-surface-container-high text-fg font-bold px-3 py-1.5 rounded-lg text-xs">⏸ تعطيل الفريق</button>
                     ) : (
                       <button onClick={() => setStatus('active')} disabled={saving} className="bg-[var(--ok-bg)] border border-[var(--ok-border)] text-[var(--ok-strong)] font-bold px-3 py-1.5 rounded-lg text-xs">▶ تفعيل الفريق</button>
                     )}
-                    <button onClick={() => setDeleteTarget(selectedTeam)} disabled={saving} className="bg-[var(--danger-bg)] border border-[var(--danger-border)] text-[var(--danger-strong)] font-bold px-3 py-1.5 rounded-lg text-xs">🗑 حذف الفريق</button>
+                    <button onClick={() => setDeleteTarget(selectedTeam)} disabled={saving} className="bg-[var(--danger-bg)] border border-[var(--danger-border)] text-[var(--danger-strong)] font-bold px-3 py-1.5 rounded-lg text-xs">حذف الفريق</button>
                   </div>
                 </div>
 
