@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import Icon from './icons'
 
 /**
  * Undo snackbar that appears after a save action.
@@ -51,7 +52,7 @@ export default function UndoSnackbar({ visible, message, onUndo, onRedo, canRedo
           bar / mobile nav — the undo popup must never cover it. Compact
           pill, centered at the very top. */}
       <div className="glass-card border-emerald-500/30 rounded-full shadow-lg ps-3 pe-2 py-1.5 flex items-center gap-2 max-w-[92vw]">
-        <span className="text-emerald-300 text-sm">✅</span>
+        <span className="text-emerald-300 inline-flex align-middle"><Icon name="check" size={15} /></span>
         <span className="flex-1 min-w-0 truncate text-xs font-semibold text-fg">{message || 'تم الحفظ'}</span>
         {onHistory && historyCount > 0 && (
           <button
@@ -59,7 +60,7 @@ export default function UndoSnackbar({ visible, message, onUndo, onRedo, canRedo
             className="text-fg-subtle hover:text-fg text-[.7rem] font-bold border-r border-subtle ps-2 transition-colors whitespace-nowrap"
             title="سجل العمليات"
           >
-            🕐 ({historyCount})
+            <Icon name="clock" size={13} className="inline align-middle" /> ({historyCount})
           </button>
         )}
         {onRedo && (

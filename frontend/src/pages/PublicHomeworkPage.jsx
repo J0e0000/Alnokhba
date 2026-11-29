@@ -19,6 +19,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { gradeOf } from '../lib/helpers'
+import Icon from '../components/icons'
 
 const NAVY = '#142D62'
 const GOLD = '#A65700'
@@ -187,7 +188,7 @@ export default function PublicHomeworkPage() {
     return (
       <Shell centerName={centerName}>
         <div style={card}>
-          <div style={bigIcon}></div>
+          <div style={bigIcon}><Icon name="lock" size={44} /></div>
           <h2 style={title}>الرابط غير متاح</h2>
           <p style={desc}>الواجبات دي مش موجودة أو الرابط قديم/اتقفل. اطلب لينك جديد من المدرس.</p>
         </div>
@@ -198,7 +199,7 @@ export default function PublicHomeworkPage() {
     return (
       <Shell centerName={centerName}>
         <div style={card}>
-          <div style={bigIcon}></div>
+          <div style={bigIcon}><Icon name="alert-circle" size={44} /></div>
           <h2 style={title}>حدث خطأ</h2>
           <p style={desc}>{errorMsg || 'حاول مرة أخرى.'}</p>
           <button style={primaryBtn} onClick={() => { setState('loading'); load() }}>إعادة المحاولة</button>
@@ -299,7 +300,7 @@ export default function PublicHomeworkPage() {
 
       {tasks.length === 0 && simpleTasks.length === 0 && (
         <div style={card}>
-          <div style={bigIcon}></div>
+          <div style={bigIcon}><Icon name="clipboard-list" size={44} /></div>
           <h2 style={title}>مفيش واجبات حالية</h2>
           <p style={desc}>لحد ما المستر ينزل واجب جديد — ساعتها هيظهر هنا على طول.</p>
         </div>

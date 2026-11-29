@@ -4,6 +4,7 @@ import { useBranding } from '../context/BrandingContext'
 import { PALETTES } from '../lib/palettes'
 import { supabase } from '../lib/supabaseClient'
 import { useToast } from '../context/ToastContext'
+import Icon from './icons'
 
 /**
  * BrandingModal — UI for the teacher to configure their workspace branding.
@@ -126,7 +127,7 @@ export default function BrandingModal({ open, onClose }) {
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="🎨 هوية المساحة" wide>
+    <Modal open={open} onClose={onClose} title="هوية المساحة" wide>
       <div className="space-y-5">
         {/* ─── Logo ─── */}
         <div className="flex flex-col items-center">
@@ -134,7 +135,7 @@ export default function BrandingModal({ open, onClose }) {
             {logoPreview ? (
               <img src={logoPreview} alt="logo" className="w-full h-full object-cover" />
             ) : (
-              <span className="text-3xl">📷</span>
+              <span className="inline-flex text-fg-muted"><Icon name="camera" size={28} /></span>
             )}
           </div>
           <div className="flex gap-2">

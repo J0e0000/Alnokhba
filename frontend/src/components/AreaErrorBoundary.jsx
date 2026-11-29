@@ -1,4 +1,5 @@
 import React from 'react'
+import Icon from './icons'
 
 /* Crash telemetry with ZERO bundle cost: do NOT import posthog here — a
    static import would pull the whole posthog-js library (~300 KB) into the
@@ -82,7 +83,7 @@ export default class AreaErrorBoundary extends React.Component {
           color: '#142D62',
         }}
       >
-        <div style={{ fontSize: 30, marginBottom: 8 }}>🛠️</div>
+        <div style={{ marginBottom: 8, color: "var(--fg-muted)" }}><Icon name="wrench" size={30} /></div>
         <h2 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 900 }}>
           {isArabic ? 'الصفحة دي وقعت — الباقي شغال' : 'This screen hit a snag'}
         </h2>

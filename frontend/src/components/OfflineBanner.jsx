@@ -3,6 +3,7 @@
  * Uses Nebula glass-card styling.
  */
 import { useState, useEffect } from 'react'
+import Icon from './icons'
 
 export default function OfflineBanner({ isOnline, pending, syncing, onManualSync }) {
   const [dismissed, setDismissed] = useState(false)
@@ -27,15 +28,15 @@ export default function OfflineBanner({ isOnline, pending, syncing, onManualSync
   if (!isOnline) {
     bgClass = 'bg-rose-600/90 border-rose-500/60'
     text = 'أنت غير متصل بالإنترنت — التغييرات هتتزامن لما الرجوع أونلاين'
-    icon = '⚠️'
+    icon = 'alert-circle'
   } else if (syncing) {
     bgClass = 'bg-brand-gold/90 border-brand-gold/60 text-brand-navy'
     text = 'جاري مزامنة البيانات...'
-    icon = '🔄'
+    icon = 'refresh-cw'
   } else if (pending > 0) {
     bgClass = 'bg-amber-500/90 border-amber-400/60 text-brand-navy'
     text = `${pending} عمليات معلّقة — اضغط للمزامنة الآن`
-    icon = '📡'
+    icon = 'clock'
   } else return null
 
   return (
@@ -44,7 +45,7 @@ export default function OfflineBanner({ isOnline, pending, syncing, onManualSync
       dir="rtl"
       role="alert"
     >
-      <span className="mr-2">{icon}</span>
+      <span className="mr-2 inline-flex align-middle"><Icon name={icon} size={16} /></span>
       <span>{text}</span>
       {pending > 0 && !syncing && (
         <button

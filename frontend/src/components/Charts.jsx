@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Chart from 'chart.js/auto'
+import Icon from './icons'
 
 Chart.defaults.color = '#94A3B8'
 Chart.defaults.font.family = "'Cairo', sans-serif"
@@ -83,7 +84,7 @@ export default function Charts({ present, absent, unrecorded, examDatesMap, vari
 export function EmptyChart({ text }) {
   return (
     <div className="h-full flex flex-col items-center justify-center gap-2 text-fg-subtle">
-      <span className="text-2xl">📊</span>
+      <span className="inline-flex align-middle text-fg-muted"><Icon name="bar-chart" size={26} /></span>
       <p className="text-xs">{text}</p>
     </div>
   )

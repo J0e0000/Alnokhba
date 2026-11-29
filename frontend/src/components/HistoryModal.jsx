@@ -1,5 +1,6 @@
 import Modal from './Modal'
 import { getHistoryMeta, getRedoStack } from '../lib/undoManager'
+import Icon from './icons'
 
 /**
  * Shows the last 10 actions with timestamps.
@@ -13,16 +14,16 @@ export default function HistoryModal({ open, onClose, onRestore, onRedo, canRedo
   const redoEntries = (Array.isArray(rawRedoEntries) ? rawRedoEntries : []).filter(Boolean).slice().reverse() // newest redo first
 
   const typeIcons = {
-    attendance: '📋',
-    homework: '📚',
-    points: '⭐',
-    warning: '🚨',
-    student_create: '👤',
-    student_update: '✏️',
-    student_delete: '🗑️',
-    session: '📝',
-    exam: '📊',
-    edit: '🔧',
+    attendance: 'clipboard-list',
+    homework: 'book-open',
+    points: 'star',
+    warning: 'alert-circle',
+    student_create: 'user',
+    student_update: 'pencil',
+    student_delete: 'trash-2',
+    session: 'pencil',
+    exam: 'bar-chart',
+    edit: 'wrench',
   }
 
   const formatTime = (iso) => {
@@ -40,10 +41,10 @@ export default function HistoryModal({ open, onClose, onRestore, onRedo, canRedo
   }
 
   return (
-    <Modal open={open} onClose={onClose} title='🕐 سجل العمليات'>
+    <Modal open={open} onClose={onClose} title='سجل العمليات'>
       {entries.length === 0 && redoCount <= 0 ? (
         <div className='text-center py-8'>
-          <div className='text-3xl mb-2'>📋</div>
+          <div className='mb-2 text-fg-muted'><Icon name="clipboard-list" size={32} /></div>
           <p className='text-fg-subtle text-sm'>مفيش عمليات مسجلة</p>
         </div>
       ) : (
@@ -57,7 +58,7 @@ export default function HistoryModal({ open, onClose, onRestore, onRedo, canRedo
                   className='glass-card rounded-xl p-3 flex items-center gap-3'
                 >
                   <span className='text-lg'>
-                    {typeIcons[entry.type] || '🔧'}
+                    <Icon name={typeIcons[entry.type] || 'wrench'} size={16} />
                   </span>
                   <div className='flex-1 min-w-0'>
                     <p className='text-sm font-bold text-fg truncate'>
@@ -95,7 +96,7 @@ export default function HistoryModal({ open, onClose, onRestore, onRedo, canRedo
                       className='glass-card rounded-xl p-3 flex items-center gap-3'
                     >
                       <span className='text-lg'>
-                        {typeIcons[entry.type] || '🔧'}
+                        <Icon name={typeIcons[entry.type] || 'wrench'} size={16} />
                       </span>
                       <div className='flex-1 min-w-0'>
                         <p className='text-sm font-bold text-fg truncate'>

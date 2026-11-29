@@ -595,7 +595,7 @@ export default function PublicQRPage() {
     return (
       <Shell>
         <div style={errorCard}>
-          <div style={errorIcon}></div>
+          <div style={errorIcon}><Icon name="lock" size={44} /></div>
           <h2 style={errorTitle}>الرابط غير متاح</h2>
           <p style={errorDesc}>هذا الرابط غير صالح أو تم إلغاؤه. تواصل مع المدرس للحصول على رابط جديد.</p>
         </div>
@@ -609,7 +609,7 @@ export default function PublicQRPage() {
     return (
       <Shell>
         <div style={errorCard}>
-          <div style={errorIcon}></div>
+          <div style={errorIcon}><Icon name="alert-circle" size={44} /></div>
           <h2 style={errorTitle}>حدث خطأ</h2>
           <p style={errorDesc}>{errorMsg || 'حدث خطأ أثناء التحميل. حاول مرة أخرى.'}</p>
         </div>

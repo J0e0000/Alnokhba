@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import Icon from './icons'
 
 /**
  * ⚠ شريط "وصول الدعم" — يظهر أعلى الشاشة طوال جلسة دعم الأدمن.
@@ -60,7 +61,7 @@ export default function SupportAccessBanner({ onExit }) {
     <div dir="rtl" className="sticky top-0 z-[80] w-full bg-gradient-to-l from-rose-600 via-amber-500 to-amber-400 text-white shadow-lg border-b-4 border-rose-700">
       <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="text-xl shrink-0" aria-hidden>⚠️</span>
+          <span className="shrink-0 inline-flex align-middle" aria-hidden><Icon name="alert-circle" size={18} /></span>
           <div className="min-w-0">
             <p className="font-black text-sm tracking-wide">
               وصول دعم الأدمن — ADMIN SUPPORT ACCESS

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import Icon from '../components/icons'
 
 const ToastContext = createContext(null)
 
@@ -28,7 +29,7 @@ export function ToastProvider({ children }) {
     info: 'glass-card border-brand-gold/40 text-fg',
     warning: 'glass-card border-amber-500/40 text-amber-400',
   }
-  const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' }
+  const icons = { success: 'check', error: 'x', info: 'info', warning: 'alert-circle' }
   const value = useMemo(() => ({ showToast }), [showToast])
 
   return (
@@ -41,7 +42,7 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => (
           <div key={t.id} onClick={() => dismiss(t.id)}
             className={`pointer-events-auto border rounded-xl shadow-lg px-4 py-3 text-sm font-semibold flex items-center gap-2 cursor-pointer animate-[fadeIn_0.2s_ease] ${styles[t.type]}`}>
-            <span>{icons[t.type]}</span>
+            <span className="inline-flex align-middle"><Icon name={icons[t.type]} size={16} /></span>
             <span className="flex-1">{t.message}</span>
             {t.action && (
               <button

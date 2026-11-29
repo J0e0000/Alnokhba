@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { PALETTES, DEFAULT_PALETTE_KEY } from '../lib/palettes'
+import Icon from '../components/icons'
 
 /**
  * Onboarding — shown after a new user confirms their email.
@@ -146,7 +147,7 @@ export default function Onboarding({ onComplete }) {
               onClick={() => handleChoose('teacher')}
               className="glass-input hover:border-brand-gold border border-subtle rounded-xl p-6 transition-colors text-center group"
             >
-              <div className="text-4xl mb-2">👨‍🏫</div>
+              <div className="mb-2 inline-flex"><Icon name="graduation-cap" size={34} /></div>
               <p className="font-bold text-fg">مدرّس</p>
               <p className="text-fg-subtle text-[11px] mt-1">عندك طلاب وبتدرّس</p>
             </button>
@@ -154,7 +155,7 @@ export default function Onboarding({ onComplete }) {
               onClick={() => handleChoose('assistant')}
               className="glass-input hover:border-brand-gold border border-subtle rounded-xl p-6 transition-colors text-center group"
             >
-              <div className="text-4xl mb-2">👨‍💼</div>
+              <div className="mb-2 inline-flex"><Icon name="briefcase" size={34} /></div>
               <p className="font-bold text-fg">مساعد</p>
               <p className="text-fg-subtle text-[11px] mt-1">بتساعد مدرّس معيّن</p>
             </button>
@@ -179,7 +180,7 @@ export default function Onboarding({ onComplete }) {
                 {logoPreview ? (
                   <img src={logoPreview} alt="logo preview" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-2xl">📷</span>
+                  <span className="inline-flex"><Icon name="camera" size={22} /></span>
                 )}
               </div>
               <label className="text-xs text-brand-gold-hover hover:text-brand-gold font-bold cursor-pointer">
@@ -348,7 +349,7 @@ export default function Onboarding({ onComplete }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-brand-bg p-4" dir="rtl">
       <div className="w-full max-w-md glass-card rounded-2xl p-8 shadow-2xl text-center">
-        <div className="text-5xl mb-3">🎉</div>
+        <div className="mb-3 inline-flex"><Icon name="party-popper" size={40} /></div>
         <h1 className="text-xl font-black text-fg mb-2">تم الإعداد!</h1>
         <p className="text-fg-subtle text-sm">جاري التحويل للوحة التحكم...</p>
       </div>

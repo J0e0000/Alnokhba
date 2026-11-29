@@ -1370,8 +1370,7 @@ img[src*="logo"], img[src*="favicon"], img[src*="nokhba"] { background-color: in
   border-color: color-mix(in srgb, #d99a5b 60%, transparent);
   background: linear-gradient(180deg, color-mix(in srgb, #d99a5b 15%, var(--surface-solid)), var(--surface-solid) 88%);
 }
-.nk-lb-medal { font-size: 1.3rem; line-height: 1.2; }
-.nk-lb-pod--1 .nk-lb-medal { font-size: 1.75rem; }
+.nk-lb-medal { display: inline-flex; color: var(--fg-muted); }
 .nk-lb-pod-name {
   max-width: 100%;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

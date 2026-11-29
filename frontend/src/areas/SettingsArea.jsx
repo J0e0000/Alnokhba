@@ -186,7 +186,7 @@ export default function SettingsArea() {
         <h3 className="text-[.85rem] font-extrabold mt-0 mb-3">{isArabic ? 'المظهر واللغة وأدوات التطبيق' : 'Appearance, language & tools'}</h3>
         <div className="flex flex-wrap gap-2">
           <button className="nk-wf-ghost" onClick={toggleTheme}>
-            {isDark ? '' : ''} {isDark ? (isArabic ? 'الوضع الفاتح' : 'Light mode') : (isArabic ? 'الوضع الليلي' : 'Dark mode')}
+            <Icon name={isDark ? "sun" : "moon"} size={15} className="inline align-middle" /> {isDark ? (isArabic ? 'الوضع الفاتح' : 'Light mode') : (isArabic ? 'الوضع الليلي' : 'Dark mode')}
           </button>
           <button className="nk-wf-ghost" onClick={toggleLang}>
             {lang === 'ar' ? 'English' : 'العربية'}

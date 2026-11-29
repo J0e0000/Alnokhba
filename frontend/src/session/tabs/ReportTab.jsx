@@ -5,6 +5,7 @@ import { buildAttendanceMessage } from '../../lib/qrPdfWhatsApp'
 import { isValidPhone, normalizeEgyptianPhone } from '../../lib/helpers'
 import { getStudentRank, getStudentRankPosition } from '../../lib/helpers'
 import RecipientPickerModal from '../../components/RecipientPickerModal'
+import Icon from '../../components/icons'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // REPORT TAB (rule 14) — the report belongs to THIS session only.
@@ -223,7 +224,7 @@ export default function ReportTab({ groupId, lesson, lessonOpen, lessonCompleted
           <div className="flex flex-wrap gap-1.5 mt-3">
             {topStudents.map((s, i) => (
               <span key={s.id} className="nk-pill nk-pill-gold">
-                {['', '', ''][i]} {s.name} · {s.points} {isArabic ? 'نقطة' : 'pts'}
+                <Icon name="medal" size={14} /> {s.name} · {s.points} {isArabic ? 'نقطة' : 'pts'}
               </span>
             ))}
           </div>

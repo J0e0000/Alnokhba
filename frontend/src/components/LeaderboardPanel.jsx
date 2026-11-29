@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { getStudentRank } from '../lib/helpers'
+import Icon from './icons'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LEADERBOARD PANEL (لائحة المتصدرين) — lives at the top of the Students
@@ -11,7 +12,7 @@ import { getStudentRank } from '../lib/helpers'
 //    never demotes a student behind someone with the same balance. Name
 //    (Arabic collation) breaks the sort order deterministically.
 //  • PODIUM for the top 3 (gold/silver/bronze by POSITION, not index — two
-//    tied leaders both get 🥇), compact rows beyond, expandable to full list.
+//    tied leaders share the top medal), compact rows beyond, expandable to full list.
 //  • Tap a row → opens that student's history (same as tapping a name in
 //    the table) — the leaderboard is also a shortcut into student profiles.
 //  • The parent passes an already-filtered pool: stage + group filters apply
@@ -19,7 +20,6 @@ import { getStudentRank } from '../lib/helpers'
 //    — typing in the search box must never empty the leaderboard.
 // ═══════════════════════════════════════════════════════════════════════════
 const COLLAPSED_COUNT = 10
-const MEDALS = { 1: '🥇', 2: '🥈', 3: '🥉' }
 
 export default function LeaderboardPanel({ students, ranks, isArabic, onOpenStudent }) {
   const [open, setOpen] = useState(true)
@@ -67,7 +67,7 @@ export default function LeaderboardPanel({ students, ranks, isArabic, onOpenStud
         aria-expanded={open}
       >
         <span className="flex items-center gap-2 min-w-0">
-          <span aria-hidden="true" className="text-lg leading-none">🏆</span>
+          <Icon name="trophy" size={18} className="text-fg-muted" />
           <b className="text-[.9rem] font-black" style={{ color: 'var(--fg)' }}>{t.title}</b>
           <span className="nk-pill nk-pill-neutral">{t.by}</span>
           <span className="nk-pill nk-pill-gold">{students.length}</span>
@@ -90,7 +90,7 @@ export default function LeaderboardPanel({ students, ranks, isArabic, onOpenStud
                     onClick={() => onOpenStudent?.(s.id)}
                     title={t.openProfile}
                   >
-                    <span className="nk-lb-medal" aria-hidden="true">{MEDALS[position] || `${position}.`}</span>
+                    <span className="nk-lb-medal" aria-hidden="true"><Icon name="medal" size={20} /></span>
                     <span className="nk-lb-pod-name">{s.name}</span>
                     {s.group_name && <span className="nk-lb-pod-sub">{s.group_name}</span>}
                     {pointsPill(s.points || 0)}
