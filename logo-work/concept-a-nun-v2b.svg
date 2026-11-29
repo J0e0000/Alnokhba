@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Concept A v2b — open ring (pen enters top-right) + dot in the gap</title>
+  <!-- Ring: circle c(128,132) r=76, stroke 38; opening spans -20°..-80° (upper-right, where the pen enters) -->
+  <!-- P2=(199.4,106) big arc clockwise through bottom to P1=(141.2,57.2) -->
+  <g id="symbol" fill="none" stroke="#111111" stroke-width="38" stroke-linecap="round">
+    <path d="M 199.4 106 A 76 76 0 1 1 141.2 57.2"/>
+  </g>
+  <circle cx="158" cy="34" r="17" fill="#111111"/>
+</svg>

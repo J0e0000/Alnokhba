@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Concept A v2 — deep cup bowl with vertical ends + dot</title>
+  <!-- Bowl: arc 15°→165° of circle c(128,120) r=76, ends extended 14 units straight up (cup walls) -->
+  <!-- ends: (201.4,139.6)→up to (201.4,125.6); (54.6,139.6)→(54.6,125.6) -->
+  <g id="symbol" fill="none" stroke="#111111" stroke-width="38" stroke-linecap="round">
+    <path d="M 201.4 125.6 V 139.6 A 76 76 0 0 1 54.6 139.6 V 125.6"/>
+  </g>
+  <circle cx="128" cy="72" r="17" fill="#111111"/>
+</svg>

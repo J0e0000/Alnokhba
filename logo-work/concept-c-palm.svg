@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Concept C — the Palm: نخبة from its root نخلة, one crown radiating upward</title>
+  <!-- Trunk: tapered bar 118..138 at base → 122..134 at crown (y92) -->
+  <!-- Fronds: 5 quadratic arcs from crown (128,92), stroke 14, round caps -->
+  <g id="symbol" fill="none" stroke="#111111" stroke-width="14" stroke-linecap="round">
+    <path d="M 122 92 Q 78 60 52 88"/>
+    <path d="M 125 90 Q 92 44 60 40"/>
+    <path d="M 128 88 Q 122 40 132 24"/>
+    <path d="M 131 90 Q 164 44 196 40"/>
+    <path d="M 134 92 Q 178 60 204 88"/>
+  </g>
+  <path id="trunk" fill="#111111" d="M 120 216 L 123 96 Q 128 88 133 96 L 136 216 Z"/>
+</svg>

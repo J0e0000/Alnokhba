@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Concept A — the Golden Nun: Arabic letter نـ with its dot lifted above</title>
+  <!-- Bowl: lower arc of circle c(128,128) r=80, from 30° to 150°, stroke 38, round caps -->
+  <!-- Dot: r=17 at (128,88) — the elite one, lifted off the letter -->
+  <g id="symbol" fill="none" stroke="#111111" stroke-width="38" stroke-linecap="round">
+    <path d="M 197.3 168 A 80 80 0 0 1 58.7 168"/>
+  </g>
+  <circle cx="128" cy="88" r="17" fill="#111111"/>
+</svg>

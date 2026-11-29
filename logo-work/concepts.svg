@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="840" viewBox="0 0 1600 840"><defs><filter id="grey"><feColorMatrix type="saturate" values="0"/></filter></defs><rect width="1600" height="840" fill="#f7f7f4"/><text x="60" y="78" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="40" font-weight="700" fill="#161616">Alnokhba - Logo Concepts Round 1</text><text x="60" y="116" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" fill="#6b6b6b">Concepts for review — pick a direction (or tell me what you like in each).</text><rect x="60" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#161616" stroke-width="2"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="90" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title id="c0-title">Concept A v3 — asymmetric nun bowl (pen enters top-right) + lifted dot</title>
+  <!-- Bowl: circle c(128,138) r=70; arc from -35° (right end high, y=97.8) clockwise through bottom to 195° (left end y=120.9) -->
+  <!-- Asymmetry kills the face reading; matches the real letter's pen entry -->
+  <g id="c0-symbol" fill="none" stroke="#111111" stroke-width="36" stroke-linecap="round">
+    <path d="M 185.3 97.8 A 70 70 0 1 1 60.4 119.9"/>
+  </g>
+  <circle cx="118" cy="46" r="17" fill="#111111"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="90" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title id="s064-title">Concept A v3 — asymmetric nun bowl (pen enters top-right) + lifted dot</title>
+  <!-- Bowl: circle c(128,138) r=70; arc from -35° (right end high, y=97.8) clockwise through bottom to 195° (left end y=120.9) -->
+  <!-- Asymmetry kills the face reading; matches the real letter's pen entry -->
+  <g id="s064-symbol" fill="none" stroke="#111111" stroke-width="36" stroke-linecap="round">
+    <path d="M 185.3 97.8 A 70 70 0 1 1 60.4 119.9"/>
+  </g>
+  <circle cx="118" cy="46" r="17" fill="#111111"/>
+</svg>
+</g><text x="122" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="180" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title id="s032-title">Concept A v3 — asymmetric nun bowl (pen enters top-right) + lifted dot</title>
+  <!-- Bowl: circle c(128,138) r=70; arc from -35° (right end high, y=97.8) clockwise through bottom to 195° (left end y=120.9) -->
+  <!-- Asymmetry kills the face reading; matches the real letter's pen entry -->
+  <g id="s032-symbol" fill="none" stroke="#111111" stroke-width="36" stroke-linecap="round">
+    <path d="M 185.3 97.8 A 70 70 0 1 1 60.4 119.9"/>
+  </g>
+  <circle cx="118" cy="46" r="17" fill="#111111"/>
+</svg>
+</g><text x="196" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="238" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title id="s016-title">Concept A v3 — asymmetric nun bowl (pen enters top-right) + lifted dot</title>
+  <!-- Bowl: circle c(128,138) r=70; arc from -35° (right end high, y=97.8) clockwise through bottom to 195° (left end y=120.9) -->
+  <!-- Asymmetry kills the face reading; matches the real letter's pen entry -->
+  <g id="s016-symbol" fill="none" stroke="#111111" stroke-width="36" stroke-linecap="round">
+    <path d="M 185.3 97.8 A 70 70 0 1 1 60.4 119.9"/>
+  </g>
+  <circle cx="118" cy="46" r="17" fill="#111111"/>
+</svg>
+</g><text x="246" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="90.0" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">A · Golden Nun (noon)</text><text x="90.0" y="664" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#161616" letter-spacing="1.5">RECOMMENDED</text><text x="90.0" y="698" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">The Arabic letter of Al-Nokhba with its dot</text><text x="90.0" y="724" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">lifted off the letter - the elite one</text><text x="90.0" y="750" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">stands above; the bowl doubles as a trophy</text><rect x="562.667" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="592.667" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title id="c1-title">Concept B — Summit Podium: three ranks and one point above</title>
+  <!-- Podium bars: w=56, gaps 12, tops rounded rx=10; sides h=112 (y104), middle h=152 (y64) -->
+  <!-- Dot: r=14 at (128,36) — the elite one above all ranks; gap to middle bar top = 14 -->
+  <g id="c1-symbol" fill="#111111">
+    <path d="M 42 216 V 114 Q 42 104 52 104 H 78 Q 88 104 88 114 V 216 Z"/>
+    <path d="M 110 216 V 74 Q 110 64 120 64 H 136 Q 146 64 146 74 V 216 Z"/>
+    <path d="M 178 216 V 114 Q 178 104 188 104 H 204 Q 214 104 214 114 V 216 Z"/>
+  </g>
+  <circle cx="128" cy="36" r="14" fill="#111111"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="592.667" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title id="s164-title">Concept B — Summit Podium: three ranks and one point above</title>
+  <!-- Podium bars: w=56, gaps 12, tops rounded rx=10; sides h=112 (y104), middle h=152 (y64) -->
+  <!-- Dot: r=14 at (128,36) — the elite one above all ranks; gap to middle bar top = 14 -->
+  <g id="s164-symbol" fill="#111111">
+    <path d="M 42 216 V 114 Q 42 104 52 104 H 78 Q 88 104 88 114 V 216 Z"/>
+    <path d="M 110 216 V 74 Q 110 64 120 64 H 136 Q 146 64 146 74 V 216 Z"/>
+    <path d="M 178 216 V 114 Q 178 104 188 104 H 204 Q 214 104 214 114 V 216 Z"/>
+  </g>
+  <circle cx="128" cy="36" r="14" fill="#111111"/>
+</svg>
+</g><text x="624.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="682.667" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title id="s132-title">Concept B — Summit Podium: three ranks and one point above</title>
+  <!-- Podium bars: w=56, gaps 12, tops rounded rx=10; sides h=112 (y104), middle h=152 (y64) -->
+  <!-- Dot: r=14 at (128,36) — the elite one above all ranks; gap to middle bar top = 14 -->
+  <g id="s132-symbol" fill="#111111">
+    <path d="M 42 216 V 114 Q 42 104 52 104 H 78 Q 88 104 88 114 V 216 Z"/>
+    <path d="M 110 216 V 74 Q 110 64 120 64 H 136 Q 146 64 146 74 V 216 Z"/>
+    <path d="M 178 216 V 114 Q 178 104 188 104 H 204 Q 214 104 214 114 V 216 Z"/>
+  </g>
+  <circle cx="128" cy="36" r="14" fill="#111111"/>
+</svg>
+</g><text x="698.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="740.667" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title id="s116-title">Concept B — Summit Podium: three ranks and one point above</title>
+  <!-- Podium bars: w=56, gaps 12, tops rounded rx=10; sides h=112 (y104), middle h=152 (y64) -->
+  <!-- Dot: r=14 at (128,36) — the elite one above all ranks; gap to middle bar top = 14 -->
+  <g id="s116-symbol" fill="#111111">
+    <path d="M 42 216 V 114 Q 42 104 52 104 H 78 Q 88 104 88 114 V 216 Z"/>
+    <path d="M 110 216 V 74 Q 110 64 120 64 H 136 Q 146 64 146 74 V 216 Z"/>
+    <path d="M 178 216 V 114 Q 178 104 188 104 H 204 Q 214 104 214 114 V 216 Z"/>
+  </g>
+  <circle cx="128" cy="36" r="14" fill="#111111"/>
+</svg>
+</g><text x="748.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="592.6666666666667" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">B · Summit Podium</text><text x="592.6666666666667" y="670" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">The leaderboard podium drawn as a summit -</text><text x="592.6666666666667" y="696" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">one gold point above all ranks; evolves the</text><text x="592.6666666666667" y="722" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">current peak mark</text><rect x="1065.33" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="1095.33" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title id="c2-title">Concept C v2 — palm: thicker fronds, clean crown, shorter trunk</title>
+  <!-- Trunk: 120..136 base → 124..132 crown (y=100) -->
+  <!-- Fronds: 5 arcs from crown (128,100), stroke 16 -->
+  <g id="c2-symbol" fill="none" stroke="#111111" stroke-width="16" stroke-linecap="round">
+    <path d="M 120 100 Q 76 72 54 96"/>
+    <path d="M 123 98 Q 94 56 66 46"/>
+    <path d="M 128 94 Q 124 52 136 32"/>
+    <path d="M 133 98 Q 162 56 190 46"/>
+    <path d="M 136 100 Q 180 72 202 96"/>
+  </g>
+  <circle cx="128" cy="98" r="18" fill="#111111"/>
+  <path id="c2-trunk" fill="#111111" d="M 122 216 L 125 102 H 131 L 134 216 Z"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="1095.33" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title id="s264-title">Concept C v2 — palm: thicker fronds, clean crown, shorter trunk</title>
+  <!-- Trunk: 120..136 base → 124..132 crown (y=100) -->
+  <!-- Fronds: 5 arcs from crown (128,100), stroke 16 -->
+  <g id="s264-symbol" fill="none" stroke="#111111" stroke-width="16" stroke-linecap="round">
+    <path d="M 120 100 Q 76 72 54 96"/>
+    <path d="M 123 98 Q 94 56 66 46"/>
+    <path d="M 128 94 Q 124 52 136 32"/>
+    <path d="M 133 98 Q 162 56 190 46"/>
+    <path d="M 136 100 Q 180 72 202 96"/>
+  </g>
+  <circle cx="128" cy="98" r="18" fill="#111111"/>
+  <path id="s264-trunk" fill="#111111" d="M 122 216 L 125 102 H 131 L 134 216 Z"/>
+</svg>
+</g><text x="1127.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="1185.33" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title id="s232-title">Concept C v2 — palm: thicker fronds, clean crown, shorter trunk</title>
+  <!-- Trunk: 120..136 base → 124..132 crown (y=100) -->
+  <!-- Fronds: 5 arcs from crown (128,100), stroke 16 -->
+  <g id="s232-symbol" fill="none" stroke="#111111" stroke-width="16" stroke-linecap="round">
+    <path d="M 120 100 Q 76 72 54 96"/>
+    <path d="M 123 98 Q 94 56 66 46"/>
+    <path d="M 128 94 Q 124 52 136 32"/>
+    <path d="M 133 98 Q 162 56 190 46"/>
+    <path d="M 136 100 Q 180 72 202 96"/>
+  </g>
+  <circle cx="128" cy="98" r="18" fill="#111111"/>
+  <path id="s232-trunk" fill="#111111" d="M 122 216 L 125 102 H 131 L 134 216 Z"/>
+</svg>
+</g><text x="1201.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 256 256" x="1243.33" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title id="s216-title">Concept C v2 — palm: thicker fronds, clean crown, shorter trunk</title>
+  <!-- Trunk: 120..136 base → 124..132 crown (y=100) -->
+  <!-- Fronds: 5 arcs from crown (128,100), stroke 16 -->
+  <g id="s216-symbol" fill="none" stroke="#111111" stroke-width="16" stroke-linecap="round">
+    <path d="M 120 100 Q 76 72 54 96"/>
+    <path d="M 123 98 Q 94 56 66 46"/>
+    <path d="M 128 94 Q 124 52 136 32"/>
+    <path d="M 133 98 Q 162 56 190 46"/>
+    <path d="M 136 100 Q 180 72 202 96"/>
+  </g>
+  <circle cx="128" cy="98" r="18" fill="#111111"/>
+  <path id="s216-trunk" fill="#111111" d="M 122 216 L 125 102 H 131 L 134 216 Z"/>
+</svg>
+</g><text x="1251.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="1095.3333333333335" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">C · Palm Crown</text><text x="1095.3333333333335" y="670" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">Nokhba from its palm root - one crown</text><text x="1095.3333333333335" y="696" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">radiating upward; Egyptian warmth, no</text><text x="1095.3333333333335" y="722" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">school cliches</text></svg>
