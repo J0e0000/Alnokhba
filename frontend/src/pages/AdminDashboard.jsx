@@ -513,7 +513,7 @@ export default function AdminDashboard({ onBack }) {
                         {t.is_admin && <span className="text-[10px] bg-[var(--info-bg)] text-[var(--info-strong)] px-1.5 py-0.5 rounded">أدمن</span>}
                         {t.account_type === 'assistant' && <span className="text-[10px] bg-surface-container-high text-fg-muted px-1.5 py-0.5 rounded">مساعد</span>}
                         {userTeams.map((team) => (
-                          <span key={team.id} className="text-[10px] px-1.5 py-0.5 rounded-full text-white" style={{ backgroundColor: team.color || '#D4AF37' }}>{team.name}</span>
+                          <span key={team.id} className="text-[10px] px-1.5 py-0.5 rounded-full text-white" style={{ backgroundColor: team.color || '#C9A24B' }}>{team.name}</span>
                         ))}
                       </p>
                       <p className="text-fg-muted text-xs" dir="ltr">{t.email} {t.phone && `· ${t.phone}`}</p>

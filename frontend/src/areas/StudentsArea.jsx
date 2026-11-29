@@ -1014,7 +1014,7 @@ function CardsPrintModal({ isArabic, studentCount, placeholderCount, setPlacehol
                   aria-pressed={active}
                   title={s.label}
                 >
-                  <span className="block text-[.62rem] font-bold" style={{ color: s.id === 'ivory-gold' ? '#142D62' : '#fff' }}>{s.label.split('—')[0].trim()}</span>
+                  <span className="block text-[.62rem] font-bold" style={{ color: s.id === 'ivory-gold' ? '#0B1F3A' : '#fff' }}>{s.label.split('—')[0].trim()}</span>
                 </button>
               )
             })}

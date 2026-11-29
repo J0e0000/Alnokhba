@@ -34,7 +34,7 @@ function darken(hex, factor) {
 // ≈4.5:1 in light mode; in dark mode the raw accent is already high-contrast.
 function textSafeAccent(accent, isDark) {
   if (isDark) return accent
-  const target = luminance('#f5f8fc')
+  const target = luminance('#F6F1E4')
   let candidate = accent
   for (let factor = 0.1; factor <= 0.95; factor += 0.05) {
     candidate = darken(accent, factor)

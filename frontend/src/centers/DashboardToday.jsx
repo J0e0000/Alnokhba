@@ -9,7 +9,7 @@ import {
   SESSION_STATUS, todaySessions, nextSession, sessionStudentCount, studentsOfGroup, roomConflict, api,
 } from './centersApi'
 
-export const GOLD = '#D4AF37'
+export const GOLD = '#C9A24B'
 export const NAVY = '#0E2954'
 
 export const STATUS_CHIP = {

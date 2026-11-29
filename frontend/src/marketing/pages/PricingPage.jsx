@@ -29,8 +29,8 @@ function PlanCard({ plan }) {
     <div className="relative mx-auto flex w-full max-w-xl flex-col rounded-3xl border border-nk-300/45 bg-gradient-to-b from-nk-400/[0.10] to-white/[0.03] p-8 shadow-2xl shadow-nk-500/10">
       <h2 className="text-2xl font-black">{plan.name}</h2>
       <p className="mt-1.5 text-sm leading-6 text-slate-400">{plan.who}</p>
-      <div className="mt-5 rounded-2xl border border-white/10 bg-[#0D1C3D]/60 px-4 py-3.5">
-        <div className="text-2xl font-black text-[#FBBF6D]">{formatPrice(plan)}</div>
+      <div className="mt-5 rounded-2xl border border-white/10 bg-[#0B1F3A]/60 px-4 py-3.5">
+        <div className="text-2xl font-black text-[#D3B36B]">{formatPrice(plan)}</div>
         <div className="mt-1 text-xs leading-5 text-slate-400">{plan.monthlyPrice == null ? 'بيتفق عليه حسب حجم شغلك — كلمنا على واتساب.' : 'بيتأكد وبيتفعل معك على واتساب قبل أي دفع — مفيش دفع أونلاين.'}</div>
       </div>
       <dl className="mt-4 grid gap-2 text-xs">
@@ -40,14 +40,14 @@ function PlanCard({ plan }) {
       <ul className="mt-6 flex-1 space-y-3">
         {plan.capabilities.map((c) => (
           <li key={c} className="flex items-start gap-2.5 text-sm leading-6 text-slate-200">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FB9C1B]" aria-hidden="true" /> {c}
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A24B]" aria-hidden="true" /> {c}
           </li>
         ))}
       </ul>
       <button
         type="button"
         onClick={recommend}
-        className="mt-8 min-h-13 w-full rounded-2xl bg-gradient-to-l from-[#FB9C1B] to-[#E07F00] px-5 py-3.5 text-sm font-black text-[#1D0E03] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5"
+        className="mt-8 min-h-13 w-full rounded-2xl bg-gradient-to-l from-[#C9A24B] to-[#977529] px-5 py-3.5 text-sm font-black text-[#1D1503] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5"
       >
         {plan.cta.label}
       </button>
@@ -99,7 +99,7 @@ export default function PricingPage() {
             ['الحساب بيتوقف — مش بيتشال', `لو انتهت التجربة وملّكشت، حسابك بيتوقف مؤقتًا وبياناتك تفضل محفوظة ومش بتتحذف — الرجعة بترجّع كل حاجة زي ما هي.`],
           ].map(([t, d]) => (
             <div key={t}>
-              <h3 className="font-black text-[#FBBF6D]">{t}</h3>
+              <h3 className="font-black text-[#D3B36B]">{t}</h3>
               <p className="mt-2 text-sm leading-7 text-slate-300/90">{d}</p>
             </div>
           ))}

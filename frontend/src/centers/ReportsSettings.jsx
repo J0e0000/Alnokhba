@@ -12,7 +12,7 @@ import { printReport } from './printCenters'
 import { NAVY } from './DashboardToday'
 
 const card = { background: '#fff', border: '1px solid rgba(14,41,84,.1)', borderRadius: 14, padding: 14 }
-const btnGold = { background: '#D4AF37', color: NAVY, border: 0, borderRadius: 10, padding: '10px 18px', fontSize: 13.5, fontWeight: 900, cursor: 'pointer' }
+const btnGold = { background: '#C9A24B', color: NAVY, border: 0, borderRadius: 10, padding: '10px 18px', fontSize: 13.5, fontWeight: 900, cursor: 'pointer' }
 const inputStyle = { border: '1px solid rgba(14,41,84,.18)', borderRadius: 10, padding: '9px 11px', fontSize: 13, fontFamily: 'inherit' }
 
 export function ReportsTab() {

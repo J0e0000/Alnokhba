@@ -66,7 +66,7 @@ export default function SubscriptionExpiryBanner() {
           href={WHATSAPP_URL} target="_blank" rel="noreferrer"
           onClick={() => track('whatsapp_click', { source: 'expiry-banner' })}
           className="shrink-0 rounded-lg px-3 py-2 text-[.72rem] font-black transition hover:-translate-y-px"
-          style={{ background: 'linear-gradient(to left, #FB9C1B, #E07F00)', color: '#1D0E03' }}
+          style={{ background: 'linear-gradient(to left, #C9A24B, #977529)', color: '#1D1503' }}
         >
           ◉ {isArabic ? 'جدّد عبر واتساب' : 'Renew via WhatsApp'}
         </a>

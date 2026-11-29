@@ -43,6 +43,8 @@ export default function SettingsArea() {
   const [brandingOpen, setBrandingOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [newGroup, setNewGroup] = useState({ name: '', stage: '' })
+  // المظهر والأدوات: صف قابل للتوسيع (أدوات منخفضة التكرار تفتح عند الطلب فقط)
+  const [toolsOpen, setToolsOpen] = useState(false)
   // Task 66 (مجموعة بمعادين): المجموعة الواحدة قد يكون لها أكثر من موعد
   // أسبوعي (أيام مختلفة) — صفوف المواعيد في فورم الإضافة والتعديل.
   const [newSlots, setNewSlots] = useState([{ day: String(new Date().getDay()), time: '16:30' }])
@@ -122,7 +124,7 @@ export default function SettingsArea() {
   return (
     <div>
       <h1 className="text-lg font-black m-0 mb-1">{isArabic ? 'الإعدادات' : 'Settings'}</h1>
-      <p className="text-[.74rem] text-fg-muted mb-4">{isArabic ? 'المجموعات، الجدول الأسبوعي، النقاط والرتب، والقوالب.' : 'Groups, weekly schedule, points & ranks, templates.'}</p>
+      <p className="text-[.74rem] text-fg-muted mb-4">{isArabic ? 'مركز واحد لضبط كل شيء: المجموعات والجدول، النقاط والرتب، قوالب الرسائل، وهوية المركز' : 'One place to run everything: groups and schedule, points and ranks, templates, and center identity'}</p>
 
       {/* TAB BAR — فريق التحليل lives in its own tab (owner request): opening
           Settings always lands on the regular settings, nothing pops up. */}
@@ -179,33 +181,17 @@ export default function SettingsArea() {
       )}
 
       {tab === 'general' && (<>
-      {/* FREQUENCY-BASED UI (spec 5, 34): theme / language / undo / history
-          are low-frequency — they live HERE on mobile (the header keeps them
-          on desktop only). Account controls incl. logout stay below. */}
-      <section className="glass-card p-4 mb-4">
-        <h3 className="text-[.85rem] font-extrabold mt-0 mb-3">{isArabic ? 'المظهر واللغة وأدوات التطبيق' : 'Appearance, language & tools'}</h3>
-        <div className="flex flex-wrap gap-2">
-          <button className="nk-wf-ghost" onClick={toggleTheme}>
-            <Icon name={isDark ? "sun" : "moon"} size={15} className="inline align-middle" /> {isDark ? (isArabic ? 'الوضع الفاتح' : 'Light mode') : (isArabic ? 'الوضع الليلي' : 'Dark mode')}
-          </button>
-          <button className="nk-wf-ghost" onClick={toggleLang}>
-            {lang === 'ar' ? 'English' : 'العربية'}
-          </button>
-          <button className="nk-wf-ghost" onClick={() => ws.handleUndo()} title={isArabic ? 'تراجع عن آخر عملية' : 'Undo the last action'}>
-            <Icon name="rotate-ccw" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />{isArabic ? 'تراجع' : 'Undo'}
-          </button>
-          <button className="nk-wf-ghost" onClick={() => ui.setHistoryOpen(true)} title={isArabic ? 'سجل العمليات' : 'Action history'}>
-            <Icon name="hourglass" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />{isArabic ? 'سجل العمليات' : 'History'}
-          </button>
-        </div>
-      </section>
-
-      {/* Groups & schedule */}
-      <section className="glass-card p-4 mb-4">
-        <h3 className="text-[.85rem] font-extrabold mt-0 mb-3">{isArabic ? 'المجموعات والجدول الأسبوعي' : 'Groups & weekly schedule'}</h3>
-        <p className="text-[.68rem] text-fg-muted mt-0 mb-3">
-          {isArabic ? 'المجموعة الواحدة قد يكون لها أكثر من موعد أسبوعي — كل موعد حصة مستقلة بحضورها ودرجاتها.' : 'One group can have multiple weekly slots — every session is an independent attendance event.'}
-        </p>
+      {/* GROUPS & SCHEDULE — the one data-editing section, expanded inline */}
+      <section className="nk-set-panel mb-5">
+        <header className="flex items-center gap-3 px-4 pt-4 pb-3">
+          <span className="nk-set-ic" aria-hidden="true"><Icon name="layers" size={16} /></span>
+          <div className="min-w-0">
+            <h3 className="nk-set-h m-0">{isArabic ? 'المجموعات والجدول الأسبوعي' : 'Groups & weekly schedule'}</h3>
+            <p className="nk-set-sub m-0">{isArabic ? 'إضافة مجموعة، تعديل مواعيدها، أو دمجها — كل موعد حصة مستقلة بحضورها ودرجاتها' : 'Add a group, edit its slots, or merge it — every slot is its own session'}</p>
+          </div>
+          <span className="ms-auto nk-set-count">{ws.groups.length} {isArabic ? 'مجموعة' : 'groups'}</span>
+        </header>
+        <div className="px-4 pb-4">
         <div className="grid gap-2 mb-4">
           {ws.groups.map((g) => {
             const meta = ws.groupMeta[g] || {}
@@ -231,7 +217,8 @@ export default function SettingsArea() {
                   <div className="flex gap-1.5 w-full justify-end">
                     <button className="btn-ghost !min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold" onClick={() => setEditingGroup(null)}>{isArabic ? 'إلغاء' : 'Cancel'}</button>
                     <button className="btn-navy !min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold" disabled={busyGroup} onClick={saveGroupEdit}>
-                      ✓ {busyGroup ? (isArabic ? 'جاري الحفظ…' : 'Saving…') : (isArabic ? 'حفظ التعديل' : 'Save changes')}
+                      <Icon name="check" size={13} style={{ marginInlineEnd: 5, verticalAlign: '-0.15em' }} />
+                      {busyGroup ? (isArabic ? 'جاري الحفظ…' : 'Saving…') : (isArabic ? 'حفظ التعديل' : 'Save changes')}
                     </button>
                   </div>
                   <small className="w-full text-fg-muted">{isArabic ? 'تغيير الاسم يحدّث طلاب المجموعة ومواعيدها أوتوماتيكيًا.' : 'Renaming updates the group’s students and schedule automatically.'}</small>
@@ -303,46 +290,121 @@ export default function SettingsArea() {
                 }
               }}
             >
-              ＋ {isArabic ? 'إضافة' : 'Add'}
+              <Icon name="plus" size={14} style={{ marginInlineEnd: 6, verticalAlign: '-0.15em' }} />
+              {isArabic ? 'إضافة المجموعة' : 'Add group'}
             </button>
           </div>
         )}
+        </div>
       </section>
 
-      {/* Quick settings cards */}
-      <div className="grid sm:grid-cols-2 gap-3 mb-4">
-        <button className="nk-content text-right cursor-pointer" onClick={() => setSettingsOpen(true)}>
-          <b className="block text-[.85rem] mb-1">{isArabic ? 'النقاط والرتب والتنبيهات' : 'Points, ranks & alerts'}</b>
-          <small className="text-fg-muted block">{isArabic ? 'نقاط الحضور والتفاعل، رتب النقاط، عتبات الغياب، تفضيلات الإشعارات، ربط المساعد.' : 'Attendance/interaction points, rank tiers, absence thresholds, notifications, assistant link.'}</small>
-        </button>
-        <button className="nk-content text-right cursor-pointer" onClick={() => setTemplatesOpen(true)}>
-          <b className="block text-[.85rem] mb-1"><Icon name="send" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />{isArabic ? 'قوالب الرسائل' : 'Message templates'}</b>
-          <small className="text-fg-muted block">{isArabic ? 'قوالب واتساب: ترحيب، إنذار، ترقية، تقرير، رابط QR.' : 'WhatsApp templates: welcome, warning, promotion, report, QR.'}</small>
-        </button>
-        {!isAssistant && (
-          <button className="nk-content text-right cursor-pointer" onClick={() => setBrandingOpen(true)}>
-            <b className="block text-[.85rem] mb-1">{isArabic ? 'هوية المركز' : 'Center branding'}</b>
-            <small className="text-fg-muted block">{isArabic ? 'اسم المدرس، اسم المركز، الشعار، الألوان.' : 'Teacher name, center name, logo, palette.'}</small>
+      {/* PREFERENCES — one obvious row per job */}
+      <section className="nk-set-panel mb-5">
+        <header className="flex items-center gap-3 px-4 pt-4 pb-2">
+          <span className="nk-set-ic" aria-hidden="true"><Icon name="settings" size={16} /></span>
+          <div className="min-w-0">
+            <h3 className="nk-set-h m-0">{isArabic ? 'الضبط والتفضيلات' : 'Preferences'}</h3>
+            <p className="nk-set-sub m-0">{isArabic ? 'نقاط ورتب، قوالب الرسائل، هوية المركز، ومظهر التطبيق' : 'Points and ranks, templates, center identity, and appearance'}</p>
+          </div>
+        </header>
+        <div className="nk-set-list mt-2">
+          <button type="button" className="nk-set-row" onClick={() => setSettingsOpen(true)}>
+            <span className="nk-set-ic" aria-hidden="true"><Icon name="medal" size={16} /></span>
+            <span className="min-w-0 flex-1">
+              <b>{isArabic ? 'النقاط والرتب والتنبيهات' : 'Points, ranks & alerts'}</b>
+              <small>{isArabic ? 'نقاط الحضور والتفاعل، رتب النقاط، عتبات الغياب، تفضيلات الإشعارات، ربط المساعد' : 'Attendance and interaction points, rank tiers, absence thresholds, notifications, assistant link'}</small>
+            </span>
+            <Icon name="chevron-left" size={16} className="nk-set-go" />
           </button>
-        )}
-        {/* Help & Support (spec 20): FAQ + the interactive tour live here —
-            low-frequency help content never belongs in the main workflow. */}
-        <button className="nk-content text-right cursor-pointer" onClick={() => setHelpOpen(true)}>
-          <b className="block text-[.85rem] mb-1">؟ {isArabic ? 'المساعدة والدعم' : 'Help & support'}</b>
-          <small className="text-fg-muted block">{isArabic ? 'الأسئلة الشائعة، الجولة التفاعلية، وطرق التواصل مع الدعم.' : 'FAQ, interactive tour, and support contact.'}</small>
-        </button>
-        {IS_DEMO && (
-          <button className="nk-content text-right cursor-pointer" onClick={() => {
-            if (confirm('إعادة تعيين البيانات التجريبية؟')) {
-              // dynamic import: the demo adapter never ships into production bundles
-              import('../demo/demoClient').then((m) => m.resetDemoData())
-            }
-          }}>
-            <b className="block text-[.85rem] mb-1">{isArabic ? 'إعادة تعيين البيئة التجريبية' : 'Reset demo data'}</b>
-            <small className="text-fg-muted block">{isArabic ? 'إرجاع بيانات العرض لأصلها.' : 'Restore the demo seed data.'}</small>
+          <button type="button" className="nk-set-row" onClick={() => setTemplatesOpen(true)}>
+            <span className="nk-set-ic" aria-hidden="true"><Icon name="send" size={16} /></span>
+            <span className="min-w-0 flex-1">
+              <b>{isArabic ? 'قوالب رسائل واتساب' : 'WhatsApp templates'}</b>
+              <small>{isArabic ? 'ترحيب، إنذار، ترقية، تقرير، ورابط QR' : 'Welcome, warning, promotion, report, and QR link'}</small>
+            </span>
+            <Icon name="chevron-left" size={16} className="nk-set-go" />
           </button>
-        )}
-      </div>
+          {!isAssistant && (
+            <button type="button" className="nk-set-row" onClick={() => setBrandingOpen(true)}>
+              <span className="nk-set-ic" aria-hidden="true"><Icon name="palette" size={16} /></span>
+              <span className="min-w-0 flex-1">
+                <b>{isArabic ? 'هوية المركز' : 'Center identity'}</b>
+                <small>{isArabic ? 'اسم المدرس، اسم المركز، الشعار، والألوان' : 'Teacher name, center name, logo, and palette'}</small>
+              </span>
+              <Icon name="chevron-left" size={16} className="nk-set-go" />
+            </button>
+          )}
+          {/* FREQUENCY-BASED UI (spec 5, 34): theme / language / undo / history
+              are low-frequency tools — one home, expanded on demand. */}
+          <button
+            type="button"
+            className="nk-set-row"
+            onClick={() => setToolsOpen((o) => !o)}
+            aria-expanded={toolsOpen}
+          >
+            <span className="nk-set-ic" aria-hidden="true"><Icon name={isDark ? 'sun' : 'moon'} size={16} /></span>
+            <span className="min-w-0 flex-1">
+              <b>{isArabic ? 'المظهر واللغة والأدوات' : 'Appearance, language & tools'}</b>
+              <small>{isArabic ? 'الوضع الليلي، لغة الواجهة، التراجع، وسجل العمليات' : 'Dark mode, interface language, undo, and history'}</small>
+            </span>
+            <Icon name="chevron-down" size={16} className="nk-set-go" />
+          </button>
+          {toolsOpen && (
+            <div className="grid gap-1 px-4 pb-3 pt-2" style={{ background: 'var(--surface-container)', borderTop: '1px solid var(--surface-border)' }}>
+              <div className="flex items-center justify-between gap-3 py-1.5">
+                <span className="text-[.74rem] text-fg-muted">{isArabic ? 'وضع العرض' : 'Appearance'}</span>
+                <button className="nk-wf-ghost" onClick={toggleTheme}>
+                  <Icon name={isDark ? 'sun' : 'moon'} size={14} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />
+                  {isDark ? (isArabic ? 'تحويل للفاتح' : 'Switch to light') : (isArabic ? 'تحويل لليلي' : 'Switch to dark')}
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-3 py-1.5">
+                <span className="text-[.74rem] text-fg-muted">{isArabic ? 'لغة الواجهة' : 'Language'}</span>
+                <button className="nk-wf-ghost" onClick={toggleLang}>{lang === 'ar' ? 'English' : 'العربية'}</button>
+              </div>
+              <div className="flex items-center justify-between gap-3 py-1.5">
+                <span className="text-[.74rem] text-fg-muted">{isArabic ? 'آخر عملية' : 'Last action'}</span>
+                <button className="nk-wf-ghost" onClick={() => ws.handleUndo()} title={isArabic ? 'تراجع عن آخر عملية' : 'Undo the last action'}>
+                  <Icon name="rotate-ccw" size={14} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />{isArabic ? 'تراجع' : 'Undo'}
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-3 py-1.5">
+                <span className="text-[.74rem] text-fg-muted">{isArabic ? 'تاريخ التعديلات' : 'Change log'}</span>
+                <button className="nk-wf-ghost" onClick={() => ui.setHistoryOpen(true)} title={isArabic ? 'سجل العمليات' : 'Action history'}>
+                  <Icon name="hourglass" size={14} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />{isArabic ? 'فتح السجل' : 'Open history'}
+                </button>
+              </div>
+            </div>
+          )}
+          <button type="button" className="nk-set-row" onClick={() => setHelpOpen(true)}>
+            <span className="nk-set-ic" aria-hidden="true"><Icon name="info" size={16} /></span>
+            <span className="min-w-0 flex-1">
+              <b>{isArabic ? 'المساعدة والدعم' : 'Help & support'}</b>
+              <small>{isArabic ? 'الأسئلة الشائعة، الجولة التفاعلية، وطرق التواصل مع الدعم' : 'FAQ, interactive tour, and support contact'}</small>
+            </span>
+            <Icon name="chevron-left" size={16} className="nk-set-go" />
+          </button>
+          {IS_DEMO && (
+            <button
+              type="button"
+              className="nk-set-row"
+              onClick={() => {
+                if (confirm('إعادة تعيين البيانات التجريبية؟')) {
+                  // dynamic import: the demo adapter never ships into production bundles
+                  import('../demo/demoClient').then((m) => m.resetDemoData())
+                }
+              }}
+            >
+              <span className="nk-set-ic" aria-hidden="true"><Icon name="refresh-cw" size={16} /></span>
+              <span className="min-w-0 flex-1">
+                <b>{isArabic ? 'إعادة تعيين البيئة التجريبية' : 'Reset demo data'}</b>
+                <small>{isArabic ? 'إرجاع بيانات العرض لأصلها' : 'Restore the demo seed data'}</small>
+              </span>
+              <Icon name="chevron-left" size={16} className="nk-set-go" />
+            </button>
+          )}
+        </div>
+      </section>
 
       {isAssistant && ownerProfile && (
         <div className="nk-notice">
@@ -352,27 +414,36 @@ export default function SettingsArea() {
 
       {/* Account — logout lives here (under the profile section), never in
           navigation bars or workflow areas. Always confirmed. */}
-      <section className="glass-card p-4 mt-4">
-        <h3 className="text-[.85rem] font-extrabold mt-0 mb-3">{isArabic ? 'الحساب' : 'Account'}</h3>
-        <div className="nk-row mb-3">
-          <span className="min-w-0">
-            <b className="truncate">{profile?.full_name || '—'}</b>
-            <small>{profile?.email || ''}{profile?.email ? ' · ' : ''}{isAssistant ? (isArabic ? `مساعد لدى ${ownerProfile?.full_name || ''}` : `Assistant to ${ownerProfile?.full_name || ''}`) : (isArabic ? 'مدرس' : 'Teacher')}</small>
-          </span>
+      <section className="nk-set-panel">
+        <header className="flex items-center gap-3 px-4 pt-4 pb-2">
+          <span className="nk-set-ic" aria-hidden="true"><Icon name="user" size={16} /></span>
+          <div className="min-w-0">
+            <h3 className="nk-set-h m-0">{isArabic ? 'الحساب' : 'Account'}</h3>
+            <p className="nk-set-sub m-0">{isArabic ? 'بياناتك وصلاحياتك في مساحة العمل' : 'Your details and permissions in this workspace'}</p>
+          </div>
+        </header>
+        <div className="px-4 pb-4 pt-2">
+          <div className="nk-row mb-2">
+            <span className="min-w-0">
+              <b className="truncate">{profile?.full_name || '—'}</b>
+              <small>{profile?.email || ''}{profile?.email ? ' · ' : ''}{isAssistant ? (isArabic ? `مساعد لدى ${ownerProfile?.full_name || ''}` : `Assistant to ${ownerProfile?.full_name || ''}`) : (isArabic ? 'مدرس' : 'Teacher')}</small>
+            </span>
+          </div>
+          <button
+            className="btn-ghost rounded-xl px-4 py-2.5 text-[.78rem] font-extrabold"
+            style={{ color: 'var(--danger-strong)' }}
+            onClick={async () => {
+              const ok = await ui.askConfirm(
+                isArabic ? 'تسجيل الخروج من حسابك؟' : 'Sign out of your account?',
+                { title: isArabic ? 'تسجيل الخروج' : 'Sign out', confirmLabel: isArabic ? 'تسجيل الخروج' : 'Sign out', danger: true },
+              )
+              if (ok) await signOut()
+            }}
+          >
+            <Icon name="log-out" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />
+            {isArabic ? 'تسجيل الخروج' : 'Sign out'}
+          </button>
         </div>
-        <button
-          className="btn-ghost rounded-xl px-4 py-2.5 text-[.78rem] font-extrabold"
-          style={{ color: 'var(--danger-strong)' }}
-          onClick={async () => {
-            const ok = await ui.askConfirm(
-              isArabic ? 'تسجيل الخروج من حسابك؟' : 'Sign out of your account?',
-              { title: isArabic ? 'تسجيل الخروج' : 'Sign out', confirmLabel: isArabic ? 'تسجيل الخروج' : 'Sign out', danger: true },
-            )
-            if (ok) await signOut()
-          }}
-        >
-          ⎋ {isArabic ? 'تسجيل الخروج' : 'Sign out'}
-        </button>
       </section>
       </>)}
 
@@ -489,7 +560,7 @@ function MergeGroupModal({ source, onClose }) {
         {/* Task 66 — سؤال الدمج الزمني (طلب المالك): نفس الوقت ولا كل مجموعة
             بموعدها؟ النقل الذكي للطلاب المكررين يحدث في الحالتين. */}
         <div className="mb-3 rounded-xl p-3" style={{ background: 'var(--surface-container)' }}>
-          <b className="block text-[.76rem] mb-2">{isArabic ? '⏰ ماذا يحدث للمواعيد الأسبوعية؟' : 'What happens to the weekly slots?'}</b>
+          <b className="block text-[.76rem] mb-2">{isArabic ? 'ماذا يحدث للمواعيد الأسبوعية؟' : 'What happens to the weekly slots?'}</b>
           <label className="flex items-start gap-2.5 mb-2 cursor-pointer">
             <input type="radio" name="schedmode" className="mt-1 accent-[var(--brand-gold)]" checked={scheduleMode === 'same_time'} onChange={() => setScheduleMode('same_time')} />
             <span className="text-[.72rem] leading-5">
@@ -563,7 +634,7 @@ function SlotEditor({ slots, setSlots, isArabic }) {
               title={isArabic ? 'إزالة الموعد' : 'Remove slot'}
               aria-label={isArabic ? 'إزالة الموعد' : 'Remove slot'}
               onClick={() => setSlots(slots.filter((_, j) => j !== i))}
-            >✕</button>
+            ><Icon name="x" size={13} /></button>
           )}
         </div>
       ))}
@@ -574,7 +645,7 @@ function SlotEditor({ slots, setSlots, isArabic }) {
             const free = WEEKDAYS.map((_, di) => di).find((di) => !used.has(di))
             setSlots([...slots, { day: String(free ?? 0), time: '16:30' }])
           }}
-        >＋ {isArabic ? 'معاد إضافي للمجموعة' : 'Extra weekly slot'}</button>
+        ><Icon name="plus" size={13} style={{ marginInlineEnd: 5, verticalAlign: '-0.15em' }} />{isArabic ? 'معاد إضافي للمجموعة' : 'Extra weekly slot'}</button>
       )}
       <small className="text-fg-muted">
         {isArabic

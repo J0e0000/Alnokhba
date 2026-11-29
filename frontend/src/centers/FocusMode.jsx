@@ -11,7 +11,7 @@ import { useCenters } from './CentersStore'
 import { attendanceFor, studentsOfGroup, saveSessionNotes } from './centersApi'
 import { printSessionSummary } from './printCenters'
 
-const GOLD = '#D4AF37'
+const GOLD = '#C9A24B'
 const NAVY = '#0E2954'
 
 const ATT_BTNS = [
@@ -109,7 +109,7 @@ export default function FocusMode() {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 80, background: '#F1F5F9', overflowY: 'auto', direction: 'rtl', fontFamily: 'Cairo, Tahoma, sans-serif' }}>
       {/* Focus header — session identity + save state + undo + exit. No global nav. */}
-      <div style={{ position: 'sticky', top: 0, zIndex: 5, background: `linear-gradient(135deg, ${NAVY}, #142D62)`, color: '#fff', padding: '10px 14px', boxShadow: '0 2px 12px rgba(0,0,0,.25)' }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 5, background: `linear-gradient(135deg, ${NAVY}, #0B1F3A)`, color: '#fff', padding: '10px 14px', boxShadow: '0 2px 12px rgba(0,0,0,.25)' }}>
         <div style={{ maxWidth: 880, margin: '0 auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
           <div style={{ flex: 1, minWidth: 220 }}>
             <div style={{ fontWeight: 800, fontSize: 17 }}>🎯 {group?.name || 'حصة'}</div>

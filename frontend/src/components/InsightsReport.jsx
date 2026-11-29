@@ -595,7 +595,7 @@ export default function InsightsReport() {
                   type="button"
                   className="rounded-lg px-3 py-1.5 text-[.68rem] font-extrabold"
                   style={periodDays === d
-                    ? { background: 'var(--brand-navy, #142D62)', color: '#fff', border: '1px solid var(--brand-navy, #142D62)' }
+                    ? { background: 'var(--brand-navy, #0B1F3A)', color: '#fff', border: '1px solid var(--brand-navy, #0B1F3A)' }
                     : { background: 'transparent', color: 'var(--fg-muted)', border: '1px solid var(--surface-border)' }}
                   onClick={() => setPeriodDays(d)}
                   aria-pressed={periodDays === d}

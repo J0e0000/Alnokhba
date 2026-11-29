@@ -145,7 +145,7 @@ export default function Login({ onSwitchToSignup }) {
           <label className="flex items-center gap-2 cursor-pointer select-none w-fit">
             <input
               type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)}
-              className="w-4 h-4 accent-[#FB9C1B]"
+              className="w-4 h-4 accent-[#C9A24B]"
             />
             <span className="text-xs text-fg-subtle">خلّيني مسجّل دخول على الجهاز ده</span>
           </label>

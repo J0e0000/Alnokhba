@@ -80,7 +80,7 @@ export default class AreaErrorBoundary extends React.Component {
           textAlign: 'center',
           boxShadow: '0 12px 30px rgba(15,23,42,0.08)',
           fontFamily: "'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-          color: '#142D62',
+          color: '#0B1F3A',
         }}
       >
         <div style={{ marginBottom: 8, color: "var(--fg-muted)" }}><Icon name="wrench" size={30} /></div>
@@ -96,7 +96,7 @@ export default class AreaErrorBoundary extends React.Component {
           type="button"
           onClick={this.reset}
           style={{
-            background: '#142D62', color: '#fff', border: 'none', borderRadius: 12,
+            background: '#0B1F3A', color: '#fff', border: 'none', borderRadius: 12,
             padding: '10px 22px', fontSize: 13.5, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit',
           }}
         >

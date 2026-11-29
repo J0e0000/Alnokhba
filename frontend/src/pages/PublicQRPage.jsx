@@ -482,7 +482,7 @@ export default function PublicQRPage() {
     // section (it used to be a static import on the portal page).
     import('qrcode').then(({ default: QRCode }) => QRCode.toDataURL(portalLink, {
       width: 320, margin: 4,
-      color: { dark: '#142D62', light: '#FFFFFF' },
+      color: { dark: '#0B1F3A', light: '#FFFFFF' },
       errorCorrectionLevel: 'M',
     })).then(setQrDataUrl).catch(() => {})
   }, [showQR, qrDataUrl, portal, portalLink])
@@ -981,10 +981,10 @@ export default function PublicQRPage() {
         >
           <div
             className="w-full max-w-sm rounded-3xl p-5 text-center"
-            style={{ background: '#101a33', border: '1px solid rgba(251,156,27,.45)', boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}
+            style={{ background: '#101a33', border: '1px solid rgba(201, 162, 75,.45)', boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-3 grid place-items-center w-14 h-14 rounded-full" style={{ background: 'rgba(251,156,27,.15)', border: '1px solid rgba(251,156,27,.4)', fontSize: '1.6rem' }}><Icon name="bell" size={26} /></div>
+            <div className="mx-auto mb-3 grid place-items-center w-14 h-14 rounded-full" style={{ background: 'rgba(201, 162, 75,.15)', border: '1px solid rgba(201, 162, 75,.4)', fontSize: '1.6rem' }}><Icon name="bell" size={26} /></div>
             <h3 style={{ color: '#ffffff', fontWeight: 900, fontSize: '1.02rem', margin: '0 0 6px' }}>فعّل إشعارات النتايج</h3>
             <p style={{ color: '#c9d4e8', fontSize: '.78rem', lineHeight: 1.8, margin: '0 0 14px' }}>
               نتايج الواجبات والامتحانات وتغييرات الحصص توصلك فورًا — حتى والموقع مقفول. التفعيل مرة واحدة على الجهاز ده بس.
@@ -992,7 +992,7 @@ export default function PublicQRPage() {
             <div className="flex flex-col gap-2">
               <button
                 className="rounded-xl px-4 py-3 font-extrabold text-[.82rem] cursor-pointer border-0"
-                style={{ background: '#fb9c1b', color: '#14204a' }}
+                style={{ background: '#C9A24B', color: '#14204a' }}
                 onClick={handleEnableFromModal}
                 disabled={parentPushBusy}
               >
@@ -1006,7 +1006,7 @@ export default function PublicQRPage() {
                 مش دلوقتي
               </button>
             </div>
-            {parentPushMessage && <p style={{ color: '#f3d7a8', fontSize: '.68rem', margin: '10px 0 0', lineHeight: 1.7 }}>{parentPushMessage}</p>}
+            {parentPushMessage && <p style={{ color: '#E6D3A4', fontSize: '.68rem', margin: '10px 0 0', lineHeight: 1.7 }}>{parentPushMessage}</p>}
           </div>
         </div>
       )}
@@ -1151,7 +1151,7 @@ export default function PublicQRPage() {
               <div
                 key={e.id}
                 id={`oe-card-${e.id}`}
-                style={highlighted ? { ...feedItem, background: 'rgba(251,156,27,0.12)', boxShadow: '0 0 0 2px rgba(251,156,27,0.65)', borderRadius: 12, padding: 10 } : feedItem}
+                style={highlighted ? { ...feedItem, background: 'rgba(201, 162, 75,0.12)', boxShadow: '0 0 0 2px rgba(201, 162, 75,0.65)', borderRadius: 12, padding: 10 } : feedItem}
               >
                 <p style={feedTitle}>{e.title}</p>
                 <p style={feedDate}>
@@ -1655,7 +1655,7 @@ function OnlineExamPlayer({ state, onClose, onPick, onSubmit }) {
                       const picked = answers?.[qi] === ci
                       const mark = results ? (results[qi] === true && picked ? ' ✓' : '') : ''
                       return (
-                        <label key={ci} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', background: picked ? 'rgba(251,156,27,0.12)' : 'transparent', borderRadius: 10, padding: '6px 8px', border: picked ? '1px solid rgba(251,156,27,0.45)' : '1px solid transparent' }}>
+                        <label key={ci} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', background: picked ? 'rgba(201, 162, 75,0.12)' : 'transparent', borderRadius: 10, padding: '6px 8px', border: picked ? '1px solid rgba(201, 162, 75,0.45)' : '1px solid transparent' }}>
                           <input
                             type="radio"
                             name={`oe-q-${qi}`}
@@ -1689,13 +1689,13 @@ function OnlineExamPlayer({ state, onClose, onPick, onSubmit }) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// Design tokens — sampled from the approved logo: navy #142D62, orange #FB9C1B
+// Design tokens — sampled from the approved logo: navy #0B1F3A, orange #C9A24B
 // ═══════════════════════════════════════════════════════════════
 
-const NAVY = '#142D62'
+const NAVY = '#0B1F3A'
 const NAVY_LIGHT = '#f8fafc'
-const GOLD = '#A65700'
-const GOLD_HOVER = '#8C4900'
+const GOLD = '#86651E'
+const GOLD_HOVER = '#6E5218'
 const WHITE = '#FFFFFF'
 const GRAY_400 = '#718096'
 const GREEN = '#25D366'
@@ -1794,8 +1794,8 @@ const feedItem = { paddingBottom: 10, borderBottom: '1px solid rgba(148,163,184,
 const scheduleTable = { width: '100%', borderCollapse: 'collapse', fontSize: '13px' }
 const scheduleTh = { textAlign: 'right', color: GRAY_400, fontWeight: 700, fontSize: '11.5px', padding: '4px 8px 6px', borderBottom: '2px solid rgba(148,163,184,0.35)' }
 const scheduleTd = { padding: '8px', borderBottom: '1px solid rgba(148,163,184,0.2)', color: NAVY, fontWeight: 600 }
-const scheduleTodayRow = { background: 'rgba(251,156,27,0.12)' }
-const scheduleTodayBadge = { display: 'inline-block', marginRight: 6, background: 'rgba(251,156,27,0.18)', color: GOLD, fontWeight: 800, fontSize: '10px', padding: '1px 7px', borderRadius: 999 }
+const scheduleTodayRow = { background: 'rgba(201, 162, 75,0.12)' }
+const scheduleTodayBadge = { display: 'inline-block', marginRight: 6, background: 'rgba(201, 162, 75,0.18)', color: GOLD, fontWeight: 800, fontSize: '10px', padding: '1px 7px', borderRadius: 999 }
 const feedTitle = { fontSize: '13px', fontWeight: 800, color: NAVY, margin: '0 0 2px 0' }
 const feedMsg = { fontSize: '13px', color: '#475569', margin: '0 0 4px 0', lineHeight: 1.5 }
 const feedDate = { fontSize: '10.5px', color: GRAY_400, margin: 0 }
@@ -1809,8 +1809,8 @@ const hwDoneBadge = { fontSize: '12px', fontWeight: 800, color: '#22C55E', white
 const pushBanner = {
   width: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12,
   padding: '14px 16px', borderRadius: 16,
-  background: 'linear-gradient(135deg, rgba(251,156,27,.14) 0%, rgba(20,45,98,.06) 100%)',
-  border: '1.5px solid rgba(251,156,27,.55)', boxShadow: '0 8px 22px rgba(20,45,98,.08)',
+  background: 'linear-gradient(135deg, rgba(201, 162, 75,.14) 0%, rgba(20,45,98,.06) 100%)',
+  border: '1.5px solid rgba(201, 162, 75,.55)', boxShadow: '0 8px 22px rgba(20,45,98,.08)',
 }
 const pushBannerBody = { display: 'flex', flexDirection: 'column', gap: 3, flex: 1, minWidth: 0 }
 const pushBannerTitle = { fontSize: 14.5, color: NAVY, fontWeight: 900 }
@@ -1818,7 +1818,7 @@ const pushBannerSub = { fontSize: 12.5, color: '#475569', lineHeight: 1.6 }
 const pushBannerMsg = { fontSize: 11.5, color: GOLD, fontWeight: 700 }
 const pushBannerBtn = {
   padding: '9px 14px', borderRadius: 12, border: 'none', cursor: 'pointer', fontFamily: 'inherit',
-  background: 'linear-gradient(135deg, #A65700 0%, #E07F00 100%)', color: '#fff',
+  background: 'linear-gradient(135deg, #86651E 0%, #977529 100%)', color: '#fff',
   fontWeight: 900, fontSize: 12.5, whiteSpace: 'nowrap',
 }
 const pushBannerX = {

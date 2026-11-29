@@ -26,13 +26,13 @@ export const PALETTES = [
     key: 'nokhba-navy-gold',
     name_ar: 'النخبة الرسمي',
     name_en: 'Nokhba Official',
-    // Colors sampled from the approved logo: A-mark navy #142D62 +
-    // orange gradient centered #FB9C1B.
-    primary: '#142d62',
-    primaryLight: '#24418c',
-    accent: '#fb9c1b',
-    accentHover: '#e07f00',
-    bg: '#0d1c3d',
+    // Colors sampled from the approved logo: A-mark navy #0B1F3A +
+    // orange gradient centered #C9A24B.
+    primary: '#0B1F3A',
+    primaryLight: '#1D3460',
+    accent: '#C9A24B',
+    accentHover: '#977529',
+    bg: '#0B1F3A',
     bgLight: '#f8fafc',
   },
   {

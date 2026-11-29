@@ -253,7 +253,7 @@ export default function AdminTeamRenewModal({ open, team, members, onClose, show
             </div>
             <label className="flex items-center gap-2 text-sm font-bold text-fg">
               <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)}
-                className="w-4 h-4 accent-[var(--brand-gold,#D4AF37)]" disabled={saving} />
+                className="w-4 h-4 accent-[var(--brand-gold,#C9A24B)]" disabled={saving} />
               إرسال إيميل أيضًا (اختياري)
               <span className="text-[10px] font-normal text-fg-muted">(يحتاج️ إعدادات البريد — الوصل عالواتساب مش محتاج حاجة)</span>
             </label>

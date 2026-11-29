@@ -14,7 +14,7 @@ import { createCenterApi } from './centersApi'
 import { printSessionSummary } from './printCenters'
 import { attendanceFor, studentsOfGroup } from './centersApi'
 
-const GOLD = '#D4AF37'
+const GOLD = '#C9A24B'
 const TABS = [
   ['dashboard', '📊 لوحة اليوم'],
   ['today', '📅 اليوم'],

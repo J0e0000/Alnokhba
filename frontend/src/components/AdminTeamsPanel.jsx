@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 import ConfirmDialog from './ConfirmDialog'
 import AdminTeamRenewModal from './AdminTeamRenewModal'
 
-const TEAM_COLORS = ['#D4AF37', '#7C3AED', '#0EA5E9', '#10B981', '#F43F5E', '#F59E0B', '#6366F1', '#0F172A']
+const TEAM_COLORS = ['#C9A24B', '#7C3AED', '#0EA5E9', '#10B981', '#F43F5E', '#F59E0B', '#6366F1', '#0F172A']
 const ACCOUNT_TYPE_LABEL = { assistant: 'مساعد', teacher: 'مدرّس', admin: 'أدمن' }
 
 /**
@@ -202,7 +202,7 @@ export default function AdminTeamsPanel({ teachers = [], showToast, onViewAccoun
             {teams.map((team) => (
               <button key={team.id} onClick={() => setSelectedTeamId(team.id)} className={`w-full text-right bg-surface border rounded-xl p-3 transition ${selectedTeamId === team.id ? 'border-brand-gold ring-2 ring-brand-gold/20' : 'border-outline hover:border-[var(--surface-border-hover)]'}`}>
                 <span className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: team.color || '#D4AF37' }} />
+                  <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: team.color || '#C9A24B' }} />
                   <span className="font-bold text-fg truncate">{team.name}</span>
                   {team.status === 'disabled' && <span className="text-[10px] bg-surface-container-high text-fg-muted px-1.5 py-0.5 rounded-full">معطّل</span>}
                 </span>
@@ -219,7 +219,7 @@ export default function AdminTeamsPanel({ teachers = [], showToast, onViewAccoun
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-outline">
                   <div className="min-w-0">
                     <h3 className="font-black text-fg flex items-center gap-2">
-                      <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: selectedTeam.color || '#D4AF37' }} />
+                      <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: selectedTeam.color || '#C9A24B' }} />
                       {selectedTeam.name}
                       <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${selectedTeam.status === 'active' ? 'bg-[var(--ok-bg)] text-[var(--ok-strong)]' : 'bg-surface-container-high text-fg-muted'}`}>
                         {selectedTeam.status === 'active' ? 'نشط' : 'معطّل'}

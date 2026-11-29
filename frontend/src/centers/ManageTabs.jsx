@@ -9,7 +9,7 @@ import { NAVY } from './DashboardToday'
 const inputStyle = { border: '1px solid rgba(14,41,84,.18)', borderRadius: 10, padding: '9px 11px', fontSize: 13, fontFamily: 'inherit', width: '100%', boxSizing: 'border-box' }
 const labelStyle = { fontSize: 11.5, fontWeight: 800, color: '#64748B', display: 'block', marginBottom: 3 }
 const card = { background: '#fff', border: '1px solid rgba(14,41,84,.1)', borderRadius: 14, padding: 14 }
-const btnGold = { background: '#D4AF37', color: NAVY, border: 0, borderRadius: 10, padding: '9px 16px', fontSize: 13, fontWeight: 900, cursor: 'pointer' }
+const btnGold = { background: '#C9A24B', color: NAVY, border: 0, borderRadius: 10, padding: '9px 16px', fontSize: 13, fontWeight: 900, cursor: 'pointer' }
 const btnGhost = { background: '#fff', border: '1.5px solid rgba(14,41,84,.25)', color: NAVY, borderRadius: 10, padding: '8px 14px', fontSize: 12.5, fontWeight: 800, cursor: 'pointer' }
 
 function Collapsible({ title, badge, children, defaultOpen = false }) {

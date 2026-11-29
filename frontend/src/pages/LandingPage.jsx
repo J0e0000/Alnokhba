@@ -220,7 +220,7 @@ export default function LandingPage({ onLogin, onSignup }) {
       {/* ── NAV (B7) — compact floating bar off the top edge, sized to its
           content, translucent over a blur. 4 links only, التفاصيل في الفوتر ── */}
       <header className="lp-nav pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4">
-        <nav className="pointer-events-auto flex w-fit max-w-full items-center gap-3 rounded-2xl border border-white/10 bg-[#0D1C3D]/80 py-2 pe-2 ps-4 shadow-xl shadow-black/25 backdrop-blur-xl" aria-label="التنقل الرئيسي">
+        <nav className="pointer-events-auto flex w-fit max-w-full items-center gap-3 rounded-2xl border border-white/10 bg-[#0B1F3A]/80 py-2 pe-2 ps-4 shadow-xl shadow-black/25 backdrop-blur-xl" aria-label="التنقل الرئيسي">
           <a href="/" className="flex items-center gap-3 text-[#eef2fb]" aria-label="النخبة — الرئيسية">
             <img src="/nokhba-mark.svg" alt="شعار النخبة" className="h-9 w-9 rounded-xl shadow-lg shadow-black/30" />
             <span className="hidden font-bold min-[420px]:inline">النخبة</span>
@@ -233,7 +233,7 @@ export default function LandingPage({ onLogin, onSignup }) {
           </div>
           <div className="flex items-center gap-2">
             <button onClick={onLogin} className="min-h-11 rounded-xl px-3 text-sm font-bold text-slate-200 transition hover:bg-white/10">تسجيل الدخول</button>
-            <a href={signup()} onClick={() => track('trial_cta_click', { source: 'nav' })} className="inline-flex min-h-11 min-w-[120px] items-center justify-center rounded-xl bg-[#FB9C1B] px-3 text-sm font-bold text-[#1D0E03] shadow-lg shadow-nk-500/20 transition hover:-translate-y-0.5 hover:bg-[#E07F00] active:scale-[0.98]">ابدأ التجربة المجانية</a>
+            <a href={signup()} onClick={() => track('trial_cta_click', { source: 'nav' })} className="inline-flex min-h-11 min-w-[120px] items-center justify-center rounded-xl bg-[#C9A24B] px-3 text-sm font-bold text-[#1D1503] shadow-lg shadow-nk-500/20 transition hover:-translate-y-0.5 hover:bg-[#977529] active:scale-[0.98]">ابدأ التجربة المجانية</a>
           </div>
         </nav>
       </header>
@@ -257,7 +257,7 @@ export default function LandingPage({ onLogin, onSignup }) {
               في نظام واحد بسيط بيشغل يومك كله من موبايلك في دقايق.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a href={signup()} onClick={() => track('trial_cta_click', { source: 'hero' })} className="inline-flex min-h-14 min-w-[190px] items-center justify-center rounded-2xl bg-[#FB9C1B] hover:bg-[#E07F00] px-6 text-sm font-bold text-[#1D0E03] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5 active:scale-[0.98]">ابدأ التجربة المجانية</a>
+              <a href={signup()} onClick={() => track('trial_cta_click', { source: 'hero' })} className="inline-flex min-h-14 min-w-[190px] items-center justify-center rounded-2xl bg-[#C9A24B] hover:bg-[#977529] px-6 text-sm font-bold text-[#1D1503] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5 active:scale-[0.98]">ابدأ التجربة المجانية</a>
               <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { source: 'hero' })} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-[#25D366]/30 bg-[#25D366]/10 px-6 text-sm font-bold text-[#4be08a] transition hover:bg-[#25D366]/20">
                 <span aria-hidden="true">◉</span> تواصل معنا عبر واتساب
               </a>
@@ -277,7 +277,7 @@ export default function LandingPage({ onLogin, onSignup }) {
                 <span className="rounded-xl border border-emerald-300/25 bg-emerald-400/15 px-3 py-1 text-xs font-bold text-emerald-300">لقطة حية</span>
               </div>
               <Shot s={SCREENS.session} alt="مساحة الحصة الحقيقية في منصة النخبة: تبويبات الحضور والتفاعل والواجب والامتحانات والتقرير" priority className="w-full rounded-xl" />
-              <div className="lp-float absolute -bottom-5 right-6 rounded-2xl border border-emerald-300/30 bg-[#0D1C3D]/95 px-4 py-3 shadow-xl shadow-black/40 backdrop-blur">
+              <div className="lp-float absolute -bottom-5 right-6 rounded-2xl border border-emerald-300/30 bg-[#0B1F3A]/95 px-4 py-3 shadow-xl shadow-black/40 backdrop-blur">
                 <div className="flex items-center gap-2 text-xs font-bold"><span className="lp-pulse-dot h-2.5 w-2.5 rounded-full bg-[#25D366]" /> واتساب · قائمة الإرسال</div>
                 <div className="mt-1 text-sm text-slate-300">بتكمّل من حيث توقفت — حتى لو الصفحة اتقفلت ✓</div>
               </div>
@@ -287,11 +287,11 @@ export default function LandingPage({ onLogin, onSignup }) {
       </section>
 
       {/* ── SECTION 2 — OWNER-SET SPEED STATS ── */}
-      <section className="border-y border-white/10 bg-[#0D1C3D]/60 px-5 py-12 sm:px-8" aria-label="مؤشرات السرعة">
+      <section className="border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-12 sm:px-8" aria-label="مؤشرات السرعة">
         <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {STATS.map((s) => (
             <div key={s.label} className="lp-stat border-white/10 text-center sm:border-l sm:pl-6 sm:text-right sm:last:border-l-0 sm:last:pl-0">
-              <div className="text-4xl font-bold text-[#FBBF6D]"><Counter value={s.value} suffix={s.suffix} /></div>
+              <div className="text-4xl font-bold text-[#D3B36B]"><Counter value={s.value} suffix={s.suffix} /></div>
               <div className="mt-2 text-sm font-bold text-slate-200">{s.label}</div>
               <div className="mt-1 text-xs text-slate-400">{s.note}</div>
             </div>
@@ -304,7 +304,7 @@ export default function LandingPage({ onLogin, onSignup }) {
       <TaglineReveal />
 
       {/* ── WHAT'S NEW — تحديث نوفمبر ٢٠٢٦: ميزات نزلت فعلًا على الإنتاج ── */}
-      <section id="whats-new" aria-label="الجديد في النخبة" className="scroll-mt-28 border-y border-white/10 bg-[#0D1C3D]/60 px-5 py-16 sm:px-8 sm:py-20">
+      <section id="whats-new" aria-label="الجديد في النخبة" className="scroll-mt-28 border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHead
             center
@@ -359,7 +359,7 @@ export default function LandingPage({ onLogin, onSignup }) {
       </section>
 
       {/* ── SECTION 4 — THE PROBLEM ── */}
-      <section className="scroll-mt-24 border-y border-white/10 bg-[#0D1C3D]/60 px-5 py-16 sm:px-8 sm:py-20">
+      <section className="scroll-mt-24 border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHead
             center
@@ -394,7 +394,7 @@ export default function LandingPage({ onLogin, onSignup }) {
           {WORKFLOW.map(([t, d], i) => (
             <li key={t} className="lp-reveal relative rounded-2xl border border-white/10 bg-white/[0.05] p-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FB9C1B] text-sm font-bold text-[#1D0E03]">{i + 1}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#C9A24B] text-sm font-bold text-[#1D1503]">{i + 1}</span>
                 <h3 className="font-bold">{t}</h3>
               </div>
               <p className="mt-2 text-xs leading-6 text-slate-400">{d}</p>
@@ -407,7 +407,7 @@ export default function LandingPage({ onLogin, onSignup }) {
       </section>
 
       {/* ── SECTION 6 — CORE FEATURES (icons → /features) ── */}
-      <section id="features" className="scroll-mt-24 border-y border-white/10 bg-[#0D1C3D]/60 px-5 py-16 sm:px-8 sm:py-20">
+      <section id="features" className="scroll-mt-24 border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHead
             eyebrow="قدرات المنصة"
@@ -418,7 +418,7 @@ export default function LandingPage({ onLogin, onSignup }) {
             {FEATURES.map(([icon, t, d]) => (
               <article key={t} className="landing-feature-card lp-glow-card rounded-3xl border border-white/10 bg-white/[0.05] p-6">
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-nk-400/15 text-nk-300 ring-1 ring-nk-300/30">{hasIcon(icon) ? <Icon name={icon} size={22} /> : icon}</div>
-                <h3 className="mt-4 text-lg font-bold text-[#FBBF6D]">{t}</h3>
+                <h3 className="mt-4 text-lg font-bold text-[#D3B36B]">{t}</h3>
                 <p className="mt-2 text-sm leading-7 text-slate-300/90">{d}</p>
               </article>
             ))}
@@ -430,7 +430,7 @@ export default function LandingPage({ onLogin, onSignup }) {
       </section>
 
       {/* ── SECTION 7 — OWNER / MANAGEMENT VIEW ── */}
-      <section className="scroll-mt-24 border-y border-white/10 bg-[#0D1C3D]/60 px-5 py-16 sm:px-8 sm:py-20">
+      <section className="scroll-mt-24 border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
           <div className="order-2 lg:order-1">
             <Shot s={SCREENS.dashboard} alt="لوحة اليوم في منصة النخبة — نظرة المدير على حصص اليوم والطلاب" className="w-full" />
@@ -463,7 +463,7 @@ export default function LandingPage({ onLogin, onSignup }) {
                 <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm font-bold text-slate-300">تحليل الأسبوع · اكتمل ✓</span>
               </div>
               <div className="mt-4 space-y-3">
-                <div className="rounded-lg border border-white/10 bg-[#0D1C3D]/70 p-4">
+                <div className="rounded-lg border border-white/10 bg-[#0B1F3A]/70 p-4">
                   <div className="text-sm font-bold">غياب مجموعة الأحد عالي وزايد</div>
                   <p className="mt-2 text-xs leading-6 text-slate-300/90">الغياب وصل ٣٤٪ في آخر ٤ أسابيع مقابل ١٨٪ الشهر اللي فاته — وبيأثر على ٧٧ طالب.</p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
@@ -471,7 +471,7 @@ export default function LandingPage({ onLogin, onSignup }) {
                     <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-bold text-slate-300">٧٧ طالب متأثر</span>
                   </div>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-[#0D1C3D]/70 p-4">
+                <div className="rounded-lg border border-white/10 bg-[#0B1F3A]/70 p-4">
                   <div className="text-sm font-bold">تسليم الواجب نازل بشكل ملحوظ</div>
                   <p className="mt-2 text-xs leading-6 text-slate-300/90">النسبة نزلت لـ ٣٥٪ بعد ما كانت ٨٢٪ — أول خطوة: تذكير لأولياء الأمور.</p>
                 </div>
@@ -502,7 +502,7 @@ export default function LandingPage({ onLogin, onSignup }) {
       </section>
 
       {/* ── SECTION 9 — WHATSAPP ── */}
-      <section id="whatsapp" className="scroll-mt-24 border-y border-white/10 bg-[#0D1C3D]/60 px-5 py-16 sm:px-8 sm:py-20">
+      <section id="whatsapp" className="scroll-mt-24 border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHead
             center
@@ -552,24 +552,24 @@ export default function LandingPage({ onLogin, onSignup }) {
       </section>
 
       {/* ── SECTION 11 — HOW IT WORKS ── */}
-      <section className="scroll-mt-24 border-y border-white/10 bg-[#0D1C3D]/60 px-5 py-16 sm:px-8 sm:py-20">
+      <section className="scroll-mt-24 border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHead center eyebrow="إزاي تبدأ؟" title="٣ خطوات — ومركزك شغال." />
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {HOW.map(([n, t, d]) => (
               <div key={n} className="relative rounded-3xl border border-white/10 bg-white/[0.05] p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FB9C1B] text-lg font-bold text-[#1D0E03] shadow-lg shadow-nk-500/20">{n}</div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#C9A24B] text-lg font-bold text-[#1D1503] shadow-lg shadow-nk-500/20">{n}</div>
                 <h3 className="mt-4 text-lg font-bold">{t}</h3>
                 <p className="mt-3 text-sm leading-7 text-slate-300/90">{d}</p>
               </div>
             ))}
           </div>
-          <div className="mt-10 text-center"><a href="/trial" className="text-sm font-bold text-[#FBBF6D] underline decoration-nk-400/40 underline-offset-4">تفاصيل التجربة المجانية</a></div>
+          <div className="mt-10 text-center"><a href="/trial" className="text-sm font-bold text-[#D3B36B] underline decoration-nk-400/40 underline-offset-4">تفاصيل التجربة المجانية</a></div>
         </div>
       </section>
 
       {/* ── SECTION 12 — PRICING TEASER (config-driven) ── */}
-      <section id="plans" className="scroll-mt-24 border-y border-white/10 bg-[#0D1C3D]/60 px-5 py-16 sm:px-8 sm:py-20">
+      <section id="plans" className="scroll-mt-24 border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHead center eyebrow="الباقات" title="سعر واحد واضح — ابدأ مجانًا وشوف الفايدة بنفسك." sub={`تجربة مجانية ${fmtAr(TRIAL.days)} يوم بكل المميزات ومن غير بطاقة. بعدها اشتراك واحد: ٥٠٠ جنيه/شهر لأي عدد طلاب — والتفعيل بيتم على واتساب.`} />
           <div className="mx-auto mt-12 grid max-w-xl gap-4">
@@ -579,17 +579,17 @@ export default function LandingPage({ onLogin, onSignup }) {
                 <div className="text-sm font-bold text-slate-400">{p.who}</div>
                 <h3 className="mt-1 text-2xl font-bold">{p.name}</h3>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-[#FBBF6D]">{formatPrice(p)}</span>
+                  <span className="text-3xl font-bold text-[#D3B36B]">{formatPrice(p)}</span>
                 </div>
                 <div className="mt-2 text-sm font-bold text-slate-300">{p.studentLimit}</div>
                 <ul className="mt-4 flex-1 space-y-2">
                   {p.capabilities.slice(0, 3).map((c) => (
                     <li key={c} className="flex items-start gap-2 text-sm leading-6 text-slate-200">
-                      <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FB9C1B]" /> {c}
+                      <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A24B]" /> {c}
                     </li>
                   ))}
                 </ul>
-                <a href="/pricing" onClick={() => track('pricing_view', { source: 'landing-plan', plan: p.id })} className={`mt-6 min-h-12 w-full rounded-2xl px-5 py-3 text-center text-sm font-bold transition hover:-translate-y-0.5 ${p.highlighted ? 'bg-[#FB9C1B] hover:bg-[#E07F00] text-[#1D0E03] shadow-xl shadow-nk-500/25' : 'border border-white/15 bg-white/5 text-slate-100 hover:bg-white/10'}`}>
+                <a href="/pricing" onClick={() => track('pricing_view', { source: 'landing-plan', plan: p.id })} className={`mt-6 min-h-12 w-full rounded-2xl px-5 py-3 text-center text-sm font-bold transition hover:-translate-y-0.5 ${p.highlighted ? 'bg-[#C9A24B] hover:bg-[#977529] text-[#1D1503] shadow-xl shadow-nk-500/25' : 'border border-white/15 bg-white/5 text-slate-100 hover:bg-white/10'}`}>
                   تفاصيل الباقة
                 </a>
               </div>
@@ -615,7 +615,7 @@ export default function LandingPage({ onLogin, onSignup }) {
             تجربة مجانية ١٤ يوم بكامل المميزات — من غير بطاقة دفع. ولو حابب تسأل الأول، إحنا على واتساب.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <a href={signup()} onClick={() => track('trial_cta_click', { source: 'final' })} className="inline-flex min-h-14 min-w-[190px] items-center justify-center rounded-2xl bg-[#FB9C1B] hover:bg-[#E07F00] px-6 text-sm font-bold text-[#1D0E03] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5 active:scale-[0.98]">ابدأ تجربتك المجانية</a>
+            <a href={signup()} onClick={() => track('trial_cta_click', { source: 'final' })} className="inline-flex min-h-14 min-w-[190px] items-center justify-center rounded-2xl bg-[#C9A24B] hover:bg-[#977529] px-6 text-sm font-bold text-[#1D1503] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5 active:scale-[0.98]">ابدأ تجربتك المجانية</a>
             <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { source: 'final' })} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-[#25D366]/30 bg-[#25D366]/10 px-6 text-sm font-bold text-[#4be08a] transition hover:bg-[#25D366]/20">
               <span aria-hidden="true">◉</span> تواصل معنا عبر واتساب
             </a>

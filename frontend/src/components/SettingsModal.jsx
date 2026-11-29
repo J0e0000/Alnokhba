@@ -125,7 +125,7 @@ export default function SettingsModal({ open, onClose, settings, onSave, onReset
   return (
     <Modal open={open} onClose={onClose} title={t('settings_title')} wide>
       <form onSubmit={submit} className='space-y-5'>
-        <div className='rounded-xl border border-brand-gold/20 bg-brand-gold/5 p-3 text-xs text-fg-subtle'>${'{'}isArabic ? 'إدارة المجموعات والحصص أصبحت من صفحة الحصص.' : 'Manage groups and lesson schedules from the Lessons page.'${'}'}</div>
+        <div className='rounded-xl border border-brand-gold/20 bg-brand-gold/5 p-3 text-xs text-fg-subtle'>{isArabic ? 'إدارة المجموعات والحصص أصبحت من صفحة الحصص.' : 'Manage groups and lesson schedules from the Lessons page.'}</div>
 
         <div>
           <p className='text-sm text-fg-muted mb-2 font-bold'>{t('points_values')}</p>

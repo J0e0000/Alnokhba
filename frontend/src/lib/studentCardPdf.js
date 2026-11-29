@@ -40,7 +40,7 @@ const PX_PER_MM = 12
 const CARD_W_PX = Math.round(CARD_W_MM * PX_PER_MM) // 1027
 const CARD_H_PX = Math.round(CARD_H_MM * PX_PER_MM) // 648
 
-const NAVY = '#142D62' // QR dot color on every style — scanner-safe contrast
+const NAVY = '#0B1F3A' // QR dot color on every style — scanner-safe contrast
 const QR_PANEL_BG = '#FFFFFF'
 const FONT = 'Cairo'
 const MONO = `'DM Mono','JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace`
@@ -64,8 +64,8 @@ export const CARD_STYLES = {
     label: 'ب — عاجي/ذهبي',
     swatch: ['#FBFAF6', '#E9D8A6'],
     gradient: ['#FCFBF7', '#F4E9CF', '#E7D39B'],
-    accent: '#142D62',
-    nameColor: '#142D62',
+    accent: '#0B1F3A',
+    nameColor: '#0B1F3A',
     codeColor: '#8A6A1C',
     border: 'rgba(20,45,98,.18)',
     sub: 'rgba(20,45,98,.5)',

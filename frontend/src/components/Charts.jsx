@@ -6,7 +6,7 @@ Chart.defaults.color = '#94A3B8'
 Chart.defaults.font.family = "'Cairo', sans-serif"
 Chart.defaults.animation = { duration: 700, easing: 'easeOutQuart' }
 Chart.defaults.plugins.tooltip = {
-  backgroundColor: '#142D62',
+  backgroundColor: '#0B1F3A',
   titleColor: '#D4A373',
   bodyColor: '#ffffff',
   padding: 10,
@@ -52,7 +52,7 @@ export default function Charts({ present, absent, unrecorded, examDatesMap, vari
       data: {
         labels: dates,
         datasets: [{
-          label: 'متوسط %', data: avgs, borderColor: '#D4A373', backgroundColor: 'rgba(212,163,115,0.12)',
+          label: 'متوسط %', data: avgs, borderColor: '#D4A373', backgroundColor: 'rgba(201, 162, 75,0.12)',
           tension: 0.4, fill: true, pointBackgroundColor: '#D4A373', pointRadius: 4, pointHoverRadius: 6, borderWidth: 2.5,
         }],
       },

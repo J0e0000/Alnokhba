@@ -435,7 +435,7 @@ export default function PublicQRPage() {
     // section (it used to be a static import on the portal page).
     import('qrcode').then(({ default: QRCode }) => QRCode.toDataURL(portalLink, {
       width: 320, margin: 4,
-      color: { dark: '#142D62', light: '#FFFFFF' },
+      color: { dark: '#0B1F3A', light: '#FFFFFF' },
       errorCorrectionLevel: 'M',
     })).then(setQrDataUrl).catch(() => {})
   }, [showQR, qrDataUrl, portal, portalLink])
@@ -1107,14 +1107,14 @@ function EmptyLine({ text }) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// Design tokens — sampled from the approved logo: navy #142D62, orange #FB9C1B
+// Design tokens — sampled from the approved logo: navy #0B1F3A, orange #C9A24B
 // ═══════════════════════════════════════════════════════════════
 
-const NAVY = '#142D62'
+const NAVY = '#0B1F3A'
 const NAVY_LIGHT = '#f8fafc'
-const GOLD = '#A65700'
-const GOLD_HOVER = '#8C4900'
-const WHITE = '#142D62'
+const GOLD = '#86651E'
+const GOLD_HOVER = '#6E5218'
+const WHITE = '#0B1F3A'
 const GRAY_400 = '#718096'
 const GREEN = '#25D366'
 

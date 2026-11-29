@@ -447,7 +447,7 @@ export default function InsightsArea() {
           <button
             type="button"
             className="rounded-xl px-3.5 py-2 text-[.72rem] font-extrabold disabled:opacity-50"
-            style={{ background: 'var(--brand-navy, #142D62)', color: '#fff' }}
+            style={{ background: 'var(--brand-navy, #0B1F3A)', color: '#fff' }}
             onClick={runOnDemand}
             disabled={probing || ws.loading}
           >
@@ -655,7 +655,7 @@ export default function InsightsArea() {
                 type="button"
                 className="rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold"
                 style={periodDays === d
-                  ? { background: 'var(--brand-navy, #142D62)', color: '#fff', border: '1px solid var(--brand-navy, #142D62)' }
+                  ? { background: 'var(--brand-navy, #0B1F3A)', color: '#fff', border: '1px solid var(--brand-navy, #0B1F3A)' }
                   : { background: 'transparent', color: 'var(--fg-muted)', border: '1px solid var(--surface-border)' }}
                 onClick={() => setPeriodDays(d)}
                 aria-pressed={periodDays === d}

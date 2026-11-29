@@ -21,8 +21,8 @@ import { supabase } from '../lib/supabaseClient'
 import { gradeOf } from '../lib/helpers'
 import Icon from '../components/icons'
 
-const NAVY = '#142D62'
-const GOLD = '#A65700'
+const NAVY = '#0B1F3A'
+const GOLD = '#86651E'
 const LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و']
 
 // ألوان المراجعة — واضحة عمدًا (طلب المستر: الألوان لازم تكون أوضح)
@@ -345,7 +345,7 @@ export default function PublicHomeworkPage() {
 
       {/* واجبات تحديد كمكتمل (بدون أسئلة) — نفس روح البوابة */}
       {simpleTasks.length > 0 && (
-        <div style={{ ...card, background: 'rgba(251,156,27,.05)' }}>
+        <div style={{ ...card, background: 'rgba(201, 162, 75,.05)' }}>
           <b style={{ display: 'block', marginBottom: 6, color: NAVY, fontSize: 14 }}>واجبات بدون أسئلة</b>
           {simpleTasks.map((t) => (
             <p key={t.id} style={{ margin: '4px 0', fontSize: 13, fontWeight: 700, color: '#475569' }}>
@@ -462,10 +462,10 @@ const card = {
   background: '#fff', borderRadius: 20, padding: 18,
   border: '1px solid rgba(148,163,184,.30)', boxShadow: '0 10px 30px rgba(20,45,98,.07)',
 }
-const headerCard = { ...card, textAlign: 'center', background: `linear-gradient(160deg, ${NAVY} 0%, #24418C 100%)`, color: '#fff', border: 'none' }
+const headerCard = { ...card, textAlign: 'center', background: `linear-gradient(160deg, ${NAVY} 0%, #1D3460 100%)`, color: '#fff', border: 'none' }
 const hwBadge = {
   display: 'inline-block', padding: '4px 14px', borderRadius: 99, marginBottom: 8,
-  background: 'rgba(251,156,27,.18)', color: '#FDBA74', fontSize: 12, fontWeight: 800,
+  background: 'rgba(201, 162, 75,.18)', color: '#FDBA74', fontSize: 12, fontWeight: 800,
 }
 const title = { margin: '0 0 4px', fontSize: 20, fontWeight: 900, color: NAVY }
 // Task 44g: نسخة فاتحة للعناوين جوّه headerCard (navy gradient) — كانت NAVY
@@ -486,7 +486,7 @@ const qNum = {
 const qMarks = { fontSize: 12, color: GOLD, fontWeight: 800 }
 const primaryBtn = {
   width: '100%', marginTop: 10, padding: '13px 16px', borderRadius: 14, border: 'none',
-  background: `linear-gradient(135deg, ${GOLD} 0%, #E07F00 100%)`, color: '#fff',
+  background: `linear-gradient(135deg, ${GOLD} 0%, #977529 100%)`, color: '#fff',
   fontSize: 15, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit',
 }
 const ghostBtn = {
@@ -506,7 +506,7 @@ const pillOk = {
 }
 const pillPending = {
   padding: '4px 12px', borderRadius: 99, fontSize: 12, fontWeight: 900, flexShrink: 0,
-  background: 'rgba(251,156,27,.14)', color: GOLD, border: '1.5px solid rgba(251,156,27,.5)',
+  background: 'rgba(201, 162, 75,.14)', color: GOLD, border: '1.5px solid rgba(201, 162, 75,.5)',
 }
 const scoreLine = {
   marginTop: 10, padding: '9px 12px', borderRadius: 12, fontSize: 13.5,
@@ -545,7 +545,7 @@ function optionBtn(selected) {
     display: 'flex', alignItems: 'center', gap: 10, width: '100%', boxSizing: 'border-box',
     padding: '13px 14px', borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'start',
     border: selected ? `2px solid ${GOLD}` : '2px solid rgba(148,163,184,.4)',
-    background: selected ? 'rgba(251,156,27,.13)' : '#fff', color: '#1E293B',
+    background: selected ? 'rgba(201, 162, 75,.13)' : '#fff', color: '#1E293B',
     transition: 'border-color .12s ease, background .12s ease',
   }
 }
