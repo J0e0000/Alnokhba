@@ -4,7 +4,9 @@
 // customers, reviews, or pricing numbers.
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const SITE_URL = 'https://al-nokhbba.vercel.app'
+// Base URL: env-driven for the Netlify move (compliance 2026-12-05) —
+// falls back to the Vercel origin so the site keeps working unchanged today.
+export const SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://al-nokhbba.vercel.app'
 export const SITE_NAME = 'النخبة'
 export const WA_NUMBER = '201014996636'
 export const WA_TEXT = encodeURIComponent('مرحبًا، أريد معرفة المزيد عن منصة النخبة')

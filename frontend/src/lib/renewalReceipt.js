@@ -9,7 +9,8 @@ import { normalizeEgyptianPhone } from './helpers.js'
 // (MessageQueueModal) — nothing sends without a tap, same as everywhere else.
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const SITE_URL = 'https://al-nokhbba.vercel.app'
+// Base URL: env-driven for the Netlify move (compliance 2026-12-05).
+export const SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://al-nokhbba.vercel.app'
 
 const fmtDay = (iso) => (iso
   ? new Date(iso).toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
