@@ -17,25 +17,25 @@ const GOLD = '#C9A24B'
 const CREAM = '#FBF6EA'
 
 const FEATURES = [
-  ['إدارة الطلاب', 'ملف كامل لكل طالب: مجموعته ونقاطه وسجل حضوره وواجباته، وبحث فوري بالاسم أو الكود.'],
+  ['ملف كامل لكل طالب', 'مجموعته ونقاطه وسجل حضوره وواجباته، وبحث فوري بالاسم أو الكود.'],
   ['مسار الحصة', 'حضور وتفاعل وواجب وامتحان وتقرير في مساحة واحدة، من غير تنقل بين شاشات.'],
-  ['الحضور بـ QR', 'لمسة لكل طالب أو مسح QR، وقاعدة أسبوع موحدة لكل المركز.'],
-  ['الواجبات والامتحانات', 'حالات واجب واضحة، وامتحانات بدرجة قصوى وسلم تقديرات تضبطه زي ما تحب.'],
-  ['تقارير واتساب', 'تقارير أولياء أمور بتتبني من البيانات، وتراجعها قبل الإرسال.'],
-  ['فريق التحليل', 'مراجعة أسبوعية بتلاحظ الأنماط المهمة بأرقامها وخطوات مقترحة.'],
+  ['واجبات تتصحح من مكانها', 'وزّع الواجب وتابع حالة كل طالب، وحوّل واجب بالصورة لاختبار تفاعلي.'],
+  ['امتحانات ودرجات', 'امتحانات بأقسامها ودرجة قصوى، وامتحانات أونلاين ومتابعة المحاولات.'],
+  ['تقارير واتساب لأولياء الأمور', 'بتتبني من البيانات وتراجعها قبل الإرسال.'],
+  ['فريق التحليل', 'مراجعة أسبوعية لمؤشرات كل مجموعة بأسباب وخطوات مقترحة.'],
 ]
 
 const STEPS = [
   ['1', 'ابدأ حسابك', `اسمك وإيميلك وكلمة مرور، من غير بطاقة دفع. التجربة ${TRIAL.days} أيام بكامل المميزات.`],
-  ['2', 'جهّز مركزك', 'أنشئ مجموعاتك وضيف طلابك دفعة واحدة واضبط جدول الأسبوع.'],
-  ['3', 'شغّل يومك', 'افتح حصة اليوم وسجّل منها، والتقارير والتحليل بيتكفلوا بنفسهم.'],
+  ['2', 'ضيف طلابك ومجموعاتك', 'أنشئ مجموعاتك وضيف طلابك دفعة واحدة.'],
+  ['3', 'ابدأ أول حصة', 'افتح حصة اليوم وسجّل منها، والتقارير والتحليل بيتكفلوا بنفسهم.'],
 ]
 
 const FAQS = [
-  ['النخبة إيه بالظبط؟', 'منصة عربية لإدارة الطلاب والمجموعات ومسار الحصة، وبتولّد تقارير واتساب لأولياء الأمور من مكان واحد ومن الموبايل.'],
+  ['النخبة Edu إيه بالظبط؟', 'منصة عربية للمدرّس: بتدير طلابك ومجموعاتك وواجباتك وامتحاناتك، وبتولّد تقارير واتساب لأولياء الأمور من مكان واحد ومن الموبايل.'],
   ['في تجربة مجانية؟', `أيوه، ${TRIAL.days} أيام بكامل المميزات من غير بطاقة دفع ومن غير تجديد تلقائي. بعدها الحساب بيتوقف مؤقتًا وبياناتك بتفضل محفوظة.`],
   ['الأسعار إزاي؟', 'الأسعار بتبدأ من 200 جنيه، والتفاصيل بتتأكد معاك شخصيًا على واتساب. مفيش دفع أونلاين ولا خصم تلقائي.'],
-  ['بياناتي محمية؟', 'كل حساب مفصول على مستوى قاعدة البيانات نفسها، فمحدش غيرك يوصل لبيانات مركزك.'],
+  ['بياناتي محمية؟', 'كل حساب مفصول على مستوى قاعدة البيانات نفسها، فمحدش غيرك يوصل لبيانات طلابك.'],
 ]
 
 function Reveal({ children, delay = 0, className = '' }) {
@@ -68,7 +68,7 @@ function Cta({ children, href = '/?auth=signup', ghost = false, icon = false }) 
 
 export default function LandingNew() {
   useEffect(() => {
-    document.title = 'النخبة | نموذج الصفحة الجديدة'
+    document.title = 'النخبة Edu | نموذج الصفحة الجديدة'
     const m = document.createElement('meta')
     m.name = 'robots'
     m.content = 'noindex'
@@ -82,7 +82,7 @@ export default function LandingNew() {
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
           <a href="/" className="flex items-center gap-2 text-lg font-extrabold text-white">
             <img src="/nokhba-mark.svg" alt="" className="h-8 w-8" />
-            النخبة
+            النخبة Edu
           </a>
           <div className="hidden items-center gap-6 text-sm text-slate-300 md:flex">
             <a href="#features" className="hover:text-white">المميزات</a>
@@ -99,13 +99,13 @@ export default function LandingNew() {
           <Reveal>
             <span className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-semibold" style={{ borderColor: GOLD, color: GOLD }}>
               <UseAnimations animation={zap} size={22} strokeColor={GOLD} loop autoplay />
-              منصة عربية لإدارة مراكز التعليم
+              النخبة Edu · منصة المدرّس العربي
             </span>
             <h1 className="mt-6 text-4xl font-extrabold leading-tight sm:text-6xl">
-              شغّل مركزك التعليمي كله <span style={{ color: GOLD }}>من مكان واحد.</span>
+              شغّل حصصك وطلابك كلهم <span style={{ color: GOLD }}>من مكان واحد.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">
-              الحضور والواجبات والامتحانات وتقارير أولياء الأمور على واتساب، في نظام بسيط بيشغل يومك كله من موبايلك.
+              الواجبات والامتحانات والحضور وتقارير أولياء الأمور على واتساب، في منصة بسيطة للمدرّس من موبايلك.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Cta icon>ابدأ التجربة المجانية</Cta>
@@ -171,7 +171,7 @@ export default function LandingNew() {
           <div className="mt-10 rounded-3xl border-2 bg-white p-8 shadow-xl" style={{ borderColor: GOLD }}>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h3 className="text-2xl font-extrabold">النخبة لإدارة المركز</h3>
+                <h3 className="text-2xl font-extrabold">النخبة Edu للمدرّس</h3>
                 <p className="mt-1 text-slate-600">بالتفاصيل بتتأكد معاك شخصيًا على واتساب</p>
               </div>
               <div className="text-end">
@@ -210,7 +210,7 @@ export default function LandingNew() {
       <section className="text-white" style={{ background: NAVY }}>
         <div className="mx-auto max-w-4xl px-5 py-16 text-center">
           <Reveal>
-            <h2 className="text-3xl font-extrabold sm:text-4xl">جرّب النخبة على مركزك <span style={{ color: GOLD }}>النهارده</span></h2>
+            <h2 className="text-3xl font-extrabold sm:text-4xl">جرّب النخبة Edu مع طلابك <span style={{ color: GOLD }}>النهارده</span></h2>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <Cta icon>ابدأ التجربة المجانية</Cta>
               <Cta ghost href={WHATSAPP_URL}>كلمنا على واتساب</Cta>
