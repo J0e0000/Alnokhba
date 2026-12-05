@@ -8,7 +8,9 @@
 // falls back to the Vercel origin so the site keeps working unchanged today.
 export const SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://al-nokhbba.vercel.app'
 export const SITE_NAME = 'النخبة'
-export const WA_NUMBER = '201014996636'
+// Customer-facing WhatsApp number — Youssef-confirmed for Edu (review #31,
+// 2026-12-05). The personal number must never be used for customers.
+export const WA_NUMBER = '201288311778'
 export const WA_TEXT = encodeURIComponent('مرحبًا، أريد معرفة المزيد عن منصة النخبة')
 export const WHATSAPP_URL = `https://wa.me/${WA_NUMBER}?text=${WA_TEXT}`
 // Trial model (owner-approved): 14 days, full core product, no card. After the
