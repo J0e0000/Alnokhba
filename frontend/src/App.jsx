@@ -52,6 +52,7 @@ const RefundPage = lazySafe(() => import('./pages/RefundPage'))
 const AuthAction = lazySafe(() => import('./pages/AuthAction'))
 const Signup = lazySafe(() => import('./pages/Signup'))
 const MarketingRouter = lazySafe(() => import('./marketing/MarketingRouter'))
+const LandingNew = lazySafe(() => import('./landing-new/LandingNew'))
 const CentersApp = lazySafe(() => import('./centers/CentersApp'))
 
 const PageFallback = () => (
@@ -154,6 +155,8 @@ function Gate() {
 
   // جلسة وصول دعم نشطة → نعرض لوحة المستخدم المستهدف (مش لوحة الأدمن)
   useEffect(() => { if (supportSession) setAdminView(false) }, [supportSession])
+
+  if (window.location.pathname === '/landing-new') return <Suspense fallback={<PageFallback />}><LandingNew /></Suspense>
 
   if (loading) {
     return (

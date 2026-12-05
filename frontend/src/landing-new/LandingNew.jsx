@@ -1,0 +1,227 @@
+// /landing-new — prototype landing page (not linked from anywhere, noindex).
+// Structure follows leoMirandaa/shadcn-landing-page (Hero + cards, How it works,
+// Features, Pricing, FAQ, CTA, Footer), rebuilt RTL with the repo's Tailwind.
+// Motion for scroll reveals; useAnimations icons used sparingly (hero accent,
+// CTA button, success checks). All copy comes from marketing/pricing.js.
+import { useEffect } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import UseAnimations from 'react-useanimations'
+import zap from 'react-useanimations/lib/zap'
+import send from 'react-useanimations/lib/send'
+import checkmark from 'react-useanimations/lib/checkmark'
+import { PLANS, TRIAL, fmtAr } from '../marketing/pricing.js'
+import { WHATSAPP_URL } from '../marketing/config.js'
+
+const NAVY = '#0B1530'
+const GOLD = '#C9A24B'
+const CREAM = '#FBF6EA'
+
+const FEATURES = [
+  ['إدارة الطلاب', 'ملف كامل لكل طالب: مجموعته ونقاطه وسجل حضوره وواجباته، وبحث فوري بالاسم أو الكود.'],
+  ['مسار الحصة', 'حضور وتفاعل وواجب وامتحان وتقرير في مساحة واحدة، من غير تنقل بين شاشات.'],
+  ['الحضور بـ QR', 'لمسة لكل طالب أو مسح QR، وقاعدة أسبوع موحدة لكل المركز.'],
+  ['الواجبات والامتحانات', 'حالات واجب واضحة، وامتحانات بدرجة قصوى وسلم تقديرات تضبطه زي ما تحب.'],
+  ['تقارير واتساب', 'تقارير أولياء أمور بتتبني من البيانات، وتراجعها قبل الإرسال.'],
+  ['فريق التحليل', 'مراجعة أسبوعية بتلاحظ الأنماط المهمة بأرقامها وخطوات مقترحة.'],
+]
+
+const STEPS = [
+  ['١', 'ابدأ حسابك', `اسمك وإيميلك وكلمة مرور، من غير بطاقة دفع. التجربة ${fmtAr(TRIAL.days)} أيام بكامل المميزات.`],
+  ['٢', 'جهّز مركزك', 'أنشئ مجموعاتك وضيف طلابك دفعة واحدة واضبط جدول الأسبوع.'],
+  ['٣', 'شغّل يومك', 'افتح حصة اليوم وسجّل منها، والتقارير والتحليل بيتكفلوا بنفسهم.'],
+]
+
+const FAQS = [
+  ['النخبة إيه بالظبط؟', 'منصة عربية لإدارة الطلاب والمجموعات ومسار الحصة، وبتولّد تقارير واتساب لأولياء الأمور من مكان واحد ومن الموبايل.'],
+  ['في تجربة مجانية؟', `أيوه، ${fmtAr(TRIAL.days)} أيام بكامل المميزات من غير بطاقة دفع ومن غير تجديد تلقائي. بعدها الحساب بيتوقف مؤقتًا وبياناتك بتفضل محفوظة.`],
+  ['الأسعار إزاي؟', 'سعر واحد: ٥٠٠ جنيه/شهر لأي عدد طلاب وبكل المميزات. التفعيل بيتأكد معاك على واتساب، ومفيش خصم تلقائي.'],
+  ['بياناتي محمية؟', 'كل حساب مفصول على مستوى قاعدة البيانات نفسها، فمحدش غيرك يوصل لبيانات مركزك.'],
+]
+
+function Reveal({ children, delay = 0, className = '' }) {
+  const reduce = useReducedMotion()
+  return (
+    <motion.div
+      className={className}
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.5, delay, ease: 'easeOut' }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+function Cta({ children, href = '/?auth=signup', ghost = false, icon = false }) {
+  const base = 'inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-7 text-base font-bold transition hover:-translate-y-0.5 active:scale-[0.98]'
+  const look = ghost
+    ? 'border border-white/25 text-white hover:bg-white/10'
+    : 'text-[#1D1503] shadow-xl hover:brightness-95'
+  return (
+    <a href={href} className={`${base} ${look}`} style={ghost ? undefined : { background: GOLD }} {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
+      {icon && <UseAnimations animation={send} size={24} strokeColor="#1D1503" autoplay={false} />}
+      {children}
+    </a>
+  )
+}
+
+export default function LandingNew() {
+  useEffect(() => {
+    document.title = 'النخبة | نموذج الصفحة الجديدة'
+    const m = document.createElement('meta')
+    m.name = 'robots'
+    m.content = 'noindex'
+    document.head.appendChild(m)
+    return () => m.remove()
+  }, [])
+  const plan = PLANS[0]
+  return (
+    <div dir="rtl" lang="ar" className="min-h-screen overflow-x-hidden" style={{ background: CREAM, color: NAVY, fontFamily: "'Cairo Variable', 'Cairo', system-ui, sans-serif" }}>
+      <header className="sticky top-0 z-30 border-b border-white/10 backdrop-blur" style={{ background: 'rgba(11,21,48,.92)' }}>
+        <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
+          <a href="/" className="flex items-center gap-2 text-lg font-extrabold text-white">
+            <img src="/nokhba-mark.svg" alt="" className="h-8 w-8" />
+            النخبة
+          </a>
+          <div className="hidden items-center gap-6 text-sm text-slate-300 md:flex">
+            <a href="#features" className="hover:text-white">المميزات</a>
+            <a href="#how" className="hover:text-white">إزاي تبدأ</a>
+            <a href="#pricing" className="hover:text-white">السعر</a>
+            <a href="#faq" className="hover:text-white">أسئلة</a>
+          </div>
+          <a href="/?auth=signup" className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-bold text-[#1D1503]" style={{ background: GOLD }}>ابدأ التجربة</a>
+        </nav>
+      </header>
+
+      <section className="relative text-white" style={{ background: `radial-gradient(1200px 500px at 80% -10%, #1c2d5e 0%, ${NAVY} 60%)` }}>
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-16 lg:grid-cols-2 lg:pt-24">
+          <Reveal>
+            <span className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-semibold" style={{ borderColor: GOLD, color: GOLD }}>
+              <UseAnimations animation={zap} size={22} strokeColor={GOLD} loop autoplay />
+              منصة عربية لإدارة مراكز التعليم
+            </span>
+            <h1 className="mt-6 text-4xl font-extrabold leading-tight sm:text-6xl">
+              شغّل مركزك التعليمي كله <span style={{ color: GOLD }}>من مكان واحد.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">
+              الحضور والواجبات والامتحانات وتقارير أولياء الأمور على واتساب، في نظام بسيط بيشغل يومك كله من موبايلك.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Cta icon>ابدأ التجربة المجانية</Cta>
+              <Cta ghost href={WHATSAPP_URL}>كلمنا على واتساب</Cta>
+            </div>
+            <p className="mt-4 text-sm text-slate-400">{fmtAr(TRIAL.days)} أيام مجانًا، من غير بطاقة دفع.</p>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <div className="relative mx-auto max-w-md">
+              <div className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-2xl">
+                <div className="mb-4 flex items-center justify-between text-sm text-slate-300">
+                  <span>حصة اليوم</span><span style={{ color: GOLD }}>مجموعة الأحد</span>
+                </div>
+                {['أحمد محمود', 'سارة علي', 'يوسف حسن'].map((n, i) => (
+                  <div key={n} className="mb-2 flex items-center justify-between rounded-xl bg-white/5 px-4 py-3">
+                    <span>{n}</span>
+                    <span className="rounded-full px-3 py-1 text-xs font-bold text-[#1D1503]" style={{ background: i === 2 ? '#e5d3a1' : GOLD }}>{i === 2 ? 'متأخر' : 'حاضر'}</span>
+                  </div>
+                ))}
+                <div className="mt-4 rounded-xl border border-dashed border-white/20 px-4 py-3 text-sm text-slate-300">تقرير ولي الأمر جاهز للمراجعة قبل الإرسال</div>
+              </div>
+              <p className="mt-2 text-center text-xs text-slate-500">مثال توضيحي بأسماء وهمية</p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section id="features" className="mx-auto max-w-6xl px-5 py-20">
+        <Reveal><h2 className="text-3xl font-extrabold sm:text-4xl">كل اللي محتاجه في الحصة، <span style={{ color: '#977529' }}>في مكان واحد</span></h2></Reveal>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(([t, d], i) => (
+            <Reveal key={t} delay={i * 0.06}>
+              <div className="h-full rounded-2xl border bg-white p-6 shadow-sm" style={{ borderColor: '#eadfc2' }}>
+                <div className="mb-3 h-1.5 w-10 rounded-full" style={{ background: GOLD }} />
+                <h3 className="text-lg font-bold">{t}</h3>
+                <p className="mt-2 leading-7 text-slate-600">{d}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section id="how" className="text-white" style={{ background: NAVY }}>
+        <div className="mx-auto max-w-6xl px-5 py-20">
+          <Reveal><h2 className="text-3xl font-extrabold sm:text-4xl">تبدأ في <span style={{ color: GOLD }}>٣ خطوات</span></h2></Reveal>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {STEPS.map(([n, t, d], i) => (
+              <Reveal key={n} delay={i * 0.1}>
+                <div className="h-full rounded-2xl border border-white/10 bg-white/5 p-6">
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full text-lg font-extrabold text-[#1D1503]" style={{ background: GOLD }}>{n}</div>
+                  <h3 className="text-lg font-bold">{t}</h3>
+                  <p className="mt-2 leading-7 text-slate-300">{d}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing" className="mx-auto max-w-4xl px-5 py-20">
+        <Reveal><h2 className="text-center text-3xl font-extrabold sm:text-4xl">سعر واحد واضح</h2></Reveal>
+        <Reveal delay={0.1}>
+          <div className="mt-10 rounded-3xl border-2 bg-white p-8 shadow-xl" style={{ borderColor: GOLD }}>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h3 className="text-2xl font-extrabold">{plan.name}</h3>
+                <p className="mt-1 text-slate-600">{plan.tagline}</p>
+              </div>
+              <div className="text-end">
+                <span className="text-5xl font-extrabold" style={{ color: '#977529' }}>{plan.monthlyPrice.toLocaleString('ar-EG')}</span>
+                <span className="ms-2 text-slate-600">{plan.priceUnit}</span>
+              </div>
+            </div>
+            <ul className="mt-6 grid gap-3 md:grid-cols-2">
+              {plan.capabilities.slice(0, 6).map((c) => (
+                <li key={c} className="flex items-start gap-2 text-slate-700">
+                  <span className="mt-0.5 shrink-0"><UseAnimations animation={checkmark} size={26} strokeColor="#977529" /></span>
+                  <span className="leading-7">{c}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8"><Cta icon>ابدأ {fmtAr(TRIAL.days)} أيام مجانًا</Cta></div>
+          </div>
+        </Reveal>
+      </section>
+
+      <section id="faq" className="mx-auto max-w-3xl px-5 pb-20">
+        <Reveal><h2 className="text-3xl font-extrabold sm:text-4xl">أسئلة شائعة</h2></Reveal>
+        <div className="mt-8 space-y-3">
+          {FAQS.map(([q, a]) => (
+            <Reveal key={q}>
+              <details className="group rounded-2xl border bg-white p-5" style={{ borderColor: '#eadfc2' }}>
+                <summary className="cursor-pointer list-none text-lg font-bold">{q}</summary>
+                <p className="mt-3 leading-7 text-slate-600">{a}</p>
+              </details>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="text-white" style={{ background: NAVY }}>
+        <div className="mx-auto max-w-4xl px-5 py-16 text-center">
+          <Reveal>
+            <h2 className="text-3xl font-extrabold sm:text-4xl">جرّب النخبة على مركزك <span style={{ color: GOLD }}>النهارده</span></h2>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <Cta icon>ابدأ التجربة المجانية</Cta>
+              <Cta ghost href={WHATSAPP_URL}>كلمنا على واتساب</Cta>
+            </div>
+          </Reveal>
+        </div>
+        <footer className="border-t border-white/10 px-5 py-6 text-center text-sm text-slate-400">
+          <a href="/privacy" className="mx-3 hover:text-white">الخصوصية</a>
+          <a href="/terms" className="mx-3 hover:text-white">الشروط</a>
+          <a href="/refund" className="mx-3 hover:text-white">الاسترداد</a>
+        </footer>
+      </section>
+    </div>
+  )
+}
