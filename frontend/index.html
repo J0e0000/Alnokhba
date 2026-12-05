@@ -45,9 +45,7 @@
          built CSS → fonts CSS → woff2) and pulled the full Material Symbols
          variable font for exactly ONE icon. Now: preconnect + a single
          Cairo variable-font stylesheet (one file covers weights 400-900). -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..900&display=swap" />
+    <!-- Cairo is now self-hosted via @fontsource-variable/cairo (bundled woff2) -->
     <style>
       /* Boot splash (ES5-safe, no external font so it paints instantly) */
       #nokhba-boot {

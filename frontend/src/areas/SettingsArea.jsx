@@ -45,6 +45,53 @@ export default function SettingsArea() {
   const [newGroup, setNewGroup] = useState({ name: '', stage: '' })
   // المظهر والأدوات: صف قابل للتوسيع (أدوات منخفضة التكرار تفتح عند الطلب فقط)
   const [toolsOpen, setToolsOpen] = useState(false)
+  // حذف بيانات الحساب (compliance 2026-12-05): حذف حقيقي فوري لكل الصفوف
+  // المملوكة للمدرس عبر RLS — إغلاق حساب الدخول نفسه بيتم عبر الدعم (صلاحية
+  // service-role مش متاحة من العميل)، وهذا هو الصياغة المعتمدة في سياسة الخصوصية.
+  const [busyDelete, setBusyDelete] = useState(false)
+
+  const deleteAccountData = async () => {
+    if (busyDelete) return
+    const ok = await ui.askConfirm(
+      isArabic
+        ? 'سيتم حذف كل بيانات مركزك نهائيًا: الطلاب وسجلاتهم (حضور ودرجات ومدفوعات) والحصص والواجبات والامتحانات والإعدادات. العملية لا يمكن التراجع عنها — متأكد تمامًا؟'
+        : 'This permanently deletes ALL of your center data: students and their records (attendance, grades, payments), sessions, homework, exams and settings. This cannot be undone — are you absolutely sure?',
+      { danger: true, confirmLabel: isArabic ? 'نعم، احذف كل شيء' : 'Yes, delete everything' },
+    )
+    if (!ok) return
+    setBusyDelete(true)
+    try {
+      const { supabase } = await import('../lib/supabaseClient')
+      const tid = ws.effectiveTeacherId
+      // الجداول الفرعية الأول (كلها references students ON DELETE CASCADE،
+      // بس بنحذفها صراحةً بـ teacher_id عشان التغطية الكاملة بدون مفاجآت)
+      const tables = [
+        'standalone_exam_scores', 'standalone_exam_audit_logs', 'online_exam_attempts',
+        'exam_scores', 'behavior_logs', 'student_notifications', 'lesson_sessions',
+        'attendance_records', 'homework_tasks', 'student_payments',
+        'standalone_exams', 'online_exams', 'exams', 'analytics_insights',
+        'teacher_notification_events', 'group_schedule', 'teacher_settings', 'students',
+      ]
+      let failed = 0
+      for (const t of tables) {
+        const { error } = await supabase.from(t).delete().eq('teacher_id', tid)
+        if (error) failed += 1
+      }
+      ws.loadAll()
+      if (failed === 0) {
+        ws.showToast?.(
+          isArabic
+            ? 'اتحذفت كل بيانات مركزك نهائيًا. لإغلاق حساب الدخول نفسه كلمنا على واتساب الدعم.'
+            : 'All of your center data was permanently deleted. To close the login account itself, contact support on WhatsApp.',
+          'success',
+        )
+      } else {
+        ws.showToast?.(isArabic ? 'اتحذف الجزء الأكبر من البيانات — في جداول محتاجة إعادة محاولة، جرب تاني أو كلمنا على الدعم.' : 'Most data was deleted — some tables need a retry, try again or contact support.', 'error')
+      }
+    } finally {
+      setBusyDelete(false)
+    }
+  }
   // Task 66 (مجموعة بمعادين): المجموعة الواحدة قد يكون لها أكثر من موعد
   // أسبوعي (أيام مختلفة) — صفوف المواعيد في فورم الإضافة والتعديل.
   const [newSlots, setNewSlots] = useState([{ day: String(new Date().getDay()), time: '16:30' }])
@@ -442,6 +489,16 @@ export default function SettingsArea() {
           >
             <Icon name="log-out" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />
             {isArabic ? 'تسجيل الخروج' : 'Sign out'}
+          </button>
+          <button
+            className="btn-ghost rounded-xl px-4 py-2.5 text-[.78rem] font-extrabold"
+            style={{ color: 'var(--danger-strong)' }}
+            disabled={busyDelete}
+            onClick={deleteAccountData}
+            title={isArabic ? 'حذف نهائي لكل بيانات المركز: الطلاب وسجلاتهم والحصص والامتحانات والإعدادات' : 'Permanently delete all center data'}
+          >
+            <Icon name="trash" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />
+            {busyDelete ? (isArabic ? 'جاري الحذف…' : 'Deleting…') : (isArabic ? 'حذف كل بيانات الحساب' : 'Delete all account data')}
           </button>
         </div>
       </section>

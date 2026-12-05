@@ -1,3 +1,7 @@
+/* Cairo variable font — SELF-HOSTED via @fontsource (no fonts.googleapis.com;
+   compliance 2026-12-05: third-party font CDN removed). */
+@import "@fontsource-variable/cairo";
+
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════════
@@ -54,7 +58,7 @@
   --color-nk-950: #1D1503;
 }
 
-* { font-family: 'Cairo', ui-sans-serif, system-ui, sans-serif; }
+* { font-family: 'Cairo Variable', 'Cairo', ui-sans-serif, system-ui, sans-serif; }
 
 /* ============================================================
    LIGHT THEME (default) — WCAG-checked values

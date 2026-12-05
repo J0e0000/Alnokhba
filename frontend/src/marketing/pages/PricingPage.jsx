@@ -1,64 +1,65 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// PUBLIC PRICING PAGE — reads ONLY from ../pricing.js (single source of truth).
-// Unified model (2026-10-26): ONE plan — 500 EGP/month, any number of
-// students, all features. Honest model: 14-day full trial, no card,
-// WhatsApp-based activation/renewal. After the trial: account PAUSED (not
-// deleted) — data preserved indefinitely.
+// PUBLIC PRICING PAGE — 2026-12 model (owner decision, relay #19 item 3):
+// «تبدأ من 200 جنيه» + WhatsApp contact — package tiers are NOT settled yet,
+// so this page lists the packages with what each includes but NO per-package
+// prices and NO other numbers. Final pricing is confirmed personally on
+// WhatsApp. The unified-model source (../pricing.js) still feeds the landing
+// and trial surfaces and is intentionally left untouched.
 // ═══════════════════════════════════════════════════════════════════════════
 import MarketingLayout, { SectionHead, TrialCta, WaCta, FaqList } from '../MarketingLayout.jsx'
 import { useSeo, faqSchema, breadcrumbSchema } from '../seo.js'
-import { PLANS, TRIAL, PRICING_NOTE, formatPrice, fmtAr } from '../pricing.js'
-import { track, WHATSAPP_URL, SCREENS } from '../config.js'
+import { SCREENS } from '../config.js'
 
-const PRICE_FAQS = [
-  ['إزاي بتحسبوا السعر؟', 'مفيش حساب: سعر واحد موحّد — ٥٠٠ جنيه/شهر لأي عدد من الطلاب النشطين، من أول طالب لحد آلاف، وبنفس كل المميزات. السعر بيتأكد معك شخصيًا على واتساب قبل أي دفع، ومفيش تجديد تلقائي.'],
-  ['هل في تجربة مجانية؟', `أيوه — تجربة مجانية ${fmtAr(TRIAL.days)} يوم بكامل المميزات (طلاب، حصص، حضور، واجبات، امتحانات، تقارير، تحليلات)، من غير بطاقة دفع ومن غير تجديد تلقائي. تعرف جرب المنصة على بيانات مركزك الحقيقية قبل أي قرار. العُدّ بيبدأ من لحظة إنشاء الحساب — فعّل إيميلك بدري.`],
-  ['هل محتاج بطاقة دفع؟', 'لا. إنشاء الحساب بيحتاج الاسم ورقم الواتساب والإيميل وكلمة مرور بس، ومفيش أي وسيلة دفع مرتبطة بالحساب. التفعيل والتجديد بيتم بعد تأكيدك على واتساب.'],
-  ['إيه اللي بيحصل بعد انتهاء التجربة؟', `الحساب بيتوقف مؤقتًا — مش حذف. بياناتك تفضل محفوظة ومش بتتحذف تلقائيًا أبدًا، ولو قررت تكمل بتفعّل اشتراكك (٥٠٠ جنيه/شهر) على واتساب وكل حاجة ترجع زي ما هي — وتقدر ترجع في أي وقت.`],
-  ['في حد أدنى أو أقصى للطلاب؟', 'لا — ٥٠٠ جنيه/شهر ثابتة لأي عدد من الطلاب النشطين: مدرّس بخمسة طلاب وأكاديمية بآلاف بيدفعوا نفس السعر، وكل المميزات مفتوحة من أول يوم.'],
-  ['في خصم للدفع السنوي؟', 'لو تحب تدفع سنوي، كلمنا على واتساب وهنتفق معاك على الشرط المناسب — من غير أي التزام لحد ما تتأكد بنفسك.'],
+// Every feature line below is verified in the product code — nothing invented.
+const PACKAGES = [
+  {
+    id: 'teacher',
+    name: 'باقة المدرّس',
+    who: 'للمدرّس الفردي اللي بيشيل شغل السنة كلها لوحده',
+    includes: [
+      'طلاب ومجموعات بلا حد — ملف كامل لكل طالب',
+      'الحصص والحضور: بلمسة واحدة أو بمسح QR',
+      'الواجبات: توزيع وتصحيح ومتابعة من مكان واحد',
+      'الامتحانات والدرجات بأقسامها + امتحانات أونلاين',
+    ],
+  },
+  {
+    id: 'center',
+    name: 'باقة السنتر',
+    who: 'للسنتر اللي عنده فريق شغل وأولياء أمور بيتابعوا',
+    includes: [
+      'كل مميزات باقة المدرّس',
+      'تقارير واتساب لأولياء الأمور — مراجعة قبل الإرسال',
+      'بوابة الطالب وولي الأمر برابط QR — من غير كلمة سر',
+      'حسابات مساعدين لفريق الشغل + إشعارات لحظية',
+    ],
+  },
+  {
+    id: 'academy',
+    name: 'باقة الأكاديمية',
+    who: 'للأكاديمية اللي محتاجة تشوف الصورة الكاملة أسبوعيًا',
+    includes: [
+      'كل مميزات باقة السنتر',
+      'فريق التحليل: مراجعة أسبوعية لمؤشرات كل مجموعة',
+      'تخصيص هوية المركز: الاسم والشعار والألوان',
+      'تطبيق موبايل (PWA) لفريق الشغل وولي الأمر',
+    ],
+  },
 ]
 
-function PlanCard({ plan }) {
-  const recommend = () => {
-    track('pricing_plan_selected', { plan: plan.id })
-    if (plan.cta.kind === 'whatsapp') window.open(WHATSAPP_URL, '_blank', 'noopener')
-    else window.location.assign('/?auth=signup')
-  }
-  return (
-    <div className="relative mx-auto flex w-full max-w-xl flex-col rounded-3xl border border-nk-300/45 bg-gradient-to-b from-nk-400/[0.10] to-white/[0.03] p-8 shadow-2xl shadow-nk-500/10">
-      <h2 className="text-2xl font-black">{plan.name}</h2>
-      <p className="mt-1.5 text-sm leading-6 text-slate-400">{plan.who}</p>
-      <div className="mt-5 rounded-2xl border border-white/10 bg-[#0B1F3A]/60 px-4 py-3.5">
-        <div className="text-2xl font-black text-[#D3B36B]">{formatPrice(plan)}</div>
-        <div className="mt-1 text-xs leading-5 text-slate-400">{plan.monthlyPrice == null ? 'بيتفق عليه حسب حجم شغلك — كلمنا على واتساب.' : 'بيتأكد وبيتفعل معك على واتساب قبل أي دفع — مفيش دفع أونلاين.'}</div>
-      </div>
-      <dl className="mt-4 grid gap-2 text-xs">
-        <div className="rounded-xl bg-white/5 px-3 py-2.5"><dt className="font-bold text-slate-400">عدد الطلاب النشطين</dt><dd className="mt-0.5 font-black">{plan.studentLimit}</dd></div>
-      </dl>
-      <p className="mt-3 text-[11px] leading-5 text-slate-500">إدارة الفروع المتعددة قيد التطوير (قريبًا) — حاليًا كل حساب بيدير كل مجموعات مركزك في مساحة واحدة بعزل بيانات كامل.</p>
-      <ul className="mt-6 flex-1 space-y-3">
-        {plan.capabilities.map((c) => (
-          <li key={c} className="flex items-start gap-2.5 text-sm leading-6 text-slate-200">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A24B]" aria-hidden="true" /> {c}
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        onClick={recommend}
-        className="mt-8 min-h-13 w-full rounded-2xl bg-gradient-to-l from-[#C9A24B] to-[#977529] px-5 py-3.5 text-sm font-black text-[#1D1503] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5"
-      >
-        {plan.cta.label}
-      </button>
-    </div>
-  )
-}
+const PRICE_FAQS = [
+  ['إزاي بتحسبوا السعر؟', 'السعر بيبدأ من حد أدنى واضح، وبيتأكد معك شخصيًا على واتساب حسب حجم شغلك قبل أي دفع — مفيش حساب معادلات ولا تجديد تلقائي.'],
+  ['هل في تجربة مجانية؟', 'أيوه — تجربة مجانية بكامل المميزات (طلاب، حصص، حضور، واجبات، امتحانات، تقارير، تحليلات)، من غير بطاقة دفع ومن غير تجديد تلقائي. جرب المنصة على بيانات مركزك الحقيقية قبل أي قرار.'],
+  ['هل محتاج بطاقة دفع؟', 'لا. إنشاء الحساب بيحتاج الاسم ورقم الواتساب والإيميل وكلمة مرور بس، ومفيش أي وسيلة دفع مرتبطة بالحساب. التفعيل والتجديد بيتم بعد تأكيدك على واتساب.'],
+  ['إيه اللي بيحصل بعد انتهاء التجربة؟', 'الحساب بيتوقف مؤقتًا — مش حذف. بياناتك تفضل محفوظة ومش بتتحذف تلقائيًا أبدًا، ولو قررت تكمل بتفعّل اشتراكك على واتساب وكل حاجة ترجع زي ما هي.'],
+  ['في حد أدنى أو أقصى للطلاب؟', 'لا — مفيش حد لعدد الطلاب النشطين: مدرّس بخمسة طلاب وأكاديمية بآلاف بنفس المنصة وبنفس المميزات.'],
+  ['في باقة للدفع السنوي؟', 'لو تحب تدفع بنظام سنوي أو مؤسسي، كلمنا على واتساب وهنتفق على الشرط المناسب — من غير أي التزام لحد ما تتأكد بنفسك.'],
+]
 
 // Exported for the build-time prerender (scripts/prerender.mjs).
 export const SEO = {
-  title: 'الأسعار — سعر واحد لكل المميزات | نظام إدارة المركز التعليمي | النخبة',
-  description: 'اشتراك واحد موحّد: ٥٠٠ جنيه/شهر لأي عدد من الطلاب وبكل المميزات — طلاب ومجموعات، حصص وحضور، امتحانات وواجبات، تقارير واتساب، وبوابة طالب QR — مع تجربة مجانية ١٤ يوم بدون بطاقة وتفعيل على واتساب بدون التزام.',
+  title: 'الأسعار — تبدأ من 200 جنيه | نظام إدارة المركز التعليمي | النخبة',
+  description: 'باقات نظام إدارة المركز التعليمي من النخبة — طلاب ومجموعات، حصص وحضور، واجبات وامتحانات، تقارير واتساب، وبوابة طالب QR. الأسعار تبدأ من 200 جنيه والتأكيد النهائي بيتم على واتساب، بدون بطاقة دفع وبدون تجديد تلقائي.',
   path: '/pricing',
   image: SCREENS.reports,
   jsonLd: [faqSchema(PRICE_FAQS), breadcrumbSchema([{ name: 'الرئيسية', path: '/' }, { name: 'الأسعار', path: '/pricing' }])],
@@ -71,19 +72,41 @@ export default function PricingPage() {
       <section className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-8">
         <span className="lp-eyebrow">الأسعار</span>
         <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.2] tracking-tight sm:text-5xl">
-          ابدأ مجانًا — وادفع بس لما تشوف الفايدة.
+          تبدأ من 200 جنيه — وبالتفاصيل بتتأكد معك شخصيًا.
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300">
-          سعر واحد واضح: ٥٠٠ جنيه/شهر لأي عدد من الطلاب وبكل المميزات — وتبدأ بتجربة مجانية {fmtAr(TRIAL.days)} يوم وبلا بطاقة دفع.
-          التفعيل بيتم على واتساب مباشرة من غير تجديد تلقائي ولا مفاجآت.
+          اختار الباقة اللي تشبه شغلك، وكلمنا على واتساب: بنأكد معاك السعر النهائي حسب حجم مركزك، ومن غير بطاقة دفع ومن غير تجديد تلقائي.
         </p>
+        <div className="mt-7 flex flex-wrap items-center gap-4">
+          <WaCta big label="اتفق على سعرك على واتساب" source="pricing-hero" />
+          <TrialCta big source="pricing-hero" />
+        </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 sm:px-8" aria-label="الباقة">
-        <div>
-          {PLANS.map((p) => <PlanCard key={p.id} plan={p} />)}
+      <section className="mx-auto max-w-7xl px-5 sm:px-8" aria-label="الباقات">
+        <SectionHead eyebrow="الباقات" title="كل باقة بتشتغل نفس المنصة — الفرق في حجم الشغل اللي بتحتاجه." />
+        <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          {PACKAGES.map((p) => (
+            <div key={p.id} className="relative flex flex-col rounded-3xl border border-nk-300/45 bg-gradient-to-b from-nk-400/[0.10] to-white/[0.03] p-7 shadow-2xl shadow-nk-500/10">
+              <h2 className="text-xl font-black">{p.name}</h2>
+              <p className="mt-1.5 text-sm leading-6 text-slate-400">{p.who}</p>
+              <p className="mt-4 inline-flex w-fit rounded-xl border border-white/10 bg-[#0B1F3A]/60 px-3.5 py-2 text-xs font-bold text-[#D3B36B]">
+                السعر بيتأكد على واتساب حسب حجم شغلك
+              </p>
+              <ul className="mt-5 flex-1 space-y-3">
+                {p.includes.map((c) => (
+                  <li key={c} className="flex items-start gap-2.5 text-sm leading-6 text-slate-200">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A24B]" aria-hidden="true" /> {c}
+                  </li>
+                ))}
+              </ul>
+              <WaCta className="mt-7" label={`اسأل عن ${p.name}`} source={`pricing-${p.id}`} />
+            </div>
+          ))}
         </div>
-        <p className="mt-6 text-center text-xs text-slate-400">{PRICING_NOTE}</p>
+        <p className="mt-6 text-center text-xs text-slate-400">
+          كل الباقات بتشغّل نفس المنصة بكامل مميزاتها الأساسية — التفاصيل النهائية لكل باقة والسعر بتتأكد معك شخصيًا على واتساب قبل أي دفع.
+        </p>
       </section>
 
       <section className="mx-auto max-w-3xl px-5 pb-16 sm:px-8">
@@ -96,7 +119,7 @@ export default function PricingPage() {
           {[
             ['من غير بطاقة', 'التجربة المجانية مش محتاجة أي وسيلة دفع — حسابك بيفتح بإيميل وكلمة مرور.'],
             ['من غير تجديد تلقائي', 'مفيش خصم تلقائي ولا التزام صامت: أي دفع بيتم بعد ما تتأكد بنفسك على واتساب.'],
-            ['الحساب بيتوقف — مش بيتشال', `لو انتهت التجربة وملّكشت، حسابك بيتوقف مؤقتًا وبياناتك تفضل محفوظة ومش بتتحذف — الرجعة بترجّع كل حاجة زي ما هي.`],
+            ['الحساب بيتوقف — مش بيتشال', 'لو انتهت التجربة وملّكشت، حسابك بيتوقف مؤقتًا وبياناتك تفضل محفوظة ومش بتتحذف — الرجعة بترجّع كل حاجة زي ما هي.'],
           ].map(([t, d]) => (
             <div key={t}>
               <h3 className="font-black text-[#D3B36B]">{t}</h3>

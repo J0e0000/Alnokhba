@@ -24,6 +24,9 @@ export default function Signup({ onSwitchToLogin }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
+  // Consent gate (compliance 2026-12-05): unticked by default — the account
+  // cannot be created without the explicit tick and both policy links.
+  const [consent, setConsent] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -37,6 +40,10 @@ export default function Signup({ onSwitchToLogin }) {
     // but we hold the stricter client-side floor — server RLS remains the boundary).
     if (!pwOk) {
       setError('كلمة المرور لازم تكون 8 حروف/أرقام على الأقل.')
+      return
+    }
+    if (!consent) {
+      setError('لازم توافق على شروط الاستخدام وسياسة الخصوصية قبل إنشاء الحساب.')
       return
     }
     setLoading(true)
@@ -154,6 +161,19 @@ export default function Signup({ onSwitchToLogin }) {
                   </p>
                 )}
               </div>
+
+              <label htmlFor="su-consent" className="flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  id="su-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
+                  className="mt-1 h-4 w-4 shrink-0 accent-[var(--brand-gold)]"
+                />
+                <span className="text-xs leading-6 text-fg-muted">
+                  بإنشاء الحساب أنت توافق على{' '}
+                  <a href="/terms" target="_blank" rel="noreferrer" className="font-bold underline decoration-[var(--brand-gold)] underline-offset-4">شروط الاستخدام</a>
+                  {' '}و{' '}
+                  <a href="/privacy" target="_blank" rel="noreferrer" className="font-bold underline decoration-[var(--brand-gold)] underline-offset-4">سياسة الخصوصية</a>.
+                </span>
+              </label>
 
               {error && (
                 <p role="alert" className="rounded-xl border border-[var(--danger-strong)]/25 bg-[var(--danger-bg)] px-4 py-3 text-xs font-bold leading-6 text-[var(--danger-strong)]">

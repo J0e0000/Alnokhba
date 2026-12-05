@@ -47,6 +47,7 @@ const PublicHomeworkPage = lazySafe(() => import('./pages/PublicHomeworkPage'))
 const Onboarding = lazySafe(() => import('./pages/Onboarding'))
 const StatusPage = lazySafe(() => import('./pages/StatusPage'))
 const PrivacyPage = lazySafe(() => import('./pages/PrivacyPage'))
+const TermsPage = lazySafe(() => import('./pages/TermsPage'))
 const AuthAction = lazySafe(() => import('./pages/AuthAction'))
 const Signup = lazySafe(() => import('./pages/Signup'))
 const MarketingRouter = lazySafe(() => import('./marketing/MarketingRouter'))
@@ -127,6 +128,11 @@ function isPrivacyPath() {
   return window.location.pathname === '/privacy'
 }
 
+// /terms — standalone public page (signup consent line + footer).
+function isTermsPath() {
+  return window.location.pathname === '/terms'
+}
+
 // Public marketing site pages (Phase 2 architecture): /features /solutions
 // /pricing /resources/* /about /contact /trial — no auth, rendered outside
 // the auth Gate so the operational app stays fully separated.
@@ -152,6 +158,7 @@ function Gate() {
   }
 
   if (isPrivacyPath()) return <Suspense fallback={<PageFallback />}><PrivacyPage /></Suspense>
+  if (isTermsPath()) return <Suspense fallback={<PageFallback />}><TermsPage /></Suspense>
 
   // Public marketing pages — outside the auth gate entirely.
   if (isMarketingPath()) {
