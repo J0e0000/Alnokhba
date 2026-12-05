@@ -171,7 +171,9 @@ export default function Signup({ onSwitchToLogin }) {
                   بإنشاء الحساب أنت توافق على{' '}
                   <a href="/terms" target="_blank" rel="noreferrer" className="font-bold underline decoration-[var(--brand-gold)] underline-offset-4">شروط الاستخدام</a>
                   {' '}و{' '}
-                  <a href="/privacy" target="_blank" rel="noreferrer" className="font-bold underline decoration-[var(--brand-gold)] underline-offset-4">سياسة الخصوصية</a>.
+                  <a href="/privacy" target="_blank" rel="noreferrer" className="font-bold underline decoration-[var(--brand-gold)] underline-offset-4">سياسة الخصوصية</a>
+                  {' '}و{' '}
+                  <a href="/refund" target="_blank" rel="noreferrer" className="font-bold underline decoration-[var(--brand-gold)] underline-offset-4">سياسة الاسترجاع</a>.
                 </span>
               </label>
 
