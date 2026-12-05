@@ -9,7 +9,7 @@ import UseAnimations from 'react-useanimations'
 import zap from 'react-useanimations/lib/zap'
 import send from 'react-useanimations/lib/send'
 import checkmark from 'react-useanimations/lib/checkmark'
-import { PLANS, TRIAL, fmtAr } from '../marketing/pricing.js'
+import { PLANS, TRIAL } from '../marketing/pricing.js'
 import { WHATSAPP_URL } from '../marketing/config.js'
 
 const NAVY = '#0B1530'
@@ -26,15 +26,15 @@ const FEATURES = [
 ]
 
 const STEPS = [
-  ['١', 'ابدأ حسابك', `اسمك وإيميلك وكلمة مرور، من غير بطاقة دفع. التجربة ${fmtAr(TRIAL.days)} أيام بكامل المميزات.`],
-  ['٢', 'جهّز مركزك', 'أنشئ مجموعاتك وضيف طلابك دفعة واحدة واضبط جدول الأسبوع.'],
-  ['٣', 'شغّل يومك', 'افتح حصة اليوم وسجّل منها، والتقارير والتحليل بيتكفلوا بنفسهم.'],
+  ['1', 'ابدأ حسابك', `اسمك وإيميلك وكلمة مرور، من غير بطاقة دفع. التجربة ${TRIAL.days} أيام بكامل المميزات.`],
+  ['2', 'جهّز مركزك', 'أنشئ مجموعاتك وضيف طلابك دفعة واحدة واضبط جدول الأسبوع.'],
+  ['3', 'شغّل يومك', 'افتح حصة اليوم وسجّل منها، والتقارير والتحليل بيتكفلوا بنفسهم.'],
 ]
 
 const FAQS = [
   ['النخبة إيه بالظبط؟', 'منصة عربية لإدارة الطلاب والمجموعات ومسار الحصة، وبتولّد تقارير واتساب لأولياء الأمور من مكان واحد ومن الموبايل.'],
-  ['في تجربة مجانية؟', `أيوه، ${fmtAr(TRIAL.days)} أيام بكامل المميزات من غير بطاقة دفع ومن غير تجديد تلقائي. بعدها الحساب بيتوقف مؤقتًا وبياناتك بتفضل محفوظة.`],
-  ['الأسعار إزاي؟', 'سعر واحد: ٥٠٠ جنيه/شهر لأي عدد طلاب وبكل المميزات. التفعيل بيتأكد معاك على واتساب، ومفيش خصم تلقائي.'],
+  ['في تجربة مجانية؟', `أيوه، ${TRIAL.days} أيام بكامل المميزات من غير بطاقة دفع ومن غير تجديد تلقائي. بعدها الحساب بيتوقف مؤقتًا وبياناتك بتفضل محفوظة.`],
+  ['الأسعار إزاي؟', 'الأسعار بتبدأ من 200 جنيه، والتفاصيل بتتأكد معاك شخصيًا على واتساب. مفيش دفع أونلاين ولا خصم تلقائي.'],
   ['بياناتي محمية؟', 'كل حساب مفصول على مستوى قاعدة البيانات نفسها، فمحدش غيرك يوصل لبيانات مركزك.'],
 ]
 
@@ -111,7 +111,7 @@ export default function LandingNew() {
               <Cta icon>ابدأ التجربة المجانية</Cta>
               <Cta ghost href={WHATSAPP_URL}>كلمنا على واتساب</Cta>
             </div>
-            <p className="mt-4 text-sm text-slate-400">{fmtAr(TRIAL.days)} أيام مجانًا، من غير بطاقة دفع.</p>
+            <p className="mt-4 text-sm text-slate-400">{TRIAL.days} أيام مجانًا، من غير بطاقة دفع.</p>
           </Reveal>
           <Reveal delay={0.15}>
             <div className="relative mx-auto max-w-md">
@@ -150,7 +150,7 @@ export default function LandingNew() {
 
       <section id="how" className="text-white" style={{ background: NAVY }}>
         <div className="mx-auto max-w-6xl px-5 py-20">
-          <Reveal><h2 className="text-3xl font-extrabold sm:text-4xl">تبدأ في <span style={{ color: GOLD }}>٣ خطوات</span></h2></Reveal>
+          <Reveal><h2 className="text-3xl font-extrabold sm:text-4xl">تبدأ في <span style={{ color: GOLD }}>3 خطوات</span></h2></Reveal>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {STEPS.map(([n, t, d], i) => (
               <Reveal key={n} delay={i * 0.1}>
@@ -166,28 +166,29 @@ export default function LandingNew() {
       </section>
 
       <section id="pricing" className="mx-auto max-w-4xl px-5 py-20">
-        <Reveal><h2 className="text-center text-3xl font-extrabold sm:text-4xl">سعر واحد واضح</h2></Reveal>
+        <Reveal><h2 className="text-center text-3xl font-extrabold sm:text-4xl">أسعار واضحة، من غير مفاجآت</h2></Reveal>
         <Reveal delay={0.1}>
           <div className="mt-10 rounded-3xl border-2 bg-white p-8 shadow-xl" style={{ borderColor: GOLD }}>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h3 className="text-2xl font-extrabold">{plan.name}</h3>
-                <p className="mt-1 text-slate-600">{plan.tagline}</p>
+                <h3 className="text-2xl font-extrabold">النخبة لإدارة المركز</h3>
+                <p className="mt-1 text-slate-600">بالتفاصيل بتتأكد معاك شخصيًا على واتساب</p>
               </div>
               <div className="text-end">
-                <span className="text-5xl font-extrabold" style={{ color: '#977529' }}>{plan.monthlyPrice.toLocaleString('ar-EG')}</span>
-                <span className="ms-2 text-slate-600">{plan.priceUnit}</span>
+                <span className="text-slate-600">تبدأ من</span>{' '}
+                <span className="text-5xl font-extrabold" style={{ color: '#977529' }}>200</span>
+                <span className="ms-2 text-slate-600">جنيه</span>
               </div>
             </div>
             <ul className="mt-6 grid gap-3 md:grid-cols-2">
-              {plan.capabilities.slice(0, 6).map((c) => (
+              {plan.capabilities.slice(1, 7).map((c) => (
                 <li key={c} className="flex items-start gap-2 text-slate-700">
                   <span className="mt-0.5 shrink-0"><UseAnimations animation={checkmark} size={26} strokeColor="#977529" /></span>
                   <span className="leading-7">{c}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-8"><Cta icon>ابدأ {fmtAr(TRIAL.days)} أيام مجانًا</Cta></div>
+            <div className="mt-8"><Cta icon>ابدأ {TRIAL.days} أيام مجانًا</Cta></div>
           </div>
         </Reveal>
       </section>
