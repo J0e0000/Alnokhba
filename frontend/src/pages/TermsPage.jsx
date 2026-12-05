@@ -2,7 +2,7 @@ import Icon from '../components/icons'
 import { useEffect } from 'react'
 import { setSeo } from '../marketing/seo.js'
 
-const WHATSAPP_SUPPORT = 'https://wa.me/201014996636'
+const WHATSAPP_SUPPORT = 'https://wa.me/201288311778'
 
 export const SEO = {
   title: 'شروط الاستخدام | النخبة',

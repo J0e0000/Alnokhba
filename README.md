@@ -12,7 +12,7 @@ Alnokhba is a SaaS built for Egyptian teaching centers: teachers run their day-t
 - **Session workflow** per group — attendance (including QR scanning), interaction & homework tracking, exams, and session reports, with an explicit edit mode for past sessions
 - **Report studio** — templated, student-aware reports sent directly from the app via a WhatsApp message queue; custom messages to selected recipients
 - **Parents** — web-push subscriptions and a WhatsApp send log
-- **Subscriptions** — 14-day trial, expiry gating, and a renewal-awareness banner when 3 days or fewer remain
+- **Subscriptions** — 7-day trial, expiry gating, and a renewal-awareness banner when 3 days or fewer remain
 - **Admin backups** — weekly scheduled (Friday 22:00, Cairo) plus on-demand XLSX snapshots in a private storage bucket, signed download URLs, retries, and a selective restore wizard with conflict preview
 - **Marketing site** — 13 routes prerendered at build time with per-route title, canonical, og:image, and JSON-LD
 

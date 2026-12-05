@@ -4,7 +4,7 @@ import { WHATSAPP_URL, track } from '../marketing/config.js'
 import { TRIAL, fmtAr } from '../marketing/pricing.js'
 
 // Trial facts rendered here come from the single pricing source of truth so
-// the signup page can never drift from /pricing (14 days, no card, paused
+// the signup page can never drift from /pricing (7 days, no card, paused
 // after the trial with 30-day retention — never "free forever").
 const TRIAL_FEATURES = [
   ['الطلاب والمجموعات', 'بطاقة لكل طالب وملف كامل بملاحظاته ودرجاته'],
@@ -17,7 +17,7 @@ const TRIAL_FEATURES = [
 
 export default function Signup({ onSwitchToLogin }) {
   const { signUp } = useAuth()
-  const DAYS_AR = fmtAr(TRIAL.days) // ١٤ — Arabic-Indic, consistent with site copy
+  const DAYS_AR = fmtAr(TRIAL.days) // ٧ — Arabic-Indic, consistent with site copy
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')

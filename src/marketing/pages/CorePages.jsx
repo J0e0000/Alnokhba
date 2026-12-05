@@ -60,7 +60,7 @@ export function SolutionsPage() {
           <Shot screen={SCREENS.session} alt="مسار الحصة اليومي في منصة النخبة" className="w-full" priority />
         </div>
       </section>
-      <CtaBand title="شوف المنصة على شغل مركزك أنت." sub="تجربة مجانية ١٤ يوم على بياناتك الحقيقية — من غير بطاقة." />
+      <CtaBand title="شوف المنصة على شغل مركزك أنت." sub="تجربة مجانية ٧ أيام على بياناتك الحقيقية — من غير بطاقة." />
     </MarketingLayout>
   )
 }
@@ -113,7 +113,7 @@ export function AboutPage() {
           حتى لو عرف روابط النظام.
         </div>
       </section>
-      <CtaBand title="جرّب المنصة وشوف الفرق بنفسك." sub="١٤ يوم تجربة مجانية على بياناتك الحقيقية." />
+      <CtaBand title="جرّب المنصة وشوف الفرق بنفسك." sub="٧ أيام تجربة مجانية على بياناتك الحقيقية." />
     </MarketingLayout>
   )
 }

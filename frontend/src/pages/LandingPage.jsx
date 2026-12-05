@@ -53,7 +53,7 @@ const OWNER_POINTS = [
 ]
 
 const HOW = [
-  ['١', 'ابدأ حسابك', 'اسمك وإيميلك وكلمة مرور — من غير بطاقة دفع. التجربة المجانية ١٤ يوم بكامل المميزات.'],
+  ['١', 'ابدأ حسابك', 'اسمك وإيميلك وكلمة مرور — من غير بطاقة دفع. التجربة المجانية ٧ أيام بكامل المميزات.'],
   ['٢', 'جهّز بيانات مركزك', 'أنشئ مجموعاتك، ضيف طلابك دفعة واحدة، واضبط جدول الأسبوع — في جلسة واحدة.'],
   ['٣', 'شغّل مركزك', 'افتح حصة اليوم وسجّل الشغل منه — والتقارير والتحليل بيتكفلوا بنفسهم.'],
 ]
@@ -168,7 +168,7 @@ const signup = () => '/?auth=signup'
 // injects the exact same head tags + JSON-LD into the static HTML.
 export const SEO = {
   title: 'النخبة — شغّل مركزك التعليمي كله من مكان واحد | برنامج إدارة السنتر',
-  description: 'نظام إدارة مراكز تعليمية عربي: الطلاب والحصص والحضور والواجبات والامتحانات وتقارير واتساب لأولياء الأمور وتحليل أسبوعي — من الموبايل. تجربة مجانية ١٤ يوم بدون بطاقة.',
+  description: 'نظام إدارة مراكز تعليمية عربي: الطلاب والحصص والحضور والواجبات والامتحانات وتقارير واتساب لأولياء الأمور وتحليل أسبوعي — من الموبايل. تجربة مجانية ٧ أيام بدون بطاقة.',
   path: '/',
   image: SCREENS.dashboard,
   jsonLd: [orgSchema, websiteSchema, softwareAppSchema, faqSchema(FAQS)],
@@ -263,7 +263,7 @@ export default function LandingPage({ onLogin, onSignup }) {
               </a>
             </div>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs font-bold text-slate-400">
-              <span>✓ تجربة ١٤ يوم من غير بطاقة</span>
+              <span>✓ تجربة ٧ أيام من غير بطاقة</span>
               <span>✓ بياناتك محمية على مستوى قاعدة البيانات</span>
               <span>✓ شغال من موبايلك</span>
             </div>
@@ -612,7 +612,7 @@ export default function LandingPage({ onLogin, onSignup }) {
         <div className="lp-cta-band lp-reveal mx-auto max-w-7xl rounded-3xl border border-white/10 px-6 py-16 text-center sm:px-10">
           <h2 className="text-3xl font-bold sm:text-4xl">جاهز تشغّل مركزك من مكان واحد؟</h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-slate-300">
-            تجربة مجانية ١٤ يوم بكامل المميزات — من غير بطاقة دفع. ولو حابب تسأل الأول، إحنا على واتساب.
+            تجربة مجانية ٧ أيام بكامل المميزات — من غير بطاقة دفع. ولو حابب تسأل الأول، إحنا على واتساب.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a href={signup()} onClick={() => track('trial_cta_click', { source: 'final' })} className="inline-flex min-h-14 min-w-[190px] items-center justify-center rounded-2xl bg-[#C9A24B] hover:bg-[#977529] px-6 text-sm font-bold text-[#1D1503] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5 active:scale-[0.98]">ابدأ تجربتك المجانية</a>
@@ -664,7 +664,7 @@ export default function LandingPage({ onLogin, onSignup }) {
         target="_blank"
         rel="noreferrer"
         onClick={() => track('whatsapp_click', { source: 'floating' })}
-        aria-label="التواصل عبر WhatsApp على رقم 01014996636"
+        aria-label="التواصل عبر WhatsApp على رقم 01288311778"
         className="fixed bottom-5 left-5 z-50 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[#25D366] px-4 text-sm font-bold text-[#06231a] shadow-xl shadow-emerald-900/30 transition hover:-translate-y-0.5 hover:bg-[#20bd5a]"
       >
         <span aria-hidden="true" className="text-lg leading-none">◉</span>

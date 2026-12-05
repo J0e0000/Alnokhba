@@ -15,21 +15,21 @@
 // Honest model rules (verified in code, do not violate):
 //  - No self-serve payment gateway exists → activation/renewal happens on
 //    WhatsApp after confirmation (SubscriptionGate). No auto-billing.
-//  - Trial = time-limited 14 days, full core product, no card. After the
+//  - Trial = time-limited 7 days, full core product, no card. After the
 //    trial the account is PAUSED (not deleted) and data is retained for
 //    DATA PRESERVATION GUARANTEE (owner, 2026-09): expiry PAUSES access only.
 //    Nothing is ever auto-deleted — students, attendance, grades, exams,
 //    notes, reports, settings and account info are all preserved until the
 //    admin intentionally deletes via the admin panel. Trial ≠ free account forever.
-//  - Backend note: profiles.subscription_expires_at defaults to now()+14d
+//  - Backend note: profiles.subscription_expires_at defaults to now()+7d
 //    only after migration_045 is applied; until then the admin grants the
-//    14-day window manually at activation (تفعيل/تمديد في لوحة الأدمن).
+//    7-day window manually at activation (تفعيل/تمديد في لوحة الأدمن).
 //    Trial quota limits (e.g. max students/branches during trial) are NOT
 //    enforced by RLS yet — so we never advertise them as enforced caps.
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const TRIAL = {
-  days: 14, // approved trial length (owner, 2026-09) — was 7
+  days: 7, // approved trial length (owner, 2026-09)
   noCard: true, // verified: signup asks name + phone + email + password only
   autoBilling: false, // verified: no payment gateway connected
   assistance: true, // verified: WhatsApp support from the real number
@@ -76,7 +76,7 @@ export function formatPrice(plan) {
   return `${plan.monthlyPrice.toLocaleString('ar-EG')} ${plan.priceUnit}`
 }
 
-/** Arabic-Indic digits for any number shown inside Arabic copy (14 → ١٤). */
+/** Arabic-Indic digits for any number shown inside Arabic copy (7 → ٧). */
 export const fmtAr = (n) => Number(n).toLocaleString('ar-EG')
 
 

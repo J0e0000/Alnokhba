@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // PUBLIC PRICING PAGE — reads ONLY from ../pricing.js (single source of truth).
-// Honest model: 14-day full trial, no card, WhatsApp-based activation/renewal.
+// Honest model: 7-day full trial, no card, WhatsApp-based activation/renewal.
 // After the trial: account PAUSED (not deleted) + 30-day data retention.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useState } from 'react'
@@ -96,7 +96,7 @@ function Recommender() {
 // Exported for the build-time prerender (scripts/prerender.mjs).
 export const SEO = {
   title: 'الأسعار — باقات نظام إدارة المركز التعليمي | النخبة',
-  description: 'باقات واضحة بالجنيه المصري: Starter ٣٩٩ وGrowth ٧٩٩ وPro ١٬٤٩٩ جنيه شهريًا حسب عدد الطلاب، وتجربة مجانية ١٤ يوم بدون بطاقة — تفعيل وإلغاء بدون التزام وعلى واتساب.',
+  description: 'باقات واضحة بالجنيه المصري: Starter ٣٩٩ وGrowth ٧٩٩ وPro ١٬٤٩٩ جنيه شهريًا حسب عدد الطلاب، وتجربة مجانية ٧ أيام بدون بطاقة — تفعيل وإلغاء بدون التزام وعلى واتساب.',
   path: '/pricing',
   image: SCREENS.reports,
   jsonLd: [faqSchema(PRICE_FAQS), breadcrumbSchema([{ name: 'الرئيسية', path: '/' }, { name: 'الأسعار', path: '/pricing' }])],

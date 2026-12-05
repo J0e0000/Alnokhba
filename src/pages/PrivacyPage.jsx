@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { setSeo } from '../marketing/seo.js'
 
-const WHATSAPP_SUPPORT = 'https://wa.me/201014996636'
+const WHATSAPP_SUPPORT = 'https://wa.me/201288311778'
 
 // Exported for the build-time prerender (scripts/prerender.mjs). Until now
 // this page never set its own head — it inherited the homepage title and a
