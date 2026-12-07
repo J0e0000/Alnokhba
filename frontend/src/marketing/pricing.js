@@ -44,12 +44,12 @@ export const PLANS = [
   {
     id: 'nokhba',
     name: 'باقة النخبة',
-    tagline: 'باقة واحدة — كل المميزات، أي عدد طلاب',
-    who: 'لأي مدرّس أو سنتر أو أكاديمية — من أول طالب لحد آلاف الطلاب',
-    monthlyPrice: 500,
+    tagline: 'باقات بتبدأ من 200 جنيه — كل المميزات متاحة',
+    who: 'لأي مدرّس أو أكاديمية — باقات على قد حجم شغلك',
+    monthlyPrice: 200,
     annualPrice: null, // لا توجد أسعار سنوية معتمدة — تتفق عليها على واتساب
-    priceUnit: 'جنيه/شهر',
-    studentLimit: 'عدد طلاب غير محدود',
+    priceUnit: 'جنيه',
+    studentLimit: 'حسب الباقة — بلا رسوم مخفية',
     branchLimit: null, // الفروع لسه قيد التطوير — مش محور تسعير
     highlighted: true, // بطاقة واحدة — الإبراز للشكل بس
     cta: { label: 'ابدأ التجربة المجانية', kind: 'trial' },
@@ -68,15 +68,15 @@ export const PLANS = [
 ]
 
 export const PRICING_NOTE =
-  'اشتراك واحد واضح: ٥٠٠ جنيه/شهر لأي عدد من الطلاب وبكل المميزات — بتفعل وبتتجدد عبر واتساب بعد تأكيدك الشخصي. مفيش دفع أونلاين ولا تجديد تلقائي ولا خصم صامت.'
+  'باقات واضحة بتبدأ من 200 جنيه حسب حجم شغلك — التفعيل والتجديد بيتأكد معاك شخصيًا على واتساب. مفيش دفع أونلاين ولا تجديد تلقائي ولا خصم صامت.'
 
-/** Renders the approved price in Arabic-Indic digits, or the custom-quote label. */
+/** Renders the approved starting price in LATIN digits (owner rule: numerals are Latin). */
 export function formatPrice(plan) {
   if (plan.monthlyPrice == null) return plan.priceUnit // 'سعر مخصص'
-  return `${plan.monthlyPrice.toLocaleString('ar-EG')} ${plan.priceUnit}`
+  return `تبدأ من ${plan.monthlyPrice} ${plan.priceUnit}`
 }
 
-/** Arabic-Indic digits for any number shown inside Arabic copy (7 → ٧). */
-export const fmtAr = (n) => Number(n).toLocaleString('ar-EG')
+/** LATIN digits for any number shown inside Arabic copy (owner rule). */
+export const fmtAr = (n) => String(Number(n))
 
 

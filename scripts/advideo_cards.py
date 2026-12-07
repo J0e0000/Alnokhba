@@ -52,7 +52,7 @@ CARDS["card-outro"] = page_html("""
   <img src='""" + LOGO_URI + """' style="width:170px;height:170px;border-radius:38px;box-shadow:0 26px 70px rgba(0,0,0,.45);" />
   <div style="color:#fff;font-weight:900;font-size:96px;line-height:1.15;" dir="rtl">ابدأ مجانًا — بدون بطاقة</div>
   <div style="direction:ltr;background:linear-gradient(105deg,#FB9C1B,#E07F00);color:#12224E;font-weight:900;font-size:44px;padding:16px 60px;border-radius:999px;box-shadow:0 18px 50px rgba(224,127,0,.40);">al-nokhbba.vercel.app</div>
-  <div style="direction:rtl;color:#A9B7DC;font-weight:700;font-size:30px;">تجربة مجانية ١٤ يوم — بدون بطاقة</div>
+  <div style="direction:rtl;color:#A9B7DC;font-weight:700;font-size:30px;">تجربة مجانية 7 أيام — بدون بطاقة</div>
 </div>""")
 
 # 7. Hand cursor (transparent, ~140px) — clean pointing-hand glyph

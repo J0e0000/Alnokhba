@@ -20,7 +20,7 @@ export default function SubscriptionGate() {
         <h2 className="text-xl font-black text-brand-gold-hover mb-2">الحساب متوقف مؤقتًا</h2>
         <p className="text-fg-subtle text-sm leading-relaxed mb-6">
           فترة اشتراكك انتهت بتاريخ {expired}. الحساب متوقف مؤقتًا — <b className="font-bold text-fg">مش حذف</b>:
-          بيانات مركزك كلها محفوظة ومش بتتحذف، وأول ما تفعّل تاني بترجع تشتغل من نفس المكان بالظبط.
+          بياناتك كلها محفوظة ومش بتتحذف، وأول ما تفعّل تاني بترجع تشتغل من نفس المكان بالظبط.
         </p>
 
         <a
@@ -32,7 +32,7 @@ export default function SubscriptionGate() {
         </a>
 
         <div className="glass-input rounded-xl p-4 text-xs leading-6 text-fg-subtle mb-6">
-          كلمنا على واتساب وفعّل اشتراكك — ٥٠٠ جنيه/شهر ثابتة لأي عدد من الطلاب. مفيش تجديد تلقائي ولا خصم صامت،
+          كلمنا على واتساب وفعّل اشتراكك — الباقات بتبدأ من 200 جنيه والتفاصيل بتتأكد معاك شخصيًا. مفيش تجديد تلقائي ولا خصم صامت،
           والتفعيل بيتم بمجرد تأكيدك.
         </div>
 

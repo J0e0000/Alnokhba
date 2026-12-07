@@ -47,7 +47,7 @@ IMG = {
     "logo": ROOT / "public/logo-512.png",
 }
 URL_LABEL = "al-nokhbba.vercel.app"
-TRIAL = "تجربة مجانية ١٤ يوم — بدون بطاقة"
+TRIAL = "تجربة مجانية 7 أيام — بدون بطاقة"
 
 CSS = """
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo', sans-serif; }
@@ -186,7 +186,7 @@ AD_STORY_MOBILE = {
         <div class="notch"></div>
         <img src="file://{IMG['mobile-landing']}" style="width:520px">
       </div>
-      <div class="cta" style="font-size:24px;">ابدأ مجانًا — ١٤ يوم بدون بطاقة</div>
+      <div class="cta" style="font-size:24px;">ابدأ مجانًا — 7 أيام بدون بطاقة</div>
       {FOOT(chip=False)}
     </div>"""}
 

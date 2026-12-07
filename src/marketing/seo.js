@@ -75,7 +75,7 @@ export const orgSchema = {
   name: 'النخبة | Alnokhba Edu',
   url: SITE_URL,
   logo: `${SITE_URL}/logo-512.png`,
-  description: 'منصة عربية لإدارة مراكز وأنظمة التعليم: الطلاب، الحصص، الحضور والغياب، الواجبات، الامتحانات، التقارير، وتحليل الأداء.',
+  description: 'منصة عربية للمدرّس وطلابه: الطلاب، الحصص، الحضور والغياب، الواجبات، الامتحانات، التقارير، وتحليل الأداء.',
   areaServed: ['EG', 'SA', 'MENA'],
   knowsLanguage: ['ar', 'en'],
   contactPoint: {

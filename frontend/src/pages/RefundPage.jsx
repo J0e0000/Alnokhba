@@ -30,31 +30,31 @@ export default function RefundPage() {
 
       <main className="mx-auto max-w-3xl px-5 pb-16 sm:px-8">
         <h1 className="text-2xl font-black mt-2 mb-2">سياسة الاسترجاع</h1>
-        <p className="text-[.8rem] text-fg-muted mb-8">آخر تحديث: ديسمبر ٢٠٢٦ — بنكتبها بالعربي البسيط عشان تكون واضحة للكل.</p>
+        <p className="text-[.8rem] text-fg-muted mb-8">آخر تحديث: ديسمبر 2026 — بنكتبها بالعربي البسيط عشان تكون واضحة للكل.</p>
 
         <section className="glass-card p-5 mb-4">
-          <h2 className="text-[1rem] font-black mb-2">١. التجربة المجانية قبل أي دفع</h2>
+          <h2 className="text-[1rem] font-black mb-2">1. التجربة المجانية قبل أي دفع</h2>
           <p className="text-[.85rem] leading-8 mb-0">
             فيه تجربة مجانية مدتها سبعة أيام قبل أي دفع.
           </p>
         </section>
 
         <section className="glass-card p-5 mb-4">
-          <h2 className="text-[1rem] font-black mb-2">٢. الاسترداد الكامل في أول سبعة أيام بعد الدفع</h2>
+          <h2 className="text-[1rem] font-black mb-2">2. الاسترداد الكامل في أول سبعة أيام بعد الدفع</h2>
           <p className="text-[.85rem] leading-8 mb-0">
             لو طلب الاسترداد جاء خلال أول سبعة أيام بعد الدفع، يتم استرداد كامل المبلغ نقديًا.
           </p>
         </section>
 
         <section className="glass-card p-5 mb-4">
-          <h2 className="text-[1rem] font-black mb-2">٣. بعد السبعة أيام: رصيد للشهر التالي</h2>
+          <h2 className="text-[1rem] font-black mb-2">3. بعد السبعة أيام: رصيد للشهر التالي</h2>
           <p className="text-[.85rem] leading-8 mb-0">
             بعد انقضاء أول سبعة أيام من الدفع، لا يوجد استرداد نقدي — المبلغ المتبقي يتحول رصيدًا للشهر التالي. الإلغاء مسموح في أي وقت، وينتهي بنهاية الشهر المدفوع.
           </p>
         </section>
 
         <section className="glass-card p-5">
-          <h2 className="text-[1rem] font-black mb-2">٤. بعد بدء الشهر المدفوع الثاني</h2>
+          <h2 className="text-[1rem] font-black mb-2">4. بعد بدء الشهر المدفوع الثاني</h2>
           <p className="text-[.85rem] leading-8 mb-0">
             بعد بدء الشهر المدفوع الثاني لا يوجد أي استرداد.
           </p>

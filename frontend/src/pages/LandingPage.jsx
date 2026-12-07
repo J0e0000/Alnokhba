@@ -16,8 +16,8 @@ import { FaqList } from '../marketing/MarketingLayout.jsx'
 
 // Owner-set speed stats — the teacher's saved time.
 const STATS = [
-  { value: 85, suffix: '٪', label: 'وقت أقل في إرسال التقارير', note: 'التقرير بيتولد من بيانات الحصة تلقائيًا' },
-  { value: 92, suffix: '٪', label: 'متابعة أدق مع أولياء الأمور', note: 'كل طالب برسالته الصح: حضوره وواجبه ونتيجته' },
+  { value: 85, suffix: '%', label: 'وقت أقل في إرسال التقارير', note: 'التقرير بيتولد من بيانات الحصة تلقائيًا' },
+  { value: 92, suffix: '%', label: 'متابعة أدق مع أولياء الأمور', note: 'كل طالب برسالته الصح: حضوره وواجبه ونتيجته' },
   { value: 10, suffix: ' أضعاف', label: 'أسرع من الطريقة اليدوية', note: 'من غير نسخ ولصق ولا كتابة يدوية' },
   { value: 60, suffix: ' ثانية', label: 'حضور مجموعة كاملة', note: 'لمسة لكل طالب والحفظ التلقائي فوري' },
 ]
@@ -39,7 +39,7 @@ const WORKFLOW = [
 const FEATURES = [
   ['users', 'إدارة الطلاب', 'ملف كامل لكل طالب: مجموعته ونقاطه وسجل حضوره وواجباته — وبحث فوري بالاسم أو الكود.'],
   ['layout-dashboard', 'مسار الحصة', 'حضور وتفاعل وواجب وامتحان وتقرير في مساحة واحدة — من غير تنقل بين شاشات.'],
-  ['check', 'الحضور والغياب', 'لمسة لكل طالب أو مسح QR، وقاعدة أسبوع موحدة من الجمعة للخميس لكل المركز.'],
+  ['check', 'الحضور والغياب', 'لمسة لكل طالب أو مسح QR، وقاعدة أسبوع موحدة من الجمعة للخميس لكل مجموعاتك.'],
   ['pencil', 'الواجبات والامتحانات', 'حالات واجب واضحة، وامتحانات بدرجة قصوى وسلم تقديرات تخصصه زي ما تحب.'],
   ['send', 'التقارير وواتساب', 'تقارير أولياء أمور بتتبنى تلقائيًا من البيانات — وتبعتها بقائمة منظمة بتكمّل لو اتقطعت.'],
   ['sparkles', 'فريق التحليل', 'مراجعة أسبوعية بترصد الأنماط المهمة بس — بأرقامها وسببها وخطتها المقترحة.'],
@@ -53,20 +53,20 @@ const OWNER_POINTS = [
 ]
 
 const HOW = [
-  ['١', 'ابدأ حسابك', 'اسمك وإيميلك وكلمة مرور — من غير بطاقة دفع. التجربة المجانية ٧ أيام بكامل المميزات.'],
-  ['٢', 'جهّز بيانات مركزك', 'أنشئ مجموعاتك، ضيف طلابك دفعة واحدة، واضبط جدول الأسبوع — في جلسة واحدة.'],
-  ['٣', 'شغّل مركزك', 'افتح حصة اليوم وسجّل الشغل منه — والتقارير والتحليل بيتكفلوا بنفسهم.'],
+  ['1', 'ابدأ حسابك', 'اسمك وإيميلك وكلمة مرور — من غير بطاقة دفع. التجربة المجانية 7 أيام بكامل المميزات.'],
+  ['2', 'جهّز بياناتك', 'أنشئ مجموعاتك، ضيف طلابك دفعة واحدة، واضبط جدول الأسبوع — في جلسة واحدة.'],
+  ['3', 'شغّل مجموعاتك', 'افتح حصة اليوم وسجّل الشغل منه — والتقارير والتحليل بيتكفلوا بنفسهم.'],
 ]
 
 const FAQS = [
-  ['النخبة إيه بالظبط؟', 'منصة عربية لإدارة مراكز التعليم: بتدير الطلاب والمجموعات ومسار الحصة (حضور، تفاعل، واجب، امتحان) وبتولد تقارير واتساب لأولياء الأمور وبتعمل مراجعة أسبوعية لأداء كل مجموعة — كل ده من مكان واحد ومن الموبايل.'],
-  ['لِمين مناسبة؟', 'لأي حد بيدير مجموعة طلاب أو أكتر: سنتر دروس، أكاديمية، مدرّس خصوصي بقائمة بتطول، أو مدير أكاديمي بيدير فريق مدرسين.'],
-  ['أقدر أدير كام طالب؟', 'مفيش حد — ٥٠٠ جنيه/شهر ثابتة لأي عدد من الطلاب النشطين، من أول طالب لحد آلاف، وكل المميزات مفتوحة من أول يوم. وإدارة الفروع المتعددة قيد التطوير (قريبًا).'],
+  ['النخبة إيه بالظبط؟', 'منصة عربية للمدرّس وطلابه: بتدير الطلاب والمجموعات ومسار الحصة (حضور، تفاعل، واجب، امتحان) وبتولد تقارير واتساب لأولياء الأمور وبتعمل مراجعة أسبوعية لأداء كل مجموعة — كل ده من مكان واحد ومن الموبايل.'],
+  ['لِمين مناسبة؟', 'لأي حد بيدير مجموعة طلاب أو أكتر: مدرّس خصوصي بقائمة بتطول، أكاديمية بمجموعات كتير، أو مدير أكاديمي بيدير فريق مدرسين.'],
+  ['الأسعار كام؟', 'باقات بتبدأ من 200 جنيه حسب حجم شغلك — وكل المميزات مفتوحة من أول يوم. السعر النهائي بنتفق عليه معاك شخصيًا على واتساب، ومفيش رسوم مخفية. وإدارة الفروع المتعددة قيد التطوير (قريبًا).'],
   ['المدرسين بيشتغلوا من الموبايل؟', 'أيوه — المنصة مصممة للموبايل أولاً: كل شاشة من الحضور للتقارير شغالة بكفاءة على الهاتف، وتقدر تضيفها للشاشة الرئيسية كتطبيق.'],
   ['أقدر أنقل طلابي الحاليين؟', 'أيوه — ضيفهم دفعة واحدة من شاشة الإضافة السريعة (اسم ورقم اختياري لكل طالب). الإضافة السريعة بتنقل الصف كامل في دقايق من غير أي ملفات وسيطة.'],
   ['في تجربة مجانية؟', `أيوه — ${fmtAr(TRIAL.days)} يوم بكامل المميزات الأساسية، من غير بطاقة دفع ومن غير تجديد تلقائي. وبعد التجربة الحساب بيتوقف مؤقتًا (مش حذف) وبياناتك تفضل محفوظة ومش بتتحذف. شوف صفحة التجربة المجانية للتفاصيل.`],
-  ['الأسعار إزاي؟', 'سعر واحد موحّد: ٥٠٠ جنيه/شهر لأي عدد طلاب وبكل المميزات — والتفعيل بيتأكد معك شخصيًا على واتساب. مفيش دفع أونلاين ولا خصم صامت.'],
-  ['بياناتي وطلابي محمية إزاي؟', 'كل حساب مفصول على مستوى صفوف قاعدة البيانات نفسها (RLS): محدش غيرك يقدر يوصل بيانات مركزك حتى لو غيّر روابط في الطلب — السيرفر هو اللي بيرفض، مش الواجهة.'],
+  ['الأسعار إزاي؟', 'باقات بتبدأ من 200 جنيه حسب حجم شغلك — والتفعيل بيتأكد معك شخصيًا على واتساب. مفيش دفع أونلاين ولا خصم صامت.'],
+  ['بياناتي وطلابي محمية إزاي؟', 'كل حساب مفصول على مستوى صفوف قاعدة البيانات نفسها (RLS): محدش غيرك يقدر يوصل ببياناتك وبيانات طلابك حتى لو غيّر روابط في الطلب — السيرفر هو اللي بيرفض، مش الواجهة.'],
   ['أقدر ألغي؟', 'أي وقت — مفيش عقد ولا التزام. وبما إن مفيش تجديد تلقائي، مجرد ما ما تكملش الدفع الحساب بيتوقف مؤقتًا وبياناتك تفضل محفوظة ومش بتتحذف — والرجعة بترجّع كل حاجة زي ما هي.'],
 ]
 
@@ -106,7 +106,7 @@ function TaglineReveal() {
   )
 }
 
-// تحديث نوفمبر ٢٠٢٦ — كل حاجة هنا نزلت فعلًا على المنصة (شيلة تحديث نوفمبر).
+// تحديث نوفمبر 2026 — كل حاجة هنا نزلت فعلًا على المنصة (شيلة تحديث نوفمبر).
 const UPDATES = [
   ['users', 'مجموعة بمعادين', 'أي مجموعة تقدر يكون ليها أكتر من موعد أسبوعي بأيام مختلفة — وبتظهر في كل أيامها على الشاشة الرئيسية بميعاد سلوكها.'],
   ['refresh', 'دمج ذكي لمجموعتين', 'بتختار المجموعة الهدف، والمنصة بتسألك: نفس الوقت ولا كل مجموعة بموعدها؟ — والداتا كلها بتنتقل دفعة واحدة بأمان.'],
@@ -139,7 +139,7 @@ function Counter({ value, suffix = '' }) {
     io.observe(el)
     return () => { io.disconnect(); cancelAnimationFrame(raf) }
   }, [value])
-  return <span ref={ref}>{shown.toLocaleString('ar-EG')}{suffix}</span>
+  return <span ref={ref}>{String(shown)}{suffix}</span>
 }
 
 function SectionHead({ eyebrow, title, sub, center = false }) {
@@ -167,8 +167,8 @@ const signup = () => '/?auth=signup'
 // Homepage SEO — exported so the build-time prerender (scripts/prerender.mjs)
 // injects the exact same head tags + JSON-LD into the static HTML.
 export const SEO = {
-  title: 'النخبة — شغّل مركزك التعليمي كله من مكان واحد | برنامج إدارة السنتر',
-  description: 'نظام إدارة مراكز تعليمية عربي: الطلاب والحصص والحضور والواجبات والامتحانات وتقارير واتساب لأولياء الأمور وتحليل أسبوعي — من الموبايل. تجربة مجانية ٧ أيام بدون بطاقة.',
+  title: 'النخبة — كل شغل المدرّس مع طلابه في مكان واحد | النخبة Edu',
+  description: 'منصة عربية للمدرّس: الطلاب والحصص والحضور والواجبات والامتحانات وتقارير واتساب لأولياء الأمور وتحليل أسبوعي — من الموبايل. تجربة مجانية 7 أيام بدون بطاقة.',
   path: '/',
   image: SCREENS.dashboard,
   jsonLd: [orgSchema, websiteSchema, softwareAppSchema, faqSchema(FAQS)],
@@ -243,12 +243,12 @@ export default function LandingPage({ onLogin, onSignup }) {
         <div className="lp-hero-bg" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-28 sm:px-8 lg:grid-cols-[1.02fr_.98fr] lg:gap-16 lg:pb-24 lg:pt-32">
           <div className="lp-hero-copy">
-            <span className="lp-eyebrow">منصة عربية لإدارة مراكز التعليم</span>
+            <span className="lp-eyebrow">منصة عربية للمدرّس وطلابه</span>
             {/* B5: heading gradient white→#9B9B9B, max-w 680px (max-w-2xl), meaningful line breaks */}
             <h1 className="lp-hero-title mt-6 max-w-2xl text-4xl font-bold leading-10 sm:text-6xl sm:leading-none">
-              شغّل مركزك
+              نظّم شغلك
               <br />
-              التعليمي كله
+              مع طلابك
               <br />
               <span className="lp-gold-text">من مكان واحد.</span>
             </h1>
@@ -263,7 +263,7 @@ export default function LandingPage({ onLogin, onSignup }) {
               </a>
             </div>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs font-bold text-slate-400">
-              <span>✓ تجربة ٧ أيام من غير بطاقة</span>
+              <span>✓ تجربة 7 أيام من غير بطاقة</span>
               <span>✓ بياناتك محمية على مستوى قاعدة البيانات</span>
               <span>✓ شغال من موبايلك</span>
             </div>
@@ -297,18 +297,18 @@ export default function LandingPage({ onLogin, onSignup }) {
             </div>
           ))}
         </div>
-        <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-5 text-slate-500">أرقام تقديرية من فريق النخبة لتوضيح حجم التوفير المتوقع — مش نتايج عملاء موثّقة. المؤشر الوحيد اللي تقدر تتحقق منه بنفسك: الحضور الكامل لمجموعة في حوالي ٦٠ ثانية.</p>
+        <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-5 text-slate-500">أرقام تقديرية من فريق النخبة لتوضيح حجم التوفير المتوقع — مش نتايج عملاء موثّقة. المؤشر الوحيد اللي تقدر تتحقق منه بنفسك: الحضور الكامل لمجموعة في حوالي 60 ثانية.</p>
       </section>
 
       {/* ── TAGLINE REVEAL (B11) ── */}
       <TaglineReveal />
 
-      {/* ── WHAT'S NEW — تحديث نوفمبر ٢٠٢٦: ميزات نزلت فعلًا على الإنتاج ── */}
+      {/* ── WHAT'S NEW — تحديث نوفمبر 2026: ميزات نزلت فعلًا على الإنتاج ── */}
       <section id="whats-new" aria-label="الجديد في النخبة" className="scroll-mt-28 border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHead
             center
-            eyebrow="تحديث ٢٦ نوفمبر ٢٠٢٦"
+            eyebrow="تحديث 26 نوفمبر 2026"
             title="إيه الجديد في النخبة؟"
             sub="تحديث الشهر ده بيخليك تسيطر على جدول مجموعاتك وأسرع في شغل اليوم — وكل الميزات دي متاحة دلوقتي في حسابك من غير أي إعداد."
           />
@@ -363,8 +363,8 @@ export default function LandingPage({ onLogin, onSignup }) {
         <div className="mx-auto max-w-7xl">
           <SectionHead
             center
-            eyebrow="المشكلة اللي كل مركز بيعرفها"
-            title="كل يوم المركز بيكبر… والبيانات بتتوزع أكتر."
+            eyebrow="المشكلة اللي كل مدرّس بيعرفها"
+            title="كل يوم قائمة طلابك بتكبر… والبيانات بتتوزع أكتر."
             sub="الطلاب في مكان، والحضور في مكان تاني، والتقارير بتتجمع إيدويًا — ومحدش شايل الصورة الكاملة."
           />
           <div className="mt-12 grid gap-4 md:grid-cols-3">
@@ -437,7 +437,7 @@ export default function LandingPage({ onLogin, onSignup }) {
           </div>
           <div className="order-1 lg:order-2">
             <SectionHead
-              eyebrow="لصاحب المركز والمدير"
+              eyebrow="للمدرّس وللفريق"
               title="اعرف اللي بيحصل من غير ما تلاحق الفريق."
               sub="البيانات بتتحدث لحظيًا مع شغل المدرسين — وإنت بتشوف الصورة الكاملة من مكانك."
             />
@@ -465,15 +465,15 @@ export default function LandingPage({ onLogin, onSignup }) {
               <div className="mt-4 space-y-3">
                 <div className="rounded-lg border border-white/10 bg-[#0B1F3A]/70 p-4">
                   <div className="text-sm font-bold">غياب مجموعة الأحد عالي وزايد</div>
-                  <p className="mt-2 text-xs leading-6 text-slate-300/90">الغياب وصل ٣٤٪ في آخر ٤ أسابيع مقابل ١٨٪ الشهر اللي فاته — وبيأثر على ٧٧ طالب.</p>
+                  <p className="mt-2 text-xs leading-6 text-slate-300/90">الغياب وصل 34% في آخر 4 أسابيع مقابل 18% الشهر اللي فاته — وبيأثر على 77 طالب.</p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-bold text-slate-300">نسبة الغياب فوق الحد المقلق</span>
-                    <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-bold text-slate-300">٧٧ طالب متأثر</span>
+                    <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-bold text-slate-300">77 طالب متأثر</span>
                   </div>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-[#0B1F3A]/70 p-4">
                   <div className="text-sm font-bold">تسليم الواجب نازل بشكل ملحوظ</div>
-                  <p className="mt-2 text-xs leading-6 text-slate-300/90">النسبة نزلت لـ ٣٥٪ بعد ما كانت ٨٢٪ — أول خطوة: تذكير لأولياء الأمور.</p>
+                  <p className="mt-2 text-xs leading-6 text-slate-300/90">النسبة نزلت لـ 35% بعد ما كانت 82% — أول خطوة: تذكير لأولياء الأمور.</p>
                 </div>
               </div>
               <p className="mt-4 text-center text-sm font-bold text-slate-400">مرة كل أسبوع — في مكان خاص جوه حسابك، من غير إشعارات مزعجة</p>
@@ -532,7 +532,7 @@ export default function LandingPage({ onLogin, onSignup }) {
           <div>
             <SectionHead
               eyebrow="مصمم للموبايل الأول"
-              title="مركزك مش بيقف لما تسيب المكتب."
+              title="شغلك مش بيقف لما تسيب المكتب."
               sub="وسط الحصة، في المواصلات، ولا في قعدة مع ولي أمر — الشغل كله من موبايلك."
             />
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -554,7 +554,7 @@ export default function LandingPage({ onLogin, onSignup }) {
       {/* ── SECTION 11 — HOW IT WORKS ── */}
       <section className="scroll-mt-24 border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto max-w-7xl">
-          <SectionHead center eyebrow="إزاي تبدأ؟" title="٣ خطوات — ومركزك شغال." />
+          <SectionHead center eyebrow="إزاي تبدأ؟" title="3 خطوات — وشغلك منظم." />
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {HOW.map(([n, t, d]) => (
               <div key={n} className="relative rounded-3xl border border-white/10 bg-white/[0.05] p-6">
@@ -571,7 +571,7 @@ export default function LandingPage({ onLogin, onSignup }) {
       {/* ── SECTION 12 — PRICING TEASER (config-driven) ── */}
       <section id="plans" className="scroll-mt-24 border-y border-white/10 bg-[#0B1F3A]/60 px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto max-w-7xl">
-          <SectionHead center eyebrow="الباقات" title="سعر واحد واضح — ابدأ مجانًا وشوف الفايدة بنفسك." sub={`تجربة مجانية ${fmtAr(TRIAL.days)} يوم بكل المميزات ومن غير بطاقة. بعدها اشتراك واحد: ٥٠٠ جنيه/شهر لأي عدد طلاب — والتفعيل بيتم على واتساب.`} />
+          <SectionHead center eyebrow="الباقات" title="سعر واحد واضح — ابدأ مجانًا وشوف الفايدة بنفسك." sub={`تجربة مجانية ${fmtAr(TRIAL.days)} يوم بكل المميزات ومن غير بطاقة. بعدها باقات بتبدأ من 200 جنيه — والتفعيل بيتم على واتساب.`} />
           <div className="mx-auto mt-12 grid max-w-xl gap-4">
             {PLANS.map((p) => (
               <div key={p.id} className={`lp-reveal relative flex flex-col rounded-3xl border p-6 ${p.highlighted ? 'border-nk-300/45 bg-white/[0.06] shadow-2xl shadow-nk-500/10' : 'border-white/10 bg-white/[0.05]'}`}>
@@ -610,9 +610,9 @@ export default function LandingPage({ onLogin, onSignup }) {
       {/* ── SECTION 14 — FINAL CTA ── */}
       <section className="px-5 pb-20 sm:px-8">
         <div className="lp-cta-band lp-reveal mx-auto max-w-7xl rounded-3xl border border-white/10 px-6 py-16 text-center sm:px-10">
-          <h2 className="text-3xl font-bold sm:text-4xl">جاهز تشغّل مركزك من مكان واحد؟</h2>
+          <h2 className="text-3xl font-bold sm:text-4xl">جاهز تنظّم شغلك من مكان واحد؟</h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-slate-300">
-            تجربة مجانية ٧ أيام بكامل المميزات — من غير بطاقة دفع. ولو حابب تسأل الأول، إحنا على واتساب.
+            تجربة مجانية 7 أيام بكامل المميزات — من غير بطاقة دفع. ولو حابب تسأل الأول، إحنا على واتساب.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a href={signup()} onClick={() => track('trial_cta_click', { source: 'final' })} className="inline-flex min-h-14 min-w-[190px] items-center justify-center rounded-2xl bg-[#C9A24B] hover:bg-[#977529] px-6 text-sm font-bold text-[#1D1503] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5 active:scale-[0.98]">ابدأ تجربتك المجانية</a>
@@ -631,7 +631,7 @@ export default function LandingPage({ onLogin, onSignup }) {
               <img src="/nokhba-mark.svg" alt="شعار النخبة" className="h-9 w-9 rounded-xl" />
               <span className="font-bold">النخبة</span>
             </div>
-            <p className="mt-4 text-sm leading-7 text-slate-400">منصة عربية لإدارة مراكز التعليم: الطلاب والحصص والحضور والامتحانات والتقارير والتحليل — من مكان واحد.</p>
+            <p className="mt-4 text-sm leading-7 text-slate-400">منصة عربية للمدرّس وطلابه: الطلاب والحصص والحضور والامتحانات والتقارير والتحليل — من مكان واحد.</p>
           </div>
           {[
             ['المنتج', [['المميزات', '/features'], ['الأسعار', '/pricing'], ['الحلول', '/solutions'], ['المصادر', '/resources']]],

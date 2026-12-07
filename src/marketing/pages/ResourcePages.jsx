@@ -16,8 +16,8 @@ const ARTICLE_IMAGES = {
 
 // Exported for the build-time prerender (scripts/prerender.mjs).
 export const SEO = {
-  title: 'المصادر — أدلة إدارة مراكز التعليم | النخبة',
-  description: 'أدلة عملية لإدارة مراكز ودروس التعليم: ما هو نظام إدارة المركز، إدارة الحضور والغياب، Excel مقابل النظام المتخصص، وكيف تختار نظامك في مصر.',
+  title: 'المصادر — أدلة شغل المدرّس مع طلابه | النخبة',
+  description: 'أدلة عملية لشغل المدرّس: ما هو نظام إدارة الشغل، إدارة الحضور والغياب، Excel مقابل النظام المتخصص، وكيف تختار نظامك في مصر.',
   path: '/resources',
   image: SCREENS.insights,
   jsonLd: breadcrumbSchema([{ name: 'الرئيسية', path: '/' }, { name: 'المصادر', path: '/resources' }]),
@@ -30,10 +30,10 @@ export function ResourcesPage() {
       <section className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-8">
         <span className="lp-eyebrow">المصادر</span>
         <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.2] tracking-tight sm:text-5xl">
-          أدلة عملية لإدارة مركزك — مكتوبة من داخل الشغل.
+          أدلة عملية لإدارة شغلك — مكتوبة من داخل الشغل.
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300">
-          لا حشو ولا كلام عام: كل دليل هنا بيجاوب على سؤال حقيقي بيسأله أصحاب المراكز قبل وأثناء التحول لنظام إدارة.
+          لا حشو ولا كلام عام: كل دليل هنا بيجاوب على سؤال حقيقي بيسأله أصحاب الأكاديميات قبل وأثناء التحول لنظام إدارة.
         </p>
       </section>
       <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
@@ -51,7 +51,7 @@ export function ResourcesPage() {
           ))}
         </div>
       </section>
-      <CtaBand title="طبّق اللي قريته على مركزك مباشرة." sub="ابدأ تجربة مجانية ٧ أيام — وشوف المسار بنفسك." />
+      <CtaBand title="طبّق اللي قريته على شغلك مباشرة." sub="ابدأ تجربة مجانية 7 أيام — وشوف المسار بنفسك." />
     </MarketingLayout>
   )
 }
@@ -126,9 +126,9 @@ export function ArticlePage({ article }) {
           {article.body.map((b, i) => <ArticleBlock key={i} b={b} />)}
         </div>
         <div className="mt-12 rounded-3xl border border-nk-300/25 bg-gradient-to-b from-nk-400/[0.08] to-transparent p-7 text-center">
-          <h2 className="text-xl font-black">جرّب النظام ده على مركزك — مجانًا.</h2>
+          <h2 className="text-xl font-black">جرّب النظام ده على شغلك — مجانًا.</h2>
           <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-slate-300">
-            ٧ أيام تجربة كاملة بدون بطاقة دفع — وشوف الفرق بين الملف والنظام بنفسك.
+            7 أيام تجربة كاملة بدون بطاقة دفع — وشوف الفرق بين الملف والنظام بنفسك.
           </p>
           <div className="mt-5 flex justify-center"><TrialCta big source={`article:${article.slug}`} /></div>
         </div>

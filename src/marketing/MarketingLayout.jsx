@@ -175,7 +175,7 @@ function Footer() {
             <span className="font-black">{SITE_NAME}</span>
           </div>
           <p className="mt-4 text-sm leading-7 text-slate-400">
-            منصة عربية لإدارة مراكز التعليم: الطلاب والحصص والحضور والامتحانات والتقارير والتحليل — من مكان واحد.
+            منصة عربية للمدرّس وطلابه: الطلاب والحصص والحضور والامتحانات والتقارير والتحليل — من مكان واحد.
           </p>
           <WaCta className="mt-5" source="footer" label="واتساب" />
         </div>

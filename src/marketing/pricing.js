@@ -46,12 +46,12 @@ export const PLANS = [
     monthlyPrice: 399,
     annualPrice: null, // لا توجد أسعار سنوية معتمدة — تتفق عليها على واتساب
     priceUnit: 'جنيه/شهر',
-    studentLimit: 'حتى ٣٠٠ طالب نشط',
+    studentLimit: 'حتى 300 طالب نشط',
     branchLimit: 'فرع واحد',
     highlighted: false,
     cta: { label: 'ابدأ التجربة المجانية', kind: 'trial' },
     capabilities: [
-      'طلاب ومجموعات حتى ٣٠٠ طالب نشط',
+      'طلاب ومجموعات حتى 300 طالب نشط',
       'مسار الحصة كامل: حضور، تفاعل، واجب',
       'بوابة الطالب برابط QR',
       'تقارير واتساب لأولياء الأمور',
@@ -61,37 +61,37 @@ export const PLANS = [
   {
     id: 'growth',
     name: 'Growth',
-    tagline: 'الأنسب لأغلب المراكز اللي بتكبر',
-    who: 'للمركز اللي بيكبر وعايز الصورة كاملة من مكان واحد',
+    tagline: 'الأنسب لأغلب الأكاديميات اللي بتكبر',
+    who: 'للشغل اللي بيكبر وعايز الصورة كاملة من مكان واحد',
     monthlyPrice: 799,
     annualPrice: null,
     priceUnit: 'جنيه/شهر',
-    studentLimit: 'حتى ١٬٠٠٠ طالب نشط',
-    branchLimit: '٣ فروع',
-    highlighted: true, // الأكثر اختيارًا — التوازن بين السعر والقدرات لأغلب المراكز
+    studentLimit: 'حتى 1٬000 طالب نشط',
+    branchLimit: '3 فروع',
+    highlighted: true, // الأكثر اختيارًا — التوازن بين السعر والقدرات لأغلب الأكاديميات
     cta: { label: 'ابدأ التجربة المجانية', kind: 'trial' },
     capabilities: [
-      'كل قدرات Starter — حتى ١٬٠٠٠ طالب',
+      'كل قدرات Starter — حتى 1٬000 طالب',
       'الامتحانات والدرجات بأقسامها',
       'فريق التحليل الأسبوعي',
       'إشعارات أولياء الأمور والطلاب',
-      '٣ فروع — ومساعدون بصلاحيات محددة',
+      '3 فروع — ومساعدون بصلاحيات محددة',
     ],
   },
   {
     id: 'pro',
     name: 'Pro',
-    tagline: 'للمركز الكامل بفروع وفريق شغل',
-    who: 'للمركز الكبير أو سلسلة المجموعات اللي محتاجة تحكم كامل',
+    tagline: 'للشغل الكامل بفروع وفريق شغل',
+    who: 'للشغل الكبير أو سلسلة المجموعات اللي محتاجة تحكم كامل',
     monthlyPrice: 1499,
     annualPrice: null,
     priceUnit: 'جنيه/شهر',
-    studentLimit: 'حتى ٣٬٠٠٠ طالب نشط',
-    branchLimit: 'فروع غير محدودة (٥+)',
+    studentLimit: 'حتى 3٬000 طالب نشط',
+    branchLimit: 'فروع غير محدودة (5+)',
     highlighted: false,
     cta: { label: 'ابدأ التجربة المجانية', kind: 'trial' },
     capabilities: [
-      'كل قدرات Growth — حتى ٣٬٠٠٠ طالب',
+      'كل قدرات Growth — حتى 3٬000 طالب',
       'فروع غير محدودة تحت إدارة واحدة',
       'قائمة الإرسال المحصّنة للواتساب',
       'تقارير موسّعة وسجل عمليات كامل',
@@ -102,11 +102,11 @@ export const PLANS = [
     id: 'enterprise',
     name: 'Enterprise',
     tagline: 'للمجموعات والسلاسل التعليمية',
-    who: 'للمجموعات والسلاسل اللي عدّت ٣٬٠٠٠ طالب أو محتاجة إعداد خاص',
+    who: 'للمجموعات والسلاسل اللي عدّت 3٬000 طالب أو محتاجة إعداد خاص',
     monthlyPrice: null, // سعر مخصص — بيتحدد حسب الحجم على واتساب
     annualPrice: null,
     priceUnit: 'سعر مخصص',
-    studentLimit: '٣٬٠٠٠+ طالب نشط',
+    studentLimit: '3٬000+ طالب نشط',
     branchLimit: 'حسب الهيكل بتاعك',
     highlighted: false,
     cta: { label: 'كلمنا على واتساب', kind: 'whatsapp' },
@@ -129,7 +129,7 @@ export function formatPrice(plan) {
   return `${plan.monthlyPrice.toLocaleString('ar-EG')} ${plan.priceUnit}`
 }
 
-/** Arabic-Indic digits for any number shown inside Arabic copy (7 → ٧). */
+/** Arabic-Indic digits for any number shown inside Arabic copy (7 → 7). */
 export const fmtAr = (n) => Number(n).toLocaleString('ar-EG')
 
 /** Lightweight plan recommender (no form submit, no backend) — by active students. */

@@ -17,7 +17,7 @@ const TRIAL_FEATURES = [
 
 export default function Signup({ onSwitchToLogin }) {
   const { signUp } = useAuth()
-  const DAYS_AR = fmtAr(TRIAL.days) // ٧ — Arabic-Indic, consistent with site copy
+  const DAYS_AR = fmtAr(TRIAL.days) // 7 — Arabic-Indic, consistent with site copy
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
@@ -55,11 +55,11 @@ export default function Signup({ onSwitchToLogin }) {
           <h2 className="text-2xl font-black text-fg mb-2">تم إنشاء حسابك — خطوة واحدة وتبدأ</h2>
           <ol className="mx-auto mt-6 max-w-md space-y-3 text-right">
             <li className="rounded-xl border border-subtle bg-[var(--surface-container)] p-4">
-              <p className="text-sm font-black text-fg">١. أكّد بريدك الإلكتروني</p>
-              <p className="mt-1 text-sm leading-7 text-fg-muted">بعتنا لك رسالة تأكيد على <b dir="ltr" className="font-bold">{email}</b>. افتح الرابط — ده بيحمي حسابك وبيانات مركزك.</p>
+              <p className="text-sm font-black text-fg">1. أكّد بريدك الإلكتروني</p>
+              <p className="mt-1 text-sm leading-7 text-fg-muted">بعتنا لك رسالة تأكيد على <b dir="ltr" className="font-bold">{email}</b>. افتح الرابط — ده بيحمي حسابك وبياناتك وبيانات طلابك.</p>
             </li>
             <li className="rounded-xl border border-subtle bg-[var(--surface-container)] p-4">
-              <p className="text-sm font-black text-fg">٢. تفعيل سريع</p>
+              <p className="text-sm font-black text-fg">2. تفعيل سريع</p>
               <p className="mt-1 text-sm leading-7 text-fg-muted">بعد تأكيد الإيميل بيتفعل حسابك سريعًا وتبدأ تجربتك {DAYS_AR} يوم بكل المميزات — من غير بطاقة دفع.</p>
             </li>
           </ol>
@@ -135,7 +135,7 @@ export default function Signup({ onSwitchToLogin }) {
                   <input
                     id="su-pw" type={showPw ? 'text' : 'password'} required minLength={8} autoComplete="new-password" value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="٨ حروف/أرقام على الأقل" dir="ltr"
+                    placeholder="8 حروف/أرقام على الأقل" dir="ltr"
                     aria-invalid={!pwOk && password.length > 0}
                     className="glass-input w-full rounded-xl px-3.5 py-2.5 pl-12 text-right text-sm outline-none"
                   />
@@ -192,7 +192,7 @@ export default function Signup({ onSwitchToLogin }) {
                 تجربة مجانية {DAYS_AR} يوم — بدون بطاقة
               </span>
               <h2 className="mt-5 text-2xl font-black leading-snug">
-                كل اللي مركزك محتاجه — من أول يوم.
+                كل اللي شغلك محتاجه — من أول يوم.
               </h2>
               <p className="mt-2 text-sm leading-7 text-slate-300">
                 حسابك بيفتح على المنصة كاملة: تجرب بشغلك الحقيقي، وتقرر بنفسك قبل أي دفع.
@@ -214,7 +214,7 @@ export default function Signup({ onSwitchToLogin }) {
                 <p className="text-sm font-black text-[#FBBF6D]">بعد الـ{DAYS_AR} يوم؟</p>
                 <p className="mt-1.5 text-xs leading-6 text-slate-300">
                   الحساب بيتوقف مؤقتًا — مش حذف. بياناتك تفضل محفوظة ومش بتتحذف،
-                  ولو كملت باقة تبدأ من ٣٩٩ جنيه/شهر وبتتفعل على واتساب. مفيش تجديد تلقائي.
+                  ولو كملت باقة تبدأ من 399 جنيه/شهر وبتتفعل على واتساب. مفيش تجديد تلقائي.
                 </p>
               </div>
 

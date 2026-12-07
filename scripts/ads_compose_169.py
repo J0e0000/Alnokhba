@@ -18,7 +18,7 @@ OUT = ROOT / "download" / "ad-screenshots" / "16x9"
 OUT.mkdir(parents=True, exist_ok=True)
 
 URL_LABEL = "al-nokhbba.vercel.app"
-TRIAL = "تجربة مجانية ١٤ يوم — بدون بطاقة"
+TRIAL = "تجربة مجانية 7 أيام — بدون بطاقة"
 CTA_FREE = "ابدأ مجانًا — بدون بطاقة"
 
 # ── 1) clean-boundary crops from the ORIGINAL sources (verified visually) ──
@@ -147,7 +147,7 @@ ADS = [
           "من موبايلك",
           'شغّل مركزك التعليمي كله —<br><span class="gold">من موبايلك.</span>',
           sub="الطلاب · الحصص · الحضور · الواجبات · تقارير أولياء الأمور · تحليل أسبوعي",
-          cta="ابدأ مجانًا — ١٤ يوم بدون بطاقة"),
+          cta="ابدأ مجانًا — 7 أيام بدون بطاقة"),
     split("05-students-16x9", browser(IMG["students"], 1020),
           "إدارة الطلاب والمجموعات",
           'كل طالب وكل مجموعة —<br><span class="gold">منظمين في نظام واحد.</span>',
