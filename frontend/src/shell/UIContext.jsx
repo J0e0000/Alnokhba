@@ -301,37 +301,102 @@ export function UIProvider({ teacherId, children }) {
     persistQueue(next)
   }, [persistQueue])
 
-  // onAdvance optionally receives { skipped: true } so the queue records what
-  // actually happened per student — the teacher can trust the remaining list.
-  // The same transition is logged server-side (fire-and-forget) BEFORE the
-  // pointer moves: only the first pending→sent/skipped transition logs, so a
-  // resumed batch never double-records.
-  const advanceQueue = useCallback((opts) => {
-    const skipped = Boolean(opts && typeof opts === 'object' && opts.skipped)
+  // OWNER RULE (absence-report fix): أي زرار بيطلع المستخدم بره التطبيق
+  // (واتساب) ميتعاملش أبدًا كأنه «خلص» وميتحركش القائمة لوحدها. التنقل
+  // بيحصل بأمر صريح بس («التالي»/«تخطي»/الشريط). لذلك القسم ده اتقسم
+  // لأكشنات منفصلة بدل advanceQueue الواحد:
+  //   markQueueSent  — علّم الطالب الحالي «تم الإرسال» + سجل سيرفر مرة واحدة،
+  //                    من غير ما المؤشر يتحرك.
+  //   skipQueueItem  — علّم «تم التخطي» + تقدّم للمؤشر التالي (إلا لو آخر واحد).
+  //   moveQueue      — تنقل صافي (التالي/السابق) بلا لمس للحالة ولا للسجل.
+  //   jumpQueueTo    — نقلة مباشرة (شريط الحالات / «مراجعة اللي لسه»).
+  //   finishQueue    — قفل من شاشة الملخص: كله متعامل → امسح، لسه عناصر →
+  //                    خليه قابل للاستكمال (نفس إيقاف).
+  // السجل السيرفري بيتسجل قبل تغيير الحالة، ومن أول pending→sent/skipped
+  // انتقال بس — الباتش المُستأنف عمره ما بيتسجل مرتين.
+  const _applyQueue = useCallback((transform) => setQueue((prev) => {
+    if (!prev || !Array.isArray(prev.items) || !prev.items.length) return prev
+    const next = transform(prev)
+    if (!next || next === prev) return prev
+    try {
+      if (teacherId) {
+        localStorage.setItem(QUEUE_KEY(teacherId), JSON.stringify({ ...next, savedAt: new Date().toISOString() }))
+      }
+    } catch { /* ignore */ }
+    if (teacherId) {
+      saveCheckpoint(teacherId, CK.MESSAGE_QUEUE, { open: next.open, items: next.items, index: next.index, status: next.status }, { position: next.index })
+    }
+    return next
+  }), [teacherId])
+
+  const markQueueSent = useCallback(() => {
     const cur = queue
     const curItem = Array.isArray(cur?.items) ? cur.items[cur.index] : null
     if (curItem && (cur?.status?.[cur.index] ?? 'pending') === 'pending') {
-      logQueueAdvance(teacherId, curItem, skipped ? 'skipped' : 'sent')
+      logQueueAdvance(teacherId, curItem, 'sent')
     }
-    setQueue((prev) => {
+    _applyQueue((prev) => {
       const status = [...(prev.status || [])]
-      if (status[prev.index] === 'pending') status[prev.index] = skipped ? 'skipped' : 'sent'
-      const next = { ...prev, index: prev.index + 1, status, open: prev.index + 1 < prev.items.length ? prev.open : false }
-      try {
-        if (teacherId) {
-          if (next.index >= next.items.length) localStorage.removeItem(QUEUE_KEY(teacherId))
-          else localStorage.setItem(QUEUE_KEY(teacherId), JSON.stringify({ ...next, savedAt: new Date().toISOString() }))
-        }
-      } catch { /* ignore */ }
-      // Checkpoint follows the pointer: finished batches clear their
-      // checkpoint, mid-queue batches persist the new position.
-      if (teacherId) {
-        if (next.index >= next.items.length) clearCheckpoint(teacherId, CK.MESSAGE_QUEUE)
-        else saveCheckpoint(teacherId, CK.MESSAGE_QUEUE, { open: next.open, items: next.items, index: next.index, status: next.status }, { position: next.index })
-      }
-      return next
+      if (status[prev.index] === 'pending') status[prev.index] = 'sent'
+      return { ...prev, status }
     })
-  }, [teacherId, queue])
+  }, [teacherId, queue, _applyQueue])
+
+  const skipQueueItem = useCallback(() => {
+    const cur = queue
+    const curItem = Array.isArray(cur?.items) ? cur.items[cur.index] : null
+    if (curItem && (cur?.status?.[cur.index] ?? 'pending') === 'pending') {
+      logQueueAdvance(teacherId, curItem, 'skipped')
+    }
+    _applyQueue((prev) => {
+      const status = [...(prev.status || [])]
+      if (status[prev.index] === 'pending') status[prev.index] = 'skipped'
+      // تخطي = قرار صريح بالانتقال: تقدّم للمؤشر التالي إلا لو ده آخر عنصر
+      // (قائمة الملخص بتفتح من المودال نفسه — المؤشر عمره ما يعدي الآخر).
+      const atEnd = prev.index + 1 >= prev.items.length
+      return { ...prev, status, index: atEnd ? prev.index : prev.index + 1 }
+    })
+  }, [teacherId, queue, _applyQueue])
+
+  const moveQueue = useCallback((delta) => {
+    _applyQueue((prev) => {
+      const max = prev.items.length - 1
+      const index = Math.min(max, Math.max(0, prev.index + (Number(delta) || 0)))
+      if (index === prev.index) return null // no-op → keep prev untouched
+      return { ...prev, index }
+    })
+  }, [_applyQueue])
+
+  const jumpQueueTo = useCallback((target) => {
+    _applyQueue((prev) => {
+      const index = Math.min(prev.items.length - 1, Math.max(0, Number(target) | 0))
+      if (index === prev.index) return null
+      return { ...prev, index }
+    })
+  }, [_applyQueue])
+
+  const finishQueue = useCallback(() => setQueue((prev) => {
+    const allHandled = (prev?.status || []).length > 0 && (prev.status || []).every((s) => s && s !== 'pending')
+    const pastEnd = !Array.isArray(prev?.items) || prev.index >= prev.items.length
+    // Batch fully handled (or already past end) → it's DONE: clear local copy
+    // AND checkpoint so no stray resume chip shows «0 متبقي». Anything left
+    // pending → behave like إيقاف: keep it resumable from the chip.
+    if (allHandled || pastEnd) {
+      try { if (teacherId) localStorage.removeItem(QUEUE_KEY(teacherId)) } catch { /* ignore */ }
+      clearCheckpoint(teacherId, CK.MESSAGE_QUEUE)
+      return { open: false, items: [], index: 0, status: [] }
+    }
+    const next = { ...prev, open: false }
+    try {
+      if (teacherId) {
+        localStorage.setItem(QUEUE_KEY(teacherId), JSON.stringify({ ...next, savedAt: new Date().toISOString() }))
+      }
+    } catch { /* ignore */ }
+    if (teacherId) {
+      saveCheckpoint(teacherId, CK.MESSAGE_QUEUE, { open: false, items: prev.items, index: prev.index, status: prev.status }, { position: prev.index })
+    }
+    return next
+  }), [teacherId])
 
   // إيقاف keeps the remaining batch recoverable via the resume chip.
   const closeQueue = useCallback(() => setQueue((prev) => {
@@ -392,13 +457,13 @@ export function UIProvider({ teacherId, children }) {
     examParams, openExam, closeExam,
     taskParams, openTask, closeTask, goHomeworkHub,
     oeParams, openOnlineExam, closeOnlineExam,
-    queue, startQueue, advanceQueue, closeQueue, reopenQueue, discardQueue, updateQueueItemMessage,
+    queue, startQueue, markQueueSent, skipQueueItem, moveQueue, jumpQueueTo, finishQueue, closeQueue, reopenQueue, discardQueue, updateQueueItemMessage,
     queueRestored, clearQueueRestored, queueSentKeys,
     historyStudentId, openStudentHistory, clearHistoryStudent,
     historyOpen, setHistoryOpen,
     insightsIntent, openInsights, clearInsightsIntent,
     tourActive, setTourActive,
-  }), [area, setArea, sessionParams, openSession, closeSession, askConfirm, examParams, openExam, closeExam, taskParams, openTask, closeTask, goHomeworkHub, oeParams, openOnlineExam, closeOnlineExam, queue, startQueue, advanceQueue, closeQueue, reopenQueue, discardQueue, updateQueueItemMessage, queueRestored, clearQueueRestored, queueSentKeys, historyStudentId, openStudentHistory, clearHistoryStudent, historyOpen, insightsIntent, openInsights, clearInsightsIntent, tourActive])
+  }), [area, setArea, sessionParams, openSession, closeSession, askConfirm, examParams, openExam, closeExam, taskParams, openTask, closeTask, goHomeworkHub, oeParams, openOnlineExam, closeOnlineExam, queue, startQueue, markQueueSent, skipQueueItem, moveQueue, jumpQueueTo, finishQueue, closeQueue, reopenQueue, discardQueue, updateQueueItemMessage, queueRestored, clearQueueRestored, queueSentKeys, historyStudentId, openStudentHistory, clearHistoryStudent, historyOpen, insightsIntent, openInsights, clearInsightsIntent, tourActive])
 
   return (
     <UIContext.Provider value={value}>

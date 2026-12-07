@@ -61,12 +61,43 @@ export default function AdminDashboard({ onBack }) {
     setReceiptQueue({ items, index: 0, status: items.map(() => 'pending') })
   }, [showToast])
 
-  const advanceReceipt = useCallback((opts) => {
+  // OWNER RULE (same as the teacher queue): إرسال بيعلّم «تم الإرسال» وبيقعد
+  // مكانه — التنقل بأمر صريح بس (تخطي / التالي / السابق / شريط الحالات).
+  const markReceiptSent = useCallback(() => {
     setReceiptQueue((prev) => {
       if (!prev) return prev
       const status = [...prev.status]
-      status[prev.index] = opts?.skipped ? 'skipped' : 'sent'
-      return { ...prev, status, index: prev.index + 1 }
+      if (status[prev.index] === 'pending') status[prev.index] = 'sent'
+      return { ...prev, status }
+    })
+  }, [])
+
+  const skipReceipt = useCallback(() => {
+    setReceiptQueue((prev) => {
+      if (!prev) return prev
+      const status = [...prev.status]
+      if (status[prev.index] === 'pending') status[prev.index] = 'skipped'
+      const atEnd = prev.index + 1 >= prev.items.length
+      return { ...prev, status, index: atEnd ? prev.index : prev.index + 1 }
+    })
+  }, [])
+
+  const moveReceipt = useCallback((delta) => {
+    setReceiptQueue((prev) => {
+      if (!prev) return prev
+      const max = prev.items.length - 1
+      const index = Math.min(max, Math.max(0, prev.index + (Number(delta) || 0)))
+      if (index === prev.index) return prev
+      return { ...prev, index }
+    })
+  }, [])
+
+  const jumpReceiptTo = useCallback((target) => {
+    setReceiptQueue((prev) => {
+      if (!prev) return prev
+      const index = Math.min(prev.items.length - 1, Math.max(0, Number(target) | 0))
+      if (index === prev.index) return prev
+      return { ...prev, index }
     })
   }, [])
 
@@ -791,7 +822,11 @@ export default function AdminDashboard({ onBack }) {
           queue={receiptQueue.items}
           index={receiptQueue.index}
           status={receiptQueue.status}
-          onAdvance={advanceReceipt}
+          onMarkSent={markReceiptSent}
+          onSkip={skipReceipt}
+          onMove={moveReceipt}
+          onJump={jumpReceiptTo}
+          onFinish={closeReceiptQueue}
           onEditMessage={editReceiptMessage}
         />
       )}

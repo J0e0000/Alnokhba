@@ -415,7 +415,11 @@ export default function AppShell({ onOpenAdmin }) {
             queue={ui.queue.items}
             index={ui.queue.index}
             status={ui.queue.status}
-            onAdvance={ui.advanceQueue}
+            onMarkSent={ui.markQueueSent}
+            onSkip={ui.skipQueueItem}
+            onMove={ui.moveQueue}
+            onJump={ui.jumpQueueTo}
+            onFinish={ui.finishQueue}
             onEditMessage={ui.updateQueueItemMessage}
             sentKeys={ui.queueSentKeys}
           />
