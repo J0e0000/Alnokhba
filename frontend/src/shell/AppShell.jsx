@@ -40,6 +40,7 @@ const HistoryArea = lazySafe(() => import('../areas/HistoryArea'))
 const ReportsArea = lazySafe(() => import('../areas/ReportsArea'))
 const SettingsArea = lazySafe(() => import('../areas/SettingsArea'))
 const HomeworkArea = lazySafe(() => import('../areas/HomeworkArea'))
+const CallQueueArea = lazySafe(() => import('../components/CallQueueArea'))
 
 const AREA_FALLBACK_AR = 'جاري التحميل...'
 const AREA_FALLBACK_EN = 'Loading...'
@@ -71,6 +72,7 @@ const NAV = [
   { key: 'students', label: 'الطلاب', labelEn: 'Students', icon: 'trophy' },
   { key: 'homework', label: 'الواجبات', labelEn: 'Homework', icon: 'pencil' },
   { key: 'reports', label: 'التقارير', labelEn: 'Reports', icon: 'arrow-up-right' },
+  { key: 'calls', label: 'الاتصالات', labelEn: 'Calls', icon: 'phone-call' },
   { key: 'settings', label: 'الإعدادات', labelEn: 'Settings', icon: 'settings' },
 ]
 const MOBILE_NAV = NAV
@@ -324,6 +326,7 @@ export default function AppShell({ onOpenAdmin }) {
             {ui.area === 'history' && <AreaErrorBoundary area='history'><HistoryArea /></AreaErrorBoundary>}
             {ui.area === 'homework' && <AreaErrorBoundary area='homework'><HomeworkArea /></AreaErrorBoundary>}
             {ui.area === 'reports' && <AreaErrorBoundary area='reports'><ReportsArea /></AreaErrorBoundary>}
+            {ui.area === 'calls' && <AreaErrorBoundary area='calls'><CallQueueArea /></AreaErrorBoundary>}
             {ui.area === 'settings' && <AreaErrorBoundary area='settings'><SettingsArea /></AreaErrorBoundary>}
             {/* legacy 'insights'/'analytics' deep links land in Settings —
                 فريق التحليل lives there now (one infographic report). */}
@@ -414,8 +417,25 @@ export default function AppShell({ onOpenAdmin }) {
             status={ui.queue.status}
             onAdvance={ui.advanceQueue}
             onEditMessage={ui.updateQueueItemMessage}
+            sentKeys={ui.queueSentKeys}
           />
         </Suspense>
+      )}
+      {/* Session-recovery notice (migration 068): the batch came back from
+          the SERVER checkpoint (other device / cleared storage / new login)
+          — tell the teacher their progress was restored, once. */}
+      {ui.queueRestored && !ui.queue.open && ui.queue.items.length > 0 && (
+        <div
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-[70] flex items-center gap-2 rounded-full px-3 py-1.5 shadow-lg"
+          style={{ background: 'var(--surface)', border: '1px solid var(--info-border, rgba(37,99,235,.35))', color: 'var(--info-strong, #2563eb)' }}
+          role="status"
+        >
+          <span className="text-[.7rem] font-extrabold">
+            <Icon name="history" size={13} style={{ marginInlineEnd: 5, verticalAlign: '-0.15em' }} />
+            تم استعادة قائمتك السابقة — كمّل من حيث وقفت
+          </span>
+          <button className="leading-none text-fg-subtle hover:text-fg" onClick={ui.clearQueueRestored} aria-label="إخفاء"><Icon name="x" size={13} /></button>
+        </div>
       )}
       {/* Paused send batch — a small non-intrusive chip at the very top
           (never over the working area): resume exactly where it stopped, or

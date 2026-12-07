@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import Icon from '../components/icons'
 import { useBranding } from '../context/BrandingContext'
 import { useWorkspace, useWorkspaceMeta, normalizeArabicSearch } from '../store/WorkspaceStore'
@@ -8,7 +8,8 @@ import StudentQRModal from '../components/StudentQRModal'
 import LeaderboardPanel from '../components/LeaderboardPanel'
 import CustomMessageModal from '../components/CustomMessageModal'
 import { SkeletonTableRows } from '../components/Skeleton'
-import { checkAcademicWarning, buildWhatsAppUrl, normalizeEgyptianPhone, isValidPhone, openWhatsAppUrl, GRADES_BY_STAGE, STAGE_CATEGORIES, stageCategoryOf, isStageCompatible } from '../lib/helpers'
+import { checkAcademicWarning, buildWhatsAppUrl, normalizeEgyptianPhone, isValidPhone, openWhatsAppUrl, GRADES_BY_STAGE, STAGE_CATEGORIES, stageCategoryOf, isStageCompatible, resolveContactPhone } from '../lib/helpers'
+import { CK, saveCheckpoint, loadCheckpoint, clearCheckpoint } from '../lib/checkpoints'
 import { getOrCreateStudentToken, buildStudentQRLink, buildQRMessage } from '../lib/qrPdfWhatsApp'
 import useContextMenu from '../hooks/useContextMenu'
 import { printStudentsCardsPdf, printPlaceholderCardsPdf, CARD_STYLES, getSavedCardStyle, saveCardStyle } from '../lib/studentCardPdf'
@@ -104,9 +105,11 @@ export default function StudentsArea() {
   )
 
   const sendWhatsApp = (student, message) => {
-    const phone = normalizeEgyptianPhone(student.phone)
-    if (!phone) return
-    const url = buildWhatsAppUrl(phone, message)
+    // Flexible contacts (068): the AVAILABLE number wins — student phone or
+    // guardian phone, whichever exists.
+    const contact = resolveContactPhone(student)
+    if (!contact) return
+    const url = buildWhatsAppUrl(contact.phone, message)
     openWhatsAppUrl(url)
   }
 
@@ -207,9 +210,17 @@ export default function StudentsArea() {
       {
         icon: 'phone',
         label: isArabic ? 'واتساب الطالب' : 'WhatsApp student',
-        disabled: !s.phone || !isValidPhone(s.phone),
+        disabled: !resolveContactPhone(s),
         onClick: () => sendWhatsApp(s, (ws.settings?.msg_welcome || 'مرحبًا {studentName}').replace('{studentName}', s.name)),
       },
+      ...(ws.callQueueEnabled
+        ? [{
+            icon: 'phone-call',
+            label: isArabic ? 'إضافة لقائمة الاتصال' : 'Add to calling queue',
+            disabled: !resolveContactPhone(s),
+            onClick: () => ws.enqueueCalls([s]),
+          }]
+        : []),
       { icon: 'scan', label: isArabic ? 'رابط البوابة (QR)' : 'Portal link (QR)', onClick: () => openStudentQR(s) },
       selected.has(s.id)
         ? { icon: 'check-square', label: isArabic ? 'إلغاء تحديد الطالب' : 'Unselect student', onClick: () => toggleSelect(s.id) }
@@ -232,14 +243,24 @@ export default function StudentsArea() {
   // في أي مكان — واتساب ويب، إكسل، رسائل جماعية.
   const bulkCopyPhones = async () => {
     setMoreOpen(false)
-    const targets = selectedStudents.filter((s) => s.phone && isValidPhone(s.phone))
-    if (!targets.length) { ws.showToast?.(isArabic ? 'لا يوجد أرقام صحيحة بين المحددين' : 'No valid phones among the selection', 'error'); return }
-    const text = targets.map((s) => `${s.name}\t+${normalizeEgyptianPhone(s.phone)}`).join('\n')
+    // Flexible contacts (068): copy each student's AVAILABLE number.
+    const targets = selectedStudents
+      .map((s) => ({ s, contact: resolveContactPhone(s) }))
+      .filter((x) => x.contact)
+    if (!targets.length) { ws.showToast?.(isArabic ? 'لا يوجد أرقام متاحة بين المحددين' : 'No available numbers among the selection', 'error'); return }
+    const text = targets.map((x) => `${x.s.name}\t+${x.contact.phone}`).join('\n')
     const ok = await copyText(text)
     ws.showToast?.(
       ok ? (isArabic ? `تم نسخ أرقام ${targets.length} طالب` : `Copied ${targets.length} phone numbers`) : (isArabic ? 'تعذر النسخ' : 'Copy failed'),
       ok ? 'success' : 'error',
     )
+  }
+
+  // Bulk → calling queue (migration 068): enqueue every selected student with
+  // their available number. Independent from the messaging queue.
+  const bulkEnqueueCalls = () => {
+    setMoreOpen(false)
+    ws.enqueueCalls(selectedStudents)
   }
 
   // 💳 QR cards (Task 68): Visa-style FRONT/BACK cards on a selectable
@@ -493,6 +514,9 @@ export default function StudentsArea() {
                 <div className="nk-menu-backdrop" onClick={() => setMoreOpen(false)} aria-hidden="true" />
                 <div className="nk-menu-sheet nk-menu-sheet--up" role="menu" aria-label={isArabic ? 'المزيد من الإجراءات' : 'More actions'}>
                   <button role="menuitem" disabled={busyBulk === 'qr'} onClick={bulkQRQueue}><Icon name="smartphone" size={16} /> {isArabic ? 'إرسال روابط البوابة (QR)' : 'Send portal links (QR)'}</button>
+                  {ws.callQueueEnabled && (
+                    <button role="menuitem" disabled={busyBulk === 'calls'} onClick={bulkEnqueueCalls}><Icon name="phone-call" size={16} /> {isArabic ? 'إضافة المحددين لقائمة الاتصال' : 'Add selected to calling queue'}</button>
+                  )}
                   <button role="menuitem" disabled={busyBulk === 'cards'} onClick={() => printCardsFor(selectedStudents)}><Icon name="printer" size={16} /> {isArabic ? 'طباعة كروت المحددين' : 'Print selected cards'}</button>
                   <button role="menuitem" className="nk-menu-danger" disabled={busyBulk === 'delete'} onClick={bulkDelete}><Icon name="trash" size={16} /> {isArabic ? 'حذف المحددين' : 'Delete selected'}</button>
                   <button role="menuitem" onClick={() => { setSelected(new Set()); setMoreOpen(false) }}><Icon name="x" size={16} /> {isArabic ? 'إلغاء التحديد' : 'Clear selection'}</button>
@@ -510,6 +534,7 @@ export default function StudentsArea() {
         groupMeta={ws.groupMeta}
         students={ws.students}
         multiGroup={ws.multiGroupEnabled}
+        parentPhoneEnabled={ws.parentPhoneEnabled}
         onClose={() => setStudentModal({ open: false, student: null })}
         onSave={async (form) => {
           const result = await ws.saveStudent(form, studentModal.student)
@@ -660,12 +685,55 @@ function BulkAddModal({ onClose }) {
 
   const meta = ws.groupMeta || {}
 
+  // ── DRAFT CHECKPOINT (migration 068) ──────────────────────────────────────
+  // Bulk-entry is exactly the "significant time entering information" flow:
+  // rows/step save to a SERVER checkpoint (debounced) so refresh, app-switch,
+  // navigation, temporary disconnects and even logout never lose typed data.
+  // On reopen the draft is restored (landed on the edit step so validation
+  // re-runs); a successful save clears the checkpoint. Best-effort: without
+  // migration 068 the modal behaves exactly as before.
+  const draftRestoredRef = useRef(false)
+  const [draftRestored, setDraftRestored] = useState(false)
+  const draftDirtyRef = useRef(0)
+  useEffect(() => {
+    const tid = ws.effectiveTeacherId
+    if (!tid) return
+    let alive = true
+    ;(async () => {
+      const ck = await loadCheckpoint(tid, CK.BULK_ADD_DRAFT)
+      if (!alive || !ck?.payload?.rows?.length) return
+      const hasContent = ck.payload.rows.some((r) => String(r?.name || '').trim() || String(r?.phone || '').trim() || String(r?.parent_phone || '').trim())
+      if (!hasContent) return
+      setRows(ck.payload.rows.map((r) => ({ ...blankRow(ws.groups[0]), ...r })))
+      setStep('edit') // re-validate on resume — review state is never blindly revived
+      draftRestoredRef.current = true
+      setDraftRestored(true)
+    })()
+    return () => { alive = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ws.effectiveTeacherId])
+  useEffect(() => {
+    const tid = ws.effectiveTeacherId
+    const hasContent = rows.some((r) => String(r?.name || '').trim() || String(r?.phone || '').trim() || String(r?.parent_phone || '').trim())
+    if (!tid || (!draftRestoredRef.current && !hasContent)) return
+    draftDirtyRef.current += 1
+    const myKey = draftDirtyRef.current
+    const t = setTimeout(() => {
+      if (draftDirtyRef.current !== myKey) return
+      if (step === 'saving' || step === 'result') return
+      saveCheckpoint(tid, CK.BULK_ADD_DRAFT, { rows, step }, { position: 0 })
+    }, 700)
+    return () => clearTimeout(t)
+  }, [rows, step, ws.effectiveTeacherId])
+
   const setRow = (i, patch) => setRows((prev) => prev.map((r, j) => (j === i ? { ...r, ...patch } : r)))
   const addRow = () => setRows((prev) => [...prev, blankRow(ws.groups[0])])
   const removeRow = (i) => setRows((prev) => prev.filter((_, j) => j !== i))
 
   function blankRow(defaultGroup) {
-    return { name: '', phone: '', stage: '', group: defaultGroup || '' }
+    // parent_phone (migration 068): optional guardian number — the row is
+    // valid with EITHER number; validation enforces "at least one".
+    return { name: '', phone: '', parent_phone: '', stage: '', group: defaultGroup || '' }
   }
 
   // Row-level group change inherits the group's stage (spec 2) and row stage
@@ -703,6 +771,7 @@ function BulkAddModal({ onClose }) {
     setStep('saving')
     const res = await ws.bulkAddStudents(filled, () => {})
     if (res.ok) {
+      clearCheckpoint(ws.effectiveTeacherId, CK.BULK_ADD_DRAFT) // draft done — checkpoint goes away
       setResult(res)
       setCreated(res.students || [])
       setPicked(new Set((res.students || []).map((s) => s.id)))
@@ -719,8 +788,8 @@ function BulkAddModal({ onClose }) {
   // retryable, one bad token never blocks the rest (spec 24 partial failure).
   const generateLinks = async (students) => {
     const template = ws.settings?.qr_message_template || ''
-    setLinks(Object.fromEntries(students.filter((s) => isValidPhone(s.phone)).map((s) => [s.id, { status: 'pending', link: '', message: '' }])))
-    const queue = students.filter((s) => isValidPhone(s.phone))
+    setLinks(Object.fromEntries(students.filter((s) => resolveContactPhone(s)).map((s) => [s.id, { status: 'pending', link: '', message: '' }])))
+    const queue = students.filter((s) => resolveContactPhone(s))
     const worker = async () => {
       while (queue.length) {
         const s = queue.shift()
@@ -753,7 +822,7 @@ function BulkAddModal({ onClose }) {
 
   const visibleCreated = created.filter((s) => {
     if (linkFilter === 'ready') return links[s.id]?.status === 'ready'
-    if (linkFilter === 'nophone') return !isValidPhone(s.phone)
+    if (linkFilter === 'nophone') return !resolveContactPhone(s)
     return true
   })
 
@@ -768,13 +837,13 @@ function BulkAddModal({ onClose }) {
 
   const sendSelected = () => {
     if (!pickedReady.length) { ws.showToast?.(isArabic ? 'لا يوجد رسائل جاهزة للمحددين' : 'No ready messages for the selection', 'error'); return }
-    const items = pickedReady.map((s) => ({ key: s.id, kind: 'qr_link', student: s, phone: normalizeEgyptianPhone(s.phone), message: links[s.id].message, qrUrl: links[s.id].link, template: ws.settings?.qr_message_template || '' }))
+    const items = pickedReady.map((s) => ({ key: s.id, kind: 'qr_link', student: s, phone: resolveContactPhone(s)?.phone || '', contactKind: resolveContactPhone(s)?.kind || 'auto', message: links[s.id].message, qrUrl: links[s.id].link, template: ws.settings?.qr_message_template || '' }))
     ui.startQueue(items)
     onClose()
   }
 
   const copySelected = async () => {
-    const targets = created.filter((s) => picked.has(s.id) && (links[s.id]?.status === 'ready' || isValidPhone(s.phone)))
+    const targets = created.filter((s) => picked.has(s.id) && (links[s.id]?.status === 'ready' || resolveContactPhone(s)))
     const text = targets.map((s) => {
       const msg = links[s.id]?.message
       if (msg) return `${s.name}\n${msg}`
@@ -818,13 +887,13 @@ function BulkAddModal({ onClose }) {
             {[
               ['all', isArabic ? `الكل (${created.length})` : `All (${created.length})`],
               ['ready', isArabic ? `جاهزة للإرسال (${readyCount})` : `Ready (${readyCount})`],
-              ['nophone', isArabic ? `بلا رقم صحيح (${created.filter((s) => !isValidPhone(s.phone)).length})` : `No phone (${created.filter((s) => !isValidPhone(s.phone)).length})`],
+              ['nophone', isArabic ? `بلا رقم متاح (${created.filter((s) => !resolveContactPhone(s)).length})` : `No phone (${created.filter((s) => !resolveContactPhone(s)).length})`],
             ].map(([key, label]) => (
               <button key={key} onClick={() => setLinkFilter(key)} aria-pressed={linkFilter === key} className={linkFilter === key ? 'nk-att-chip nk-att-chip--on' : 'nk-att-chip'}>
                 {label}
               </button>
             ))}
-            <button className="nk-att-chip" onClick={() => setPicked(new Set(visibleCreated.filter((s) => links[s.id]?.status === 'ready' || isValidPhone(s.phone)).map((s) => s.id)))}>
+            <button className="nk-att-chip" onClick={() => setPicked(new Set(visibleCreated.filter((s) => links[s.id]?.status === 'ready' || resolveContactPhone(s)).map((s) => s.id)))}>
               <Icon name="square" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />
               {isArabic ? 'تحديد الظاهرين' : 'Select visible'}
             </button>
@@ -915,16 +984,24 @@ function BulkAddModal({ onClose }) {
 
         {step === 'edit' && errorProblems.length > 0 && problemsList(errorProblems, 'error')}
         {warningProblems.length > 0 && problemsList(warningProblems, 'warning')}
+        {draftRestored && step === 'edit' && (
+          <div className="nk-notice mb-3" role="status" style={{ background: 'var(--info-bg, rgba(37,99,235,.1))', borderColor: 'var(--info-border, rgba(37,99,235,.35))', color: 'var(--info-strong, #2563eb)' }}>
+            {isArabic ? 'استأنفنا مسودتك السابقة من نقطة الحفظ — كمّل من حيث وقفت ✓' : 'Your previous draft was restored — continue where you left off ✓'}
+          </div>
+        )}
 
         {step !== 'saving' && rows.map((row, i) => {
           const compatible = groupsForStage(row.stage)
           const rest = (ws.groups || []).filter((g) => !compatible.includes(g))
           return (
-            <div key={i} className="grid grid-cols-2 sm:grid-cols-[1.4fr_1fr_1fr_1fr_auto] gap-2 mb-2 items-center">
+            <div key={i} className={`grid grid-cols-2 gap-2 mb-2 items-center ${ws.parentPhoneEnabled ? 'sm:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_auto]' : 'sm:grid-cols-[1.4fr_1fr_1fr_1fr_auto]'}`}>
               {/* Mobile: name takes the full row, then phone+stage / group+✕ pair up —
                   no orphaned half-width remove button (390px-safe). */}
               <input disabled={step === 'review'} className="glass-input rounded-xl px-3 py-2 text-sm col-span-2 sm:col-span-1" placeholder={isArabic ? `اسم الطالب ${i + 1}` : `Name ${i + 1}`} value={row.name} onChange={(e) => setRow(i, { name: e.target.value })} />
-              <input dir="ltr" disabled={step === 'review'} className="glass-input rounded-xl px-3 py-2 text-sm" placeholder={isArabic ? 'الهاتف' : 'Phone'} value={row.phone} onChange={(e) => setRow(i, { phone: e.target.value })} />
+              <input dir="ltr" disabled={step === 'review'} className="glass-input rounded-xl px-3 py-2 text-sm" placeholder={isArabic ? 'هاتف الطالب' : 'Student phone'} value={row.phone} onChange={(e) => setRow(i, { phone: e.target.value })} />
+              {ws.parentPhoneEnabled && (
+                <input dir="ltr" disabled={step === 'review'} className="glass-input rounded-xl px-3 py-2 text-sm" placeholder={isArabic ? 'ولي الأمر' : 'Guardian'} value={row.parent_phone} onChange={(e) => setRow(i, { parent_phone: e.target.value })} />
+              )}
               {/* Full-grade stage select (spec 1) — same canonical values as
                   single-add, not the bare category words. */}
               <select disabled={step === 'review'} className="glass-input rounded-xl px-2 py-2 text-[.72rem]" value={row.stage} onChange={(e) => setRowStage(i, e.target.value)}>

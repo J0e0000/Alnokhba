@@ -28,7 +28,7 @@ const BATCH_PAUSE_MS = 2500
  * neutral label «المستلم» instead of «الطالب» (same send UX, same wa.me
  * handoff, same per-item edit affordance).
  */
-export default function MessageQueueModal({ open, onClose, queue, index, status, onAdvance, onEditMessage }) {
+export default function MessageQueueModal({ open, onClose, queue, index, status, onAdvance, onEditMessage, sentKeys }) {
   const [failed, setFailed] = useState(false)
   const [pauseUntil, setPauseUntil] = useState(0)
   const [remainingPause, setRemainingPause] = useState(0)
@@ -150,11 +150,19 @@ export default function MessageQueueModal({ open, onClose, queue, index, status,
   // teacher wording for student items and a neutral one for everything else.
   const recipientName = item.student?.name || item.name || ''
   const recipientLabel = item.student ? 'الطالب' : 'المستلم'
+  // Idempotency hint (migration 068): this student was already recorded as
+  // sent (any device) within the last 24h — the teacher decides, but sees it.
+  const recentlySent = Boolean(sentKeys?.has?.(item.key))
   return (
     <Modal open={open} onClose={onClose} title={`إرسال (${index + 1}/${queue.length})`} dismissible={false}>
       {resumed && (
         <p className="text-[.7rem] mb-2 font-bold" style={{ color: 'var(--accent-blue)' }}>
           استكملنا القائمة من حيث توقفت ✓
+        </p>
+      )}
+      {recentlySent && (
+        <p className="text-[.7rem] mb-2 font-bold" style={{ color: 'var(--warn-strong, #b45309)' }}>
+          ⚠ تم إرسال رسالة لهذا الطالب خلال آخر 24 ساعة (مسجل عند السيرفر) — راجع قبل الإرسال أو اضغط تخطي.
         </p>
       )}
       <p className="text-sm mb-2"><strong>{recipientLabel}:</strong> {recipientName}</p>

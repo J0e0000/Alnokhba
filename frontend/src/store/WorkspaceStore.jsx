@@ -8,7 +8,7 @@ import useOfflineSync from '../hooks/useOfflineSync'
 import { pushAction, undoLast, redoLast, undoById, getRedoCount } from '../lib/undoManager'
 import { addToQueue, syncQueue } from '../lib/offlineQueue'
 import { pingPortalRefresh, disposeOtherPortalRefreshSenders } from '../lib/portalRealtime'
-import { generateStudentCode, checkAcademicWarning, normalizeGradeScale, studentAllGroups, studentInGroup } from '../lib/helpers'
+import { generateStudentCode, checkAcademicWarning, normalizeGradeScale, studentAllGroups, studentInGroup, resolveContactPhone } from '../lib/helpers'
 import { markRender } from '../lib/devPerf'
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -138,6 +138,31 @@ export function WorkspaceProvider({ children }) {
         const { error } = await supabase.from('students').select('extra_groups', { head: true })
         if (alive) setMultiGroupEnabled(!error)
       } catch { if (alive) setMultiGroupEnabled(false) }
+    })()
+    return () => { alive = false }
+  }, [])
+
+  // Migration 068 probes — same deploy-safe pattern as multiGroup above:
+  // one cheap head request each. Missing column/table → PostgREST 400 →
+  // the UI falls back to the exact pre-068 behavior, so this build deploys
+  // safely BEFORE the DB change is applied (and lights up after it runs).
+  const [parentPhoneEnabled, setParentPhoneEnabled] = useState(false)
+  const parentPhoneRef = useRef(false); parentPhoneRef.current = parentPhoneEnabled
+  const [callQueueEnabled, setCallQueueEnabled] = useState(false)
+  const callQueueRef = useRef(false); callQueueRef.current = callQueueEnabled
+  useEffect(() => {
+    let alive = true
+    ;(async () => {
+      try {
+        const [pp, cq] = await Promise.all([
+          supabase.from('students').select('parent_phone', { head: true }),
+          supabase.from('call_queue').select('id', { head: true }),
+        ])
+        if (alive) {
+          setParentPhoneEnabled(!pp.error)
+          setCallQueueEnabled(!cq.error)
+        }
+      } catch { if (alive) { setParentPhoneEnabled(false); setCallQueueEnabled(false) } }
     })()
     return () => { alive = false }
   }, [])
@@ -1207,12 +1232,19 @@ export function WorkspaceProvider({ children }) {
     const cleanName = String(form?.name || '').trim()
     if (!cleanName) { showToast(isArabic ? 'اكتب اسم الطالب أولاً' : 'Enter the student name first', 'error'); return { ok: false } }
     if (!effectiveTeacherId) { showToast(isArabic ? 'لم يتم تحميل حساب المدرس بعد، أعد المحاولة' : 'Teacher account is still loading; please try again', 'error'); return { ok: false } }
+    // Flexible contacts (migration 068): at least ONE of the two numbers is
+    // required — the pair is rejected only when both are empty.
+    if (parentPhoneRef.current && !String(form?.phone || '').trim() && !String(form?.parent_phone || '').trim()) {
+      showToast(isArabic ? 'أدخل رقمًا واحدًا على الأقل — رقم الطالب أو رقم ولي الأمر' : 'Enter at least one phone — student or guardian', 'error')
+      return { ok: false }
+    }
     setIsSaving(true)
     try {
       if (editing) {
         const id = editing.id
         const prev = students.find((s) => s.id === id)
         const patch = { name: form.name, phone: form.phone, stage: form.stage, group_name: form.group }
+        if (parentPhoneRef.current) patch.parent_phone = String(form.parent_phone || '').trim() || null
         if (multiGroupRef.current && Array.isArray(form.extra_groups)) patch.extra_groups = form.extra_groups
         patchStudent(id, patch, { type: 'student_update', description: `تعديل: ${form.name}` })
         const { error } = await supabase.from('students').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id)
@@ -1222,6 +1254,7 @@ export function WorkspaceProvider({ children }) {
           undoFn: async () => {
             if (!prev) return
             const prevRow = { name: prev.name, phone: prev.phone, stage: prev.stage, group_name: prev.group_name, updated_at: new Date().toISOString() }
+            if (parentPhoneRef.current) prevRow.parent_phone = prev.parent_phone || null
             if (multiGroupRef.current && Array.isArray(prev.extra_groups)) prevRow.extra_groups = prev.extra_groups
             await supabase.from('students').update(prevRow).eq('id', id)
             setStudents((p) => p.map((s) => (s.id === id ? prev : s)))
@@ -1230,27 +1263,33 @@ export function WorkspaceProvider({ children }) {
         showToast(t('data_loaded'), 'success')
         return { ok: true }
       }
-      // Duplicate rules (44k): same NAME still blocks — that's a real
-      // double-add risk. Same GUARDIAN phone no longer blocks: siblings
-      // legitimately share one guardian's WhatsApp number, so the teacher
-      // gets a warning toast and the save proceeds normally (the DB has no
-      // unique index on students.phone either — this was frontend-only).
+      // Duplicate rules (44k + 068): same NAME still blocks — that's a real
+      // double-add risk. A repeated CONTACT number (student's own or guardian's,
+      // compared against BOTH columns) no longer blocks: siblings legitimately
+      // share one guardian's WhatsApp number, so the teacher gets a warning
+      // toast and the save proceeds normally.
       const normalizedName = cleanName.toLowerCase()
       const nameDupe = students.find((s) => s.name.trim().toLowerCase() === normalizedName)
       if (nameDupe) {
         showToast(`${t('duplicate_student') || 'يوجد طالب بنفس البيانات'} (${t('same_name') || 'نفس الاسم'}: ${nameDupe.name})`, 'error')
         return { ok: false, duplicate: nameDupe }
       }
-      const phoneDupe = form.phone ? students.find((s) => s.phone && s.phone === form.phone) : null
-      if (phoneDupe) {
+      const newPhone = String(form.phone || '').trim()
+      const newGuardian = parentPhoneRef.current ? String(form.parent_phone || '').trim() : ''
+      const contactDupeRow = students.find((s) => (
+        (newPhone && (s.phone === newPhone || s.parent_phone === newPhone))
+        || (newGuardian && (s.phone === newGuardian || s.parent_phone === newGuardian))
+      )) || null
+      if (contactDupeRow) {
         showToast(
           isArabic
-            ? `تنبيه: نفس رقم ولي الأمر مسجّل للطالب «${phoneDupe.name}» — تم الحفظ عادي (أخوة لنفس الوالد أمر طبيعي)`
-            : `Note: same guardian phone is already registered to "${phoneDupe.name}" — saved anyway (siblings may share a guardian)`,
+            ? `تنبيه: نفس رقم التواصل مسجّل للطالب «${contactDupeRow.name}» — تم الحفظ عادي (أخوة لنفس الوالد أمر طبيعي)`
+            : `Note: same contact number is already registered to "${contactDupeRow.name}" — saved anyway (siblings may share a guardian)`,
           'warning', 6000,
         )
       }
       const payload = { teacher_id: effectiveTeacherId, code: generateStudentCode(), name: cleanName, phone: String(form.phone || '').trim(), stage: form.stage || null, group_name: form.group || null, points: 0, warnings: 0, attendance_status: 'لم يرصد', hw_status: 'لم يرصد' }
+      if (parentPhoneRef.current) payload.parent_phone = String(form.parent_phone || '').trim() || null
       if (multiGroupRef.current) payload.extra_groups = Array.isArray(form.extra_groups) ? form.extra_groups : []
       const { data, error } = await supabase.from('students').insert(payload).select().single()
       if (error) throw error
@@ -1275,12 +1314,15 @@ export function WorkspaceProvider({ children }) {
   // Bulk multi-row add — validates all rows first, then saves all (rule 19).
   // validateBulkRows is PURE (never writes); bulkAddStudents commits only
   // after the caller has shown the review step.
-  // 44k: duplicate GUARDIAN phone (within the list or vs existing students)
-  // is severity 'warning' — siblings share one guardian's number, so these
-  // rows are saved normally and only flagged to the teacher. Everything else
-  // (missing name, bad phone format, duplicate NAME) stays a blocking error.
+  // 44k + 068: duplicate CONTACT numbers (within the list or vs existing
+  // students, over BOTH columns) are severity 'warning' — siblings share one
+  // guardian's number. Missing name / bad format / duplicate NAME stay
+  // blocking. Flexible contacts: each row needs at least ONE valid number of
+  // the two (only enforced while the parent_phone column is migrated).
   const validateBulkRows = useCallback((rows) => {
     const students = studentsRef.current
+    const flexible = parentPhoneRef.current
+    const phoneRe = /^(01[0125]\d{8}|\+?201[0125]\d{8}|00201[0125]\d{8})$/
     const problems = []
     const seenNames = new Set()
     const seenPhones = new Set()
@@ -1288,15 +1330,25 @@ export function WorkspaceProvider({ children }) {
       const label = `طالب ${i + 1}`
       if (!String(row.name || '').trim()) problems.push({ index: i, label, field: 'name', reason: 'الاسم مفقود' })
       const phone = String(row.phone || '').trim()
-      if (phone && !/^(01[0125]\d{8}|\+?201[0125]\d{8}|00201[0125]\d{8})$/.test(phone.replace(/\s/g, ''))) {
+      if (phone && !phoneRe.test(phone.replace(/\s/g, ''))) {
         problems.push({ index: i, label, field: 'phone', reason: 'رقم الهاتف غير صحيح' })
+      }
+      const guardianPhone = flexible ? String(row.parent_phone || '').trim() : ''
+      if (guardianPhone && !phoneRe.test(guardianPhone.replace(/\s/g, ''))) {
+        problems.push({ index: i, label, field: 'parent_phone', reason: 'رقم ولي الأمر غير صحيح' })
+      }
+      // Flexible contacts rule: the row is rejected ONLY when BOTH numbers
+      // are empty (one of the two is enough).
+      if (flexible && !phone && !guardianPhone) {
+        problems.push({ index: i, label, field: 'contact', reason: 'أدخل رقم الطالب أو رقم ولي الأمر — واحد على الأقل' })
       }
       const normalized = String(row.name || '').trim().toLowerCase()
       if (normalized && seenNames.has(normalized)) problems.push({ index: i, label, field: 'name', reason: 'اسم مكرر داخل القائمة' })
-      if (phone && seenPhones.has(phone)) problems.push({ index: i, label, field: 'phone', reason: 'هاتف مكرر داخل القائمة', severity: 'warning' })
-      if (phone) {
-        const existing = students.find((s) => s.phone && s.phone === phone)
-        if (existing) problems.push({ index: i, label, field: 'phone', reason: `الهاتف مسجل للطالب ${existing.name}`, severity: 'warning' })
+      if (phone && seenPhones.has(phone)) problems.push({ index: i, label, field: 'phone', reason: 'رقم مكرر داخل القائمة', severity: 'warning' })
+      if (guardianPhone && seenPhones.has(guardianPhone)) problems.push({ index: i, label, field: 'parent_phone', reason: 'رقم ولي الأمر مكرر داخل القائمة', severity: 'warning' })
+      for (const num of [phone, guardianPhone].filter(Boolean)) {
+        const existing = students.find((s) => (s.phone && s.phone === num) || (s.parent_phone && s.parent_phone === num))
+        if (existing) problems.push({ index: i, label, field: phone === num ? 'phone' : 'parent_phone', reason: `الرقم مسجل للطالب ${existing.name}`, severity: 'warning' })
       }
       if (normalized) {
         const existingName = students.find((s) => s.name.trim().toLowerCase() === normalized)
@@ -1304,6 +1356,7 @@ export function WorkspaceProvider({ children }) {
       }
       if (normalized) seenNames.add(normalized)
       if (phone) seenPhones.add(phone)
+      if (guardianPhone) seenPhones.add(guardianPhone)
     })
     return problems
   }, [])
@@ -1319,6 +1372,7 @@ export function WorkspaceProvider({ children }) {
     const payload = rows.map((row) => ({
       teacher_id: effectiveTeacherId, code: generateStudentCode(),
       name: String(row.name).trim(), phone: String(row.phone || '').trim() || null,
+      parent_phone: parentPhoneRef.current ? (String(row.parent_phone || '').trim() || null) : undefined,
       stage: row.stage || null, group_name: row.group || null,
       points: 0, warnings: 0, attendance_status: 'لم يرصد', hw_status: 'لم يرصد',
     }))
@@ -1343,6 +1397,62 @@ export function WorkspaceProvider({ children }) {
       )
     }
     return { ok: true, students: data }
+  }
+
+  // ══════════════════════════ CALLING QUEUE (migration 068) ═════════════════
+  // Dedicated calling queue — INDEPENDENT from the WhatsApp messaging queue
+  // (separate table, separate statuses, no shared state). Its state lives
+  // SERVER-SIDE (call_queue), so refresh / navigation / logout never lose it.
+  // enqueueCalls resolves each student's available number (student phone OR
+  // guardian phone — whichever exists via resolveContactPhone) and inserts
+  // pending rows; the DB partial-unique index rejects a second LIVE row for
+  // the same student, and the pre-check here gives the teacher exact counts.
+  const enqueueCalls = async (studentList, { note } = {}) => {
+    const isArabic = isArabicRef.current
+    const list = (studentList || []).filter(Boolean)
+    if (!callQueueRef.current) {
+      showToast(isArabic ? 'قائمة الاتصال مش متاحة بعد — لازم تشغيل migration 068 الأول' : 'Calling queue is not available yet (migration 068 required)', 'error')
+      return { ok: 0, skipped: list.length, failed: 0 }
+    }
+    if (!list.length) return { ok: 0, skipped: 0, failed: 0 }
+    const effectiveTeacherId = teacherIdRef.current
+    if (!effectiveTeacherId) {
+      showToast(isArabic ? 'الحساب لسه بيتحمّل، حاول تاني' : 'Account is still loading; try again', 'error')
+      return { ok: 0, skipped: 0, failed: list.length }
+    }
+    try {
+      // Who is already LIVE (pending/in_progress)? ONE .in() round-trip.
+      const ids = list.map((s) => s.id).filter(Boolean)
+      let liveSet = new Set()
+      if (ids.length) {
+        const { data: liveRows, error: liveErr } = await supabase.from('call_queue')
+          .select('student_id')
+          .eq('teacher_id', effectiveTeacherId)
+          .in('status', ['pending', 'in_progress'])
+          .in('student_id', ids)
+        if (liveErr) throw liveErr
+        liveSet = new Set((liveRows || []).map((r) => r.student_id))
+      }
+      const { buildCallEnqueuePayload } = await import('../lib/callQueue')
+      const { payload, skipped } = buildCallEnqueuePayload(list, liveSet, effectiveTeacherId, (s) => resolveContactPhone(s), note || null)
+      if (!payload.length) {
+        showToast(isArabic ? 'كل المحددين موجودين في القائمة أصلًا أو بلا رقم متاح' : 'Selection already queued or has no available number', 'info')
+        return { ok: 0, skipped, failed: 0 }
+      }
+      const { error } = await supabase.from('call_queue').insert(payload)
+      if (error) throw error
+      showToast(
+        isArabic
+          ? `تمت إضافة ${payload.length} اتصال لقائمة الاتصال${skipped ? ` — تم تخطّي ${skipped}` : ''}`
+          : `Added ${payload.length} call(s) to the queue${skipped ? `, skipped ${skipped}` : ''}`,
+        'success',
+      )
+      return { ok: payload.length, skipped, failed: 0 }
+    } catch (error) {
+      console.error('enqueueCalls error:', error)
+      showToast(isArabic ? `تعذر الإضافة لقائمة الاتصال: ${error?.message || ''}` : `Could not enqueue calls: ${error?.message || ''}`, 'error')
+      return { ok: 0, skipped: 0, failed: list.length }
+    }
   }
 
   // ══════════════════════════ BULK STUDENT OPERATIONS ════════════════════════
@@ -2304,13 +2414,14 @@ export function WorkspaceProvider({ children }) {
     loading, students: activeStudents, archivedStudents, allStudents: students, examScoresByStudent, todayLogsByStudent, lessonSessions, allAttendance,
     absenceStreaks, todayGroups, groupSchedule, broadcasts, examsList, activeLessonId, activeLesson,
     lessonAttendanceByStudent, groups, groupMeta, ranks, settings, effectiveTeacherId, multiGroupEnabled,
+    parentPhoneEnabled, callQueueEnabled,
     standaloneExams, standaloneExamScores, standaloneExamAudit, homeworkTasks, homeworkSubmissions, onlineExams, onlineExamAttempts,
     // actions (stable — read refs internally)
     loadAll, refreshTodayGroups, refreshSettings, refreshExamData, setActiveLessonId,
     setAttendance, updateHW, adjustPoints, logAction, patchStudent,
     openLessonForGroup, saveSessionContent, finishLesson, markAllPresent, markGroupAbsences,
     saveStudent, bulkAddStudents, validateBulkRows, deleteStudent, addWarning, removeWarning,
-    bulkAssignGroup, bulkDeleteStudents, restoreStudents,
+    bulkAssignGroup, bulkDeleteStudents, restoreStudents, enqueueCalls,
     saveExam, addGroup, updateGroup, renameGroup, deleteGroup, mergeGroups, updateLessonExtraDates,
     createStandaloneExam, saveStandaloneScore, updateStandaloneExam, deleteStandaloneExam, refreshStandaloneExams, ungradeStandaloneStudent,
     refreshHomework, createHomeworkTask, updateHomeworkTask, setHomeworkTaskStatus, deleteHomeworkTask,
@@ -2324,6 +2435,7 @@ export function WorkspaceProvider({ children }) {
   }), [loading, students, activeStudents, archivedStudents, examScoresByStudent, todayLogsByStudent, lessonSessions, allAttendance,
     absenceStreaks, todayGroups, groupSchedule, broadcasts, examsList, activeLessonId, activeLesson,
     lessonAttendanceByStudent, groups, groupMeta, ranks, settings, effectiveTeacherId, multiGroupEnabled,
+    parentPhoneEnabled, callQueueEnabled,
     standaloneExams, standaloneExamScores, standaloneExamAudit, homeworkTasks, homeworkSubmissions, onlineExams, onlineExamAttempts,
     loadAll, refreshTodayGroups, refreshSettings, refreshExamData,
     openLessonForGroup, finishLesson, markGroupAbsences, validateBulkRows,

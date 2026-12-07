@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from 'react'
 import Modal from './Modal'
-import { sanitizePhone, isValidPhone, GRADES_BY_STAGE, formatWhatsAppPhone, isStageCompatible, studentExtraGroups } from '../lib/helpers'
+import { sanitizePhone, isValidPhone, validateContactPair, GRADES_BY_STAGE, formatWhatsAppPhone, isStageCompatible, studentExtraGroups } from '../lib/helpers'
 
 const FIRST_STAGE = Object.values(GRADES_BY_STAGE)[0][0]
 
@@ -18,8 +18,13 @@ const FIRST_STAGE = Object.values(GRADES_BY_STAGE)[0][0]
 //    groups never change it. With the flag off the modal renders exactly
 //    like the single-group version.
 // ═══════════════════════════════════════════════════════════════════════════
-export default function StudentModal({ open, onClose, onSave, student, groups, groupMeta, students, multiGroup = false, isSaving: externalSaving }) {
-  const [form, setForm] = useState({ name: '', phone: '', stage: FIRST_STAGE, group: groups?.[0] || '', extra: [] })
+//  • Flexible contacts (migration 068): when `parentPhoneEnabled` is on
+//    (students.parent_phone column exists) the form carries TWO optional
+//    numbers — student phone and guardian phone. Each is valid alone; the
+//    save is rejected ONLY when both are empty. With the flag off the modal
+//    renders exactly like the single-phone version.
+export default function StudentModal({ open, onClose, onSave, student, groups, groupMeta, students, multiGroup = false, parentPhoneEnabled = false, isSaving: externalSaving }) {
+  const [form, setForm] = useState({ name: '', phone: '', parent_phone: '', stage: FIRST_STAGE, group: groups?.[0] || '', extra: [] })
   const [errors, setErrors] = useState({})
   const [hasChanged, setHasChanged] = useState(false)
   const [stageInherited, setStageInherited] = useState(false)
@@ -31,11 +36,11 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
 
   useEffect(() => {
     if (student) {
-      const f = { name: student.name || '', phone: student.phone || '', stage: student.stage || FIRST_STAGE, group: student.group_name || student.group || groups?.[0] || '', extra: studentExtraGroups(student) }
+      const f = { name: student.name || '', phone: student.phone || '', parent_phone: student.parent_phone || '', stage: student.stage || FIRST_STAGE, group: student.group_name || student.group || groups?.[0] || '', extra: studentExtraGroups(student) }
       setForm(f)
       originalRef.current = f
     } else {
-      const f = { name: '', phone: '', stage: FIRST_STAGE, group: groups?.[0] || '', extra: [] }
+      const f = { name: '', phone: '', parent_phone: '', stage: FIRST_STAGE, group: groups?.[0] || '', extra: [] }
       setForm(f)
       originalRef.current = f
     }
@@ -63,14 +68,17 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
     })
   }
 
-  // 44k: live guardian-phone duplicate notice — informational only. The
-  // edited student itself is excluded so editing without changing the phone
-  // doesn't self-flag. Never affects canSave or validation.
-  const guardianPhoneDupe = useMemo(() => {
+  // 44k + 068: live duplicate-contact notice — informational only, over BOTH
+  // numbers (student's own and guardian's). The edited student itself is
+  // excluded so editing without changing a number doesn't self-flag. Never
+  // affects canSave or validation.
+  const contactDupe = useMemo(() => {
     const p = String(form.phone || '').trim()
-    if (!p || !isValidPhone(p)) return null
-    return (students || []).find((s) => s.phone === p && s.id !== student?.id) || null
-  }, [students, form.phone, student])
+    const g = String(form.parent_phone || '').trim()
+    if (!p && !g) return null
+    return (students || []).find((s) => s.id !== student?.id
+      && ((p && (s.phone === p || s.parent_phone === p)) || (g && (s.phone === g || s.parent_phone === g)))) || null
+  }, [students, form.phone, form.parent_phone, student])
 
   const handleChange = (field, value) => {
     setForm((prev) => {
@@ -143,9 +151,14 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
   )
 
   const validate = () => {
-    const errs = {}
+    let errs = {}
     if (!form.name.trim()) errs.name = 'مطلوب'
-    if (form.phone && !isValidPhone(form.phone)) {
+    // Flexible contacts (migration 068): each number is optional alone — the
+    // pair is rejected ONLY when both are empty. When the parent_phone column
+    // is not migrated yet (probe off) the legacy single-field rules apply.
+    if (parentPhoneEnabled) {
+      errs = { ...errs, ...validateContactPair(form.phone, form.parent_phone) }
+    } else if (form.phone && !isValidPhone(form.phone)) {
       errs.phone = 'رقم غير صحيح'
     }
     setErrors(errs)
@@ -159,6 +172,7 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
     onSave({
       ...form,
       phone: sanitizePhone(form.phone),
+      parent_phone: parentPhoneEnabled ? (sanitizePhone(form.parent_phone) || null) : undefined,
       extra_groups: multiGroup ? form.extra.filter((g) => g !== form.group) : undefined,
     })
   }
@@ -182,21 +196,61 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
           />
           {errors.name && <p className='text-rose-400 text-[11px] mt-1'>اسم الطالب مطلوب</p>}
         </div>
-        <div>
-          <label className='block text-sm text-fg-subtle mb-1'>رقم الهاتف (واتساب)</label>
-          <input
-            value={form.phone} onChange={(e) => handleChange('phone', e.target.value)} dir='ltr'
-            placeholder='01xxxxxxxxx'
-            className={`w-full glass-input border rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-gold ${errors.phone ? 'border-rose-500' : 'border-subtle'}`}
-          />
-          {errors.phone && <p className='text-rose-400 text-[11px] mt-1'>رقم الهاتف غير صحيح أو يجب أن يكون رقمًا مصريًا من 11 رقمًا</p>}
-          {form.phone && !errors.phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.phone)}</p>}
-          {guardianPhoneDupe && (
-            <p className='text-[11px] m-0 mt-1' style={{ color: 'var(--warn-strong)' }}>
-              نفس رقم ولي الأمر مسجّل للطالب «{guardianPhoneDupe.name}» — سيُسمح بالحفظ عادي (أخوة لنفس الوالد).
-            </p>
-          )}
-        </div>
+        {parentPhoneEnabled ? (
+          // Flexible contacts (migration 068): two OPTIONAL numbers — the
+          // save is rejected only when BOTH are empty (errors.contact).
+          <div>
+            <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+              <div>
+                <label className='block text-sm text-fg-subtle mb-1'>رقم الطالب <span className='text-[10px]'>(اختياري)</span></label>
+                <input
+                  value={form.phone} onChange={(e) => handleChange('phone', e.target.value)} dir='ltr'
+                  placeholder='01xxxxxxxxx'
+                  className={`w-full glass-input border rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-gold ${errors.phone ? 'border-rose-500' : 'border-subtle'}`}
+                />
+                {errors.phone && <p className='text-rose-400 text-[11px] mt-1'>{errors.phone}</p>}
+                {form.phone && !errors.phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.phone)}</p>}
+              </div>
+              <div>
+                <label className='block text-sm text-fg-subtle mb-1'>رقم ولي الأمر <span className='text-[10px]'>(اختياري)</span></label>
+                <input
+                  value={form.parent_phone} onChange={(e) => handleChange('parent_phone', e.target.value)} dir='ltr'
+                  placeholder='01xxxxxxxxx'
+                  className={`w-full glass-input border rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-gold ${errors.parent_phone ? 'border-rose-500' : 'border-subtle'}`}
+                />
+                {errors.parent_phone && <p className='text-rose-400 text-[11px] mt-1'>{errors.parent_phone}</p>}
+                {form.parent_phone && !errors.parent_phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.parent_phone)}</p>}
+              </div>
+            </div>
+            {errors.contact && <p className='text-rose-400 text-[11px] mt-1'>{errors.contact}</p>}
+            {!errors.contact && (
+              <p className='text-[11px] m-0 mt-1' style={{ color: 'var(--fg-muted, #94A3B8)' }}>
+                يكفي رقم واحد على الأقل — الرقم المتاح هو اللي هيُستخدم في واتساب وقائمة الاتصال تلقائيًا.
+              </p>
+            )}
+            {contactDupe && (
+              <p className='text-[11px] m-0 mt-1' style={{ color: 'var(--warn-strong)' }}>
+                نفس الرقم مسجّل للطالب «{contactDupe.name}» — سيُسمح بالحفظ عادي (أخوة لنفس الوالد).
+              </p>
+            )}
+          </div>
+        ) : (
+          <div>
+            <label className='block text-sm text-fg-subtle mb-1'>رقم الهاتف (واتساب)</label>
+            <input
+              value={form.phone} onChange={(e) => handleChange('phone', e.target.value)} dir='ltr'
+              placeholder='01xxxxxxxxx'
+              className={`w-full glass-input border rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-gold ${errors.phone ? 'border-rose-500' : 'border-subtle'}`}
+            />
+            {errors.phone && <p className='text-rose-400 text-[11px] mt-1'>رقم الهاتف غير صحيح أو يجب أن يكون رقمًا مصريًا من 11 رقمًا</p>}
+            {form.phone && !errors.phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.phone)}</p>}
+            {contactDupe && (
+              <p className='text-[11px] m-0 mt-1' style={{ color: 'var(--warn-strong)' }}>
+                نفس رقم ولي الأمر مسجّل للطالب «{contactDupe.name}» — سيُسمح بالحفظ عادي (أخوة لنفس الوالد).
+              </p>
+            )}
+          </div>
+        )}
 
         <div className='grid grid-cols-2 gap-3'>
           <div>

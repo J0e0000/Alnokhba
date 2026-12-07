@@ -114,6 +114,69 @@ export function isValidPhone(phone) {
   return Boolean(normalizeEgyptianPhone(phone))
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// FLEXIBLE CONTACTS (migration 068): every student can carry up to TWO
+// phones — their own (students.phone) and a guardian's (students.parent_phone).
+// Either one alone is valid; the pair is rejected ONLY when both are empty
+// (enforced in StudentModal / validateBulkRows — never by a table-wide CHECK,
+// so legacy rows with no phone at all stay untouched). Wherever the system
+// needs a contact number (WhatsApp send paths, calling queue, copy phones),
+// resolveContactPhone picks the available one intelligently:
+//   1. preferred='student' → student phone first, guardian as fallback
+//   2. preferred='parent'  → guardian phone first, student as fallback
+//   3. preferred='auto' (default) → whichever exists (student wins ties)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Pick the best available contact number for a student.
+ * @param {{ phone?: string|null, parent_phone?: string|null }} student
+ * @param {'auto'|'student'|'parent'} [preferred]
+ * @returns {{ phone: string, kind: 'student'|'parent' }|null} normalized
+ *   international digits (20XXXXXXXXXX) + which number was used.
+ */
+export function resolveContactPhone(student, preferred = 'auto') {
+  const studentPhone = normalizeEgyptianPhone(student?.phone)
+  const parentPhone = normalizeEgyptianPhone(student?.parent_phone)
+  if (preferred === 'parent') {
+    if (parentPhone) return { phone: parentPhone, kind: 'parent' }
+    if (studentPhone) return { phone: studentPhone, kind: 'student' }
+    return null
+  }
+  if (studentPhone) return { phone: studentPhone, kind: 'student' }
+  if (parentPhone) return { phone: parentPhone, kind: 'parent' }
+  return null
+}
+
+/** True when the student has at least ONE usable contact number. */
+export function hasAnyContact(student) {
+  return Boolean(resolveContactPhone(student))
+}
+
+/**
+ * Validate a (studentPhone, guardianPhone) pair for save:
+ * each present number must be a valid Egyptian mobile; the pair fails ONLY
+ * when both are empty. Returned keys: 'contact' | 'phone' | 'parent_phone'.
+ */
+export function validateContactPair(studentPhone, parentPhone) {
+  const errs = {}
+  const s = String(studentPhone || '').trim()
+  const g = String(parentPhone || '').trim()
+  if (!s && !g) {
+    errs.contact = 'أدخل رقمًا واحدًا على الأقل — رقم الطالب أو رقم ولي الأمر'
+    return errs
+  }
+  if (s && !isValidPhone(s)) errs.phone = 'رقم الطالب غير صحيح'
+  if (g && !isValidPhone(g)) errs.parent_phone = 'رقم ولي الأمر غير صحيح'
+  return errs
+}
+
+/** Human label for which contact number is in use (queue chips, etc.). */
+export function contactKindLabel(kind, isArabic = true) {
+  if (kind === 'student') return isArabic ? 'رقم الطالب' : 'Student phone'
+  if (kind === 'parent') return isArabic ? 'ولي الأمر' : 'Guardian'
+  return isArabic ? 'رقم متاح' : 'Available'
+}
+
 /**
  * Detect iOS Safari (iPhone / iPad / iPod, plus iPadOS 13+ which reports a
  * desktop Mac UA but keeps touch points). Used by the student portal to show

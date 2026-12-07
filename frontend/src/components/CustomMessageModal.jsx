@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import Modal from './Modal'
 import { useLanguage } from '../context/LanguageContext'
-import { isValidPhone, normalizeEgyptianPhone } from '../lib/helpers'
+import { isValidPhone, normalizeEgyptianPhone, resolveContactPhone } from '../lib/helpers'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CUSTOM MESSAGE COMPOSER (owner request: "send messages to specific people
@@ -37,12 +37,13 @@ export default function CustomMessageModal({ open, onClose, students = [], setti
   const textareaRef = useRef(null)
   const [sent, setSent] = useState(false)
 
+  // Flexible contacts (068): a student is reachable with EITHER number.
   const withPhone = useMemo(
-    () => students.filter((s) => s?.phone && isValidPhone(s.phone)),
+    () => students.filter((s) => resolveContactPhone(s)),
     [students],
   )
   const withoutPhone = useMemo(
-    () => students.filter((s) => !(s?.phone && isValidPhone(s.phone))),
+    () => students.filter((s) => !resolveContactPhone(s)),
     [students],
   )
   const previewStudent = withPhone[0] || students[0] || null
@@ -71,7 +72,8 @@ export default function CustomMessageModal({ open, onClose, students = [], setti
       key: s.id,
       kind: 'custom',
       student: s,
-      phone: normalizeEgyptianPhone(s.phone),
+      phone: resolveContactPhone(s)?.phone || '',
+      contactKind: resolveContactPhone(s)?.kind || 'auto',
       message: interpolateCustomMessage(body, s),
     })))
   }

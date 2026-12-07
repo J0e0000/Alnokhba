@@ -8,8 +8,7 @@ import RecipientPickerModal from '../components/RecipientPickerModal'
 import ReportStudioModal from '../components/ReportStudioModal'
 import CustomMessageModal from '../components/CustomMessageModal'
 import { buildAttendanceMessage, getOrCreateStudentToken, buildStudentQRLink, buildQRMessage, generateLessonSummaryPDF } from '../lib/qrPdfWhatsApp'
-import { isValidPhone, studentInGroup } from '../lib/helpers'
-import { normalizeEgyptianPhone } from '../lib/helpers'
+import { isValidPhone, studentInGroup, resolveContactPhone, normalizeEgyptianPhone } from '../lib/helpers'
 import { friendlySaveErrorText } from '../lib/friendlyError'
 import { track } from '../lib/posthog'
 
@@ -50,13 +49,15 @@ export default function ReportsArea() {
       const candidates = groupStudents.map((s) => {
         const row = attendanceMap[s.id]
         const status = row?.status || 'لم يرصد'
-        const hasPhone = Boolean(s.phone && isValidPhone(s.phone))
+        const contact = resolveContactPhone(s)
+        const hasPhone = Boolean(contact)
         const reportStudent = { ...s, attendance_status: row?.status || s.attendance_status, hw_status: row?.homework_status || s.hw_status }
         return {
           key: s.id,
           kind: 'session_report',
           student: reportStudent,
-          phone: hasPhone ? normalizeEgyptianPhone(s.phone) : '',
+          phone: hasPhone ? contact.phone : '',
+          contactKind: contact?.kind || 'auto',
           message: buildAttendanceMessage(reportStudent, { status, lesson, settings: ws.settings, examScores: ws.examScoresByStudent?.[s.id] || [], exams: ws.examsList || [] }),
           lessonId: lesson.id,
           statusLabel: status,
@@ -84,9 +85,10 @@ export default function ReportsArea() {
       const groupStudents = ws.students.filter((s) => studentInGroup(s, group))
       const template = ws.settings?.qr_message_template || ''
       const results = await Promise.all(groupStudents.map(async (s) => {
-        const hasPhone = Boolean(s.phone && isValidPhone(s.phone))
+        const contact = resolveContactPhone(s)
+        const hasPhone = Boolean(contact)
         if (!hasPhone) {
-          return { key: s.id, kind: 'qr_link', student: s, phone: '', message: '', qrUrl: '', template, statusLabel: '', statusType: 'none', disabled: true }
+          return { key: s.id, kind: 'qr_link', student: s, phone: '', contactKind: 'auto', message: '', qrUrl: '', template, statusLabel: '', statusType: 'none', disabled: true }
         }
         const token = await getOrCreateStudentToken(s.id)
         if (!token) return null
@@ -94,7 +96,7 @@ export default function ReportsArea() {
         // buildQRMessage ALWAYS appends the link when the template lacks {link}
         const message = buildQRMessage(s.name, qrUrl, template)
         return {
-          key: s.id, kind: 'qr_link', student: s, phone: normalizeEgyptianPhone(s.phone),
+          key: s.id, kind: 'qr_link', student: s, phone: contact.phone, contactKind: contact.kind,
           message, qrUrl, template, statusLabel: '', statusType: 'none', disabled: false,
         }
       }))
@@ -128,10 +130,12 @@ export default function ReportsArea() {
   const bulkWelcome = () => {
     const groupStudents = ws.students.filter((s) => studentInGroup(s, group))
     const candidates = groupStudents.map((s) => {
-      const hasPhone = Boolean(s.phone && isValidPhone(s.phone))
+      const contact = resolveContactPhone(s)
+      const hasPhone = Boolean(contact)
       return {
         key: s.id, kind: 'welcome', student: s,
-        phone: hasPhone ? normalizeEgyptianPhone(s.phone) : '',
+        phone: hasPhone ? contact.phone : '',
+        contactKind: contact?.kind || 'auto',
         message: hasPhone ? (ws.settings?.msg_welcome || 'مرحبًا {studentName}').replace('{studentName}', s.name) : '',
         statusLabel: '', statusType: 'none', disabled: !hasPhone,
       }
@@ -152,10 +156,12 @@ export default function ReportsArea() {
     const groupStudents = ws.students.filter((s) => studentInGroup(s, group))
     if (!groupStudents.length) { ws.showToast?.(isArabic ? 'مفيش طلاب في المجموعة دي' : 'No students in this group', 'error'); return }
     const candidates = groupStudents.map((s) => {
-      const hasPhone = Boolean(s.phone && isValidPhone(s.phone))
+      const contact = resolveContactPhone(s)
+      const hasPhone = Boolean(contact)
       return {
         key: s.id, kind: 'custom', student: s,
-        phone: hasPhone ? normalizeEgyptianPhone(s.phone) : '',
+        phone: hasPhone ? contact.phone : '',
+        contactKind: contact?.kind || 'auto',
         message: '',
         statusLabel: '', statusType: 'none', disabled: !hasPhone,
       }

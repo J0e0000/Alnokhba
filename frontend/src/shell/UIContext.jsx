@@ -1,9 +1,18 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { CK, saveCheckpoint, loadCheckpoint, clearCheckpoint, reconcileQueueState } from '../lib/checkpoints'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // UIContext — pure UI state of the new shell (rule 35: UI state ≠ server state).
 // Server state lives in WorkspaceStore; this only holds view/navigation state,
 // the confirm dialog promise bridge, and the WhatsApp message queue UI.
+//
+// PERSISTENT CHECKPOINTS (migration 068): the queue keeps its localStorage
+// mirror AND a server-side checkpoint (operation_checkpoints) — so refresh,
+// navigation, app-switch, temporary disconnects and even LOGOUT never lose
+// progress. On login the checkpoint is reconciled against the DB state and
+// the queue resumes exactly where it stopped; completed items are never
+// re-processed. Every checkpoint call is best-effort (a missing table or
+// offline state never blocks the queue).
 // ═══════════════════════════════════════════════════════════════════════════
 
 const UIContext = createContext(null)
@@ -115,6 +124,62 @@ export function UIProvider({ teacherId, children }) {
   const [tourActive, setTourActive] = useState(false)
   const [confirmState, setConfirmState] = useState(null)
   const [queue, setQueue] = useState(() => readStoredQueue(teacherId))
+  // Session-recovery notice: set when the queue was restored from the SERVER
+  // checkpoint (cross-device / cleared storage) — the shell shows a small
+  // «تم استعادة قائمتك السابقة» banner once. Local-only reloads don't need a
+  // banner (the modal / resume chip already resumes visibly).
+  const [queueRestored, setQueueRestored] = useState(false)
+  // Keys already recorded as sent in whatsapp_send_log during the last 24h —
+  // idempotency hint so a resumed batch never re-sends blindly.
+  const [queueSentKeys, setQueueSentKeys] = useState(() => new Set())
+
+  // ── CHECKPOINT RESTORE (migration 068) ────────────────────────────────────
+  // On login/teacherId change: reconcile the server checkpoint with the
+  // localStorage mirror (newer wins — see reconcileQueueState) and resume.
+  // Logout/session expiry never deleted the row, so returning AFTER logging
+  // out still restores the exact position (re-auth required to see it).
+  useEffect(() => {
+    if (!teacherId) return
+    let alive = true
+    ;(async () => {
+      let localRaw = null
+      try {
+        const raw = localStorage.getItem(QUEUE_KEY(teacherId))
+        localRaw = raw ? JSON.parse(raw) : null
+      } catch { localRaw = null }
+      const remote = await loadCheckpoint(teacherId, CK.MESSAGE_QUEUE)
+      if (!alive) return
+      const { state, restored, source } = reconcileQueueState(localRaw, remote)
+      if (source === 'db') {
+        // Server is newer — refresh the localStorage mirror so both agree.
+        try { localStorage.setItem(QUEUE_KEY(teacherId), JSON.stringify({ ...state, savedAt: new Date().toISOString() })) } catch { /* ignore */ }
+      }
+      if (restored && source === 'db') {
+        setQueue(state)
+        setQueueRestored(true)
+        // Idempotency: flag items already recorded as sent on ANY device
+        // during the last 24h so a resumed batch never re-sends blindly.
+        try {
+          const keys = state.items.map((it) => it?.key).filter(Boolean)
+          if (keys.length) {
+            const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+            const { data: sent } = await import('../lib/supabaseClient')
+              .then(({ supabase }) => supabase.from('whatsapp_send_log')
+                .select('student_id')
+                .in('student_id', keys)
+                .eq('status', 'sent')
+                .gte('created_at', since))
+            if (alive && sent?.length) setQueueSentKeys(new Set(sent.map((r) => r.student_id)))
+          }
+        } catch { /* table missing / offline — queue still resumes fine */ }
+      } else if (remote && remote.status !== 'completed' && !restored && !localRaw) {
+        // Stale checkpoint with nothing resumable and no local copy → clean up.
+        clearCheckpoint(teacherId, CK.MESSAGE_QUEUE)
+      }
+    })()
+    return () => { alive = false }
+  }, [teacherId])
+  const clearQueueRestored = useCallback(() => setQueueRestored(false), [])
 
   const persistNav = useCallback((a, sp) => {
     try { localStorage.setItem(NAV_KEY(teacherId), JSON.stringify({ area: a, sessionParams: sp, savedAt: new Date().toISOString() })) } catch { /* ignore */ }
@@ -140,6 +205,13 @@ export function UIProvider({ teacherId, children }) {
       if (finished || !next.items.length) localStorage.removeItem(QUEUE_KEY(teacherId))
       else localStorage.setItem(QUEUE_KEY(teacherId), JSON.stringify({ ...next, savedAt: new Date().toISOString() }))
     } catch { /* ignore */ }
+    // Server checkpoint (best-effort): finished → clear; otherwise save so
+    // any device can resume from the exact position.
+    if (teacherId) {
+      const finished = next.index >= next.items.length
+      if (finished || !next.items.length) clearCheckpoint(teacherId, CK.MESSAGE_QUEUE)
+      else saveCheckpoint(teacherId, CK.MESSAGE_QUEUE, { open: next.open, items: next.items, index: next.index, status: next.status }, { position: next.index })
+    }
   }, [teacherId])
 
   const openSession = useCallback((params) => {
@@ -251,6 +323,12 @@ export function UIProvider({ teacherId, children }) {
           else localStorage.setItem(QUEUE_KEY(teacherId), JSON.stringify({ ...next, savedAt: new Date().toISOString() }))
         }
       } catch { /* ignore */ }
+      // Checkpoint follows the pointer: finished batches clear their
+      // checkpoint, mid-queue batches persist the new position.
+      if (teacherId) {
+        if (next.index >= next.items.length) clearCheckpoint(teacherId, CK.MESSAGE_QUEUE)
+        else saveCheckpoint(teacherId, CK.MESSAGE_QUEUE, { open: next.open, items: next.items, index: next.index, status: next.status }, { position: next.index })
+      }
       return next
     })
   }, [teacherId, queue])
@@ -263,18 +341,29 @@ export function UIProvider({ teacherId, children }) {
         localStorage.setItem(QUEUE_KEY(teacherId), JSON.stringify({ ...next, savedAt: new Date().toISOString() }))
       }
     } catch { /* ignore */ }
+    // Checkpoint stays ALIVE on pause (open:false) — never delete progress.
+    if (teacherId && prev.index < prev.items.length) {
+      saveCheckpoint(teacherId, CK.MESSAGE_QUEUE, { open: false, items: prev.items, index: prev.index, status: prev.status }, { position: prev.index })
+    }
     return next
   }), [teacherId])
 
   // Reopen a paused/failed batch at the exact position it stopped.
-  const reopenQueue = useCallback(() => setQueue((prev) => (
-    prev.index < prev.items.length ? { ...prev, open: true } : prev
-  )), [])
+  const reopenQueue = useCallback(() => setQueue((prev) => {
+    const next = prev.index < prev.items.length ? { ...prev, open: true } : prev
+    if (teacherId && next.index < next.items.length) {
+      saveCheckpoint(teacherId, CK.MESSAGE_QUEUE, { open: next.open, items: next.items, index: next.index, status: next.status }, { position: next.index })
+    }
+    return next
+  }), [teacherId])
 
-  // Discard the remaining batch entirely (✕ on the resume chip).
+  // Discard the remaining batch entirely (✕ on the resume chip) — the ONE
+  // explicit user cancel: local copy AND server checkpoint both go away.
+  // Logging out / session expiry NEVER reaches this path.
   const discardQueue = useCallback(() => {
     setQueue({ open: false, items: [], index: 0, status: [] })
     try { if (teacherId) localStorage.removeItem(QUEUE_KEY(teacherId)) } catch { /* ignore */ }
+    clearCheckpoint(teacherId, CK.MESSAGE_QUEUE)
   }, [teacherId])
 
   // Per-item message EDIT (owner request: "نقدر نعدل أسطر عليه" — direct line
@@ -290,6 +379,10 @@ export function UIProvider({ teacherId, children }) {
           localStorage.setItem(QUEUE_KEY(teacherId), JSON.stringify({ ...next, savedAt: new Date().toISOString() }))
         }
       } catch { /* ignore */ }
+      // Edited messages persist to the checkpoint too (survives reload).
+      if (teacherId && next.index < next.items.length) {
+        saveCheckpoint(teacherId, CK.MESSAGE_QUEUE, { open: next.open, items: next.items, index: next.index, status: next.status }, { position: next.index })
+      }
       return next
     })
   }, [teacherId])
@@ -300,11 +393,12 @@ export function UIProvider({ teacherId, children }) {
     taskParams, openTask, closeTask, goHomeworkHub,
     oeParams, openOnlineExam, closeOnlineExam,
     queue, startQueue, advanceQueue, closeQueue, reopenQueue, discardQueue, updateQueueItemMessage,
+    queueRestored, clearQueueRestored, queueSentKeys,
     historyStudentId, openStudentHistory, clearHistoryStudent,
     historyOpen, setHistoryOpen,
     insightsIntent, openInsights, clearInsightsIntent,
     tourActive, setTourActive,
-  }), [area, setArea, sessionParams, openSession, closeSession, askConfirm, examParams, openExam, closeExam, taskParams, openTask, closeTask, goHomeworkHub, oeParams, openOnlineExam, closeOnlineExam, queue, startQueue, advanceQueue, closeQueue, reopenQueue, discardQueue, updateQueueItemMessage, historyStudentId, openStudentHistory, clearHistoryStudent, historyOpen, insightsIntent, openInsights, clearInsightsIntent, tourActive])
+  }), [area, setArea, sessionParams, openSession, closeSession, askConfirm, examParams, openExam, closeExam, taskParams, openTask, closeTask, goHomeworkHub, oeParams, openOnlineExam, closeOnlineExam, queue, startQueue, advanceQueue, closeQueue, reopenQueue, discardQueue, updateQueueItemMessage, queueRestored, clearQueueRestored, queueSentKeys, historyStudentId, openStudentHistory, clearHistoryStudent, historyOpen, insightsIntent, openInsights, clearInsightsIntent, tourActive])
 
   return (
     <UIContext.Provider value={value}>
