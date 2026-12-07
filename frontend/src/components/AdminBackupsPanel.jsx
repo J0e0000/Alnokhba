@@ -566,7 +566,7 @@ export default function AdminBackupsPanel({ showToast }) {
 
               {restoreStep === 'select' && (
                 <div>
-                  <p className="text-sm font-bold text-fg mb-2">١) اختار المستخدم اللي عايز تستعيد بياناته:</p>
+                  <p className="text-sm font-bold text-fg mb-2">1) اختار المستخدم اللي عايز تستعيد بياناته:</p>
                   <select value={restoreTeacherId} onChange={(e) => {
                     setRestoreTeacherId(e.target.value)
                     const t = restorePreview.teachers?.find((x) => x.id === e.target.value)
@@ -582,7 +582,7 @@ export default function AdminBackupsPanel({ showToast }) {
 
               {restoreStep === 'teacher' && selectedTeacher && (
                 <div>
-                  <p className="text-sm font-bold text-fg mb-2">٢) اختار أنواع البيانات اللي هتُستعاد لـ <span className="text-brand-gold-hover">{selectedTeacher.name || selectedTeacher.sheet}</span>:</p>
+                  <p className="text-sm font-bold text-fg mb-2">2) اختار أنواع البيانات اللي هتُستعاد لـ <span className="text-brand-gold-hover">{selectedTeacher.name || selectedTeacher.sheet}</span>:</p>
                   <div className="grid sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto">
                     {(selectedTeacher.blocks || []).map((b) => (
                       <label key={b.table} className="flex items-center gap-2 bg-surface-container border border-outline rounded-lg px-3 py-2 text-sm cursor-pointer">
@@ -598,7 +598,7 @@ export default function AdminBackupsPanel({ showToast }) {
 
               {restoreStep === 'conflicts' && (
                 <div>
-                  <p className="text-sm font-bold text-fg mb-2">٣) مراجعة التعارضات والتأكيد:</p>
+                  <p className="text-sm font-bold text-fg mb-2">3) مراجعة التعارضات والتأكيد:</p>
                   <div className="max-h-56 overflow-y-auto space-y-1.5">
                     {restoreBlocks.map((table) => {
                       const c = restorePreview.conflicts?.[table]

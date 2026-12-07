@@ -1069,7 +1069,7 @@ function CardsPrintModal({ isArabic, studentCount, placeholderCount, setPlacehol
         <h3 className="text-base font-extrabold m-0 mb-1"><Icon name="credit-card" size={18} style={{ verticalAlign: '-0.25em' }} /> {isArabic ? 'طباعة كروت الطلاب' : 'Print student QR cards'}</h3>
         <p className="text-[.72rem] text-fg-muted mt-0 mb-3 leading-relaxed">
           {isArabic
-            ? 'كل كرت مطبوع بوجهين: الوجه الأمامي (اللوجو + اسم الطالب وكوده ومرحلته) والخلفي (QR الحضور). ٨ كروت في صفحة A4 مع خطوط قص — اطبع الوجوه ثم الظهراني واطبعهم على نفس الكرت.'
+            ? 'كل كرت مطبوع بوجهين: الوجه الأمامي (اللوجو + اسم الطالب وكوده ومرحلته) والخلفي (QR الحضور). 8 كروت في صفحة A4 مع خطوط قص — اطبع الوجوه ثم الظهراني واطبعهم على نفس الكرت.'
             : 'Every printed card has two faces: FRONT (logo + student name, code and stage) and BACK (the attendance QR). 8 cards per A4 page with cut guides — print the fronts, then the backs.'}
         </p>
         <div className="rounded-xl p-3 mb-3" style={{ background: 'var(--surface-container, rgba(20,45,98,.06))', border: '1px solid var(--surface-border)' }}>

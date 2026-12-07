@@ -547,7 +547,7 @@ export default function InsightsReport() {
             <h3 className="text-[.8rem] font-extrabold m-0 mb-2">مجالات إضافية</h3>
             <div className="grid gap-2 md:grid-cols-2">
               <div className="rounded-2xl px-3.5 py-3" style={{ border: '1px solid var(--surface-border)' }}>
-                <span className="text-[.74rem] font-extrabold">اتجاه الدرجات (آخر ٩٠ يوم)</span>
+                <span className="text-[.74rem] font-extrabold">اتجاه الدرجات (آخر 90 يوم)</span>
                 {ac?.examSeries?.length > 0 ? (
                   <details className="mt-2">
                     <summary className="text-[.68rem] font-bold cursor-pointer text-fg-muted">افتح الرسم</summary>
@@ -600,7 +600,7 @@ export default function InsightsReport() {
                   onClick={() => setPeriodDays(d)}
                   aria-pressed={periodDays === d}
                 >
-                  {d === 'week' ? 'هذا الأسبوع' : d === 30 ? 'آخر ٣٠ يوم' : d === 90 ? 'آخر ٩٠ يوم' : 'الكل'}
+                  {d === 'week' ? 'هذا الأسبوع' : d === 30 ? 'آخر 30 يوم' : d === 90 ? 'آخر 90 يوم' : 'الكل'}
                 </button>
               ))}
             </div>

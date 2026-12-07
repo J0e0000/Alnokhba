@@ -67,7 +67,7 @@ function seed() {
   ]
   const lessonToday = {
     id: uid(), teacher_id: t, group_name: groups[0], stage: 'الثاني الثانوي',
-    session_date: todayStr(), status: 'open', lesson_topic: 'الثورة العرابية — الأسباب', homework_text: 'حل أسئلة الصفحة ٤٥',
+    session_date: todayStr(), status: 'open', lesson_topic: 'الثورة العرابية — الأسباب', homework_text: 'حل أسئلة الصفحة 45',
     video_link: '', started_at: iso(-95), ended_at: null, created_at: iso(-95), updated_at: iso(-30),
   }
   const lessonYesterday = {

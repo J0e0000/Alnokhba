@@ -199,8 +199,8 @@ export function buildCurrentState({ students = [], domains, insights = [], now =
     bullets.push(
       a.examAvgCur != null
         ? (a.examAvgPrev != null
-          ? `متوسط الامتحانات في آخر ٤ أسابيع ${a.examAvgCur}% مقابل ${a.examAvgPrev}% قبله.`
-          : `متوسط الامتحانات في آخر ٤ أسابيع ${a.examAvgCur}%.`)
+          ? `متوسط الامتحانات في آخر 4 أسابيع ${a.examAvgCur}% مقابل ${a.examAvgPrev}% قبله.`
+          : `متوسط الامتحانات في آخر 4 أسابيع ${a.examAvgCur}%.`)
         : 'مفيش امتحانات كفاية في الفترة لأي حكم على المستوى الأكاديمي.',
     )
   }
@@ -209,8 +209,8 @@ export function buildCurrentState({ students = [], domains, insights = [], now =
     bullets.push(
       at.absRateCur != null
         ? (at.absRatePrev != null
-          ? `نسبة الغياب ${pct(at.absRateCur)}% في آخر ٤ أسابيع مقابل ${pct(at.absRatePrev)}% الشهر اللي فاته.`
-          : `نسبة الغياب ${pct(at.absRateCur)}% في آخر ٤ أسابيع.`)
+          ? `نسبة الغياب ${pct(at.absRateCur)}% في آخر 4 أسابيع مقابل ${pct(at.absRatePrev)}% الشهر اللي فاته.`
+          : `نسبة الغياب ${pct(at.absRateCur)}% في آخر 4 أسابيع.`)
         : 'مفيش رصد حضور كفاية في الفترة دي.',
     )
   }
@@ -220,12 +220,12 @@ export function buildCurrentState({ students = [], domains, insights = [], now =
       hw.hwRateCur != null
         ? (hw.hwRatePrev != null
           ? `تسليم الواجب ${pct(hw.hwRateCur)}% مقابل ${pct(hw.hwRatePrev)}% الشهر اللي فاته.`
-          : `تسليم الواجب ${pct(hw.hwRateCur)}% في آخر ٤ أسابيع.`)
+          : `تسليم الواجب ${pct(hw.hwRateCur)}% في آخر 4 أسابيع.`)
         : 'مفيش علامات واجب كفاية في الفترة.',
     )
   }
   const ops = domains?.operations
-  if (ops) bullets.push(ops.heldCur ? `اتعقدت ${ops.heldCur} حصة مسجلة في آخر ٤ أسابيع على ${ops.groups} مجموعات.` : 'مفيش حصص مكتملة مسجلة في آخر ٤ أسابيع.')
+  if (ops) bullets.push(ops.heldCur ? `اتعقدت ${ops.heldCur} حصة مسجلة في آخر 4 أسابيع على ${ops.groups} مجموعات.` : 'مفيش حصص مكتملة مسجلة في آخر 4 أسابيع.')
   const en = domains?.engagement
   if (en?.provided) bullets.push(en.negativeNotes ? `ملاحظات سلوكية سلبية مسجلة: ${en.negativeNotes} على ${en.flaggedStudents} طالب في الفترة.` : 'مفيش ملاحظات سلوكية سلبية مسجلة في الفترة.')
 

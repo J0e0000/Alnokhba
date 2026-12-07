@@ -67,7 +67,7 @@ function seed() {
   ]
   const lessonToday = {
     id: uid(), teacher_id: t, group_name: groups[0], stage: 'الثاني الثانوي',
-    session_date: todayStr(), status: 'open', lesson_topic: 'الثورة العرابية — الأسباب', homework_text: 'حل أسئلة الصفحة ٤٥',
+    session_date: todayStr(), status: 'open', lesson_topic: 'الثورة العرابية — الأسباب', homework_text: 'حل أسئلة الصفحة 45',
     video_link: '', started_at: iso(-95), ended_at: null, created_at: iso(-95), updated_at: iso(-30),
   }
   const lessonYesterday = {
@@ -171,7 +171,7 @@ function seed() {
   }
   // واجب تاني منشور بدون تسليم — جاهز لتجربة صفحة /hw كاملة (أسئلة نصها فاضي)
   const hwTask2 = {
-    id: uid(), teacher_id: t, title: 'واجب الكتاب — صفحة ٦٠',
+    id: uid(), teacher_id: t, title: 'واجب الكتاب — صفحة 60',
     description: 'الواجب في الكتاب — حدد الإجابة من عندك.',
     group_name: null, due_date: dayStr(5), video_url: null,
     questions: [
@@ -183,7 +183,7 @@ function seed() {
     created_at: iso(-60 * 24), updated_at: iso(-60 * 24),
   }
   const hwTaskSimple = {
-    id: uid(), teacher_id: t, title: 'حل أسئلة الكتاب صفحة ٤٥',
+    id: uid(), teacher_id: t, title: 'حل أسئلة الكتاب صفحة 45',
     group_name: groups[0], due_date: dayStr(2), questions: null,
     max_score: 0, status: 'published', version: 1,
     created_at: iso(-60 * 24), updated_at: iso(-60 * 24),

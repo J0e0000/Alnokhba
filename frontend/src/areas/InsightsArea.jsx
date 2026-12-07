@@ -431,7 +431,7 @@ export default function InsightsArea() {
     return ordered
   }, [ws.students, ws.examScoresByStudent])
 
-  const periodLabel = periodDays === 'week' ? 'هذا الأسبوع (الجمعة ← الخميس)' : periodDays === 30 ? 'آخر ٣٠ يوم' : periodDays === 90 ? 'آخر ٩٠ يوم' : 'كل الفترات'
+  const periodLabel = periodDays === 'week' ? 'هذا الأسبوع (الجمعة ← الخميس)' : periodDays === 30 ? 'آخر 30 يوم' : periodDays === 90 ? 'آخر 90 يوم' : 'كل الفترات'
   const academicD = domains?.academic
   const attendanceD = domains?.attendance
   const homeworkD = domains?.homework
@@ -598,7 +598,7 @@ export default function InsightsArea() {
             >
               {academicD?.examSeries?.length > 0 && (
                 <details className="mt-2">
-                  <summary className="text-[.68rem] font-bold cursor-pointer text-fg-muted">اتجاه الدرجات (آخر ٩٠ يوم)</summary>
+                  <summary className="text-[.68rem] font-bold cursor-pointer text-fg-muted">اتجاه الدرجات (آخر 90 يوم)</summary>
                   <div className="mt-2 h-[180px]">
                     <Suspense fallback={<ChartsFallback />}>
                       <Charts present={0} absent={0} unrecorded={0} examDatesMap={examDatesMap90} variant="scores" />
@@ -660,7 +660,7 @@ export default function InsightsArea() {
                 onClick={() => setPeriodDays(d)}
                 aria-pressed={periodDays === d}
               >
-                {d === 'week' ? 'هذا الأسبوع' : d === 30 ? 'آخر ٣٠ يوم' : d === 90 ? 'آخر ٩٠ يوم' : 'الكل'}
+                {d === 'week' ? 'هذا الأسبوع' : d === 30 ? 'آخر 30 يوم' : d === 90 ? 'آخر 90 يوم' : 'الكل'}
               </button>
             ))}
           </div>

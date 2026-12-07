@@ -365,7 +365,7 @@ export const REPORT_KINDS = {
   },
   weekly: {
     section: 'student', icon: '📊', title: 'التقرير الأسبوعي للطالب',
-    desc: 'بدل ١٠ رسائل — ملخص أسبوعي واحد: حضور، امتحانات، واجبات، نقاط.',
+    desc: 'بدل 10 رسائل — ملخص أسبوعي واحد: حضور، امتحانات، واجبات، نقاط.',
     settingsKey: 'msg_student_weekly',
   },
   exam: {

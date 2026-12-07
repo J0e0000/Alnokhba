@@ -86,11 +86,14 @@ export async function retireUpdateNotifications(teacherId) {
 // key means EVERY teacher sees the new popup exactly once (fresh dismissal
 // row + fresh localStorage key), i.e. «إشعار لكل المستخدمين إن فيه أبديت
 // جديد نزل» — the same broadcast pattern as v2.
-const POPUP_ROW_NAME = 'platform-update-popup-v3'
+// v4 (owner request, hotfix 2026-12): تسجيل الطلاب الجدد وكتابة أرقامهم —
+// the student-registration/phone-numbers fix broadcast. Every teacher sees
+// it exactly once (fresh dismissal row + fresh localStorage key).
+const POPUP_ROW_NAME = 'platform-update-popup-v4'
 
 const popupRowId = (teacherId) => updateRowId(POPUP_ROW_NAME, teacherId)
 
-const popupLocalKey = (teacherId) => `alnokhba_update_popup_done_v3_${teacherId}`
+const popupLocalKey = (teacherId) => `alnokhba_update_popup_done_v4_${teacherId}`
 
 function popupLocalDismissed(teacherId) {
   try { return localStorage.getItem(popupLocalKey(teacherId)) === '1' } catch { return false }
@@ -141,27 +144,27 @@ export async function dismissUpdatePopup(teacherId) {
   return 'local'
 }
 
-/** Popup copy — what's new (recipient picker + inline call button + 3-tier
- * pricing) as a short friendly Arabic tutorial — 4 steps, LATIN digits. */
+/** Popup copy — what's new (student registration + phone numbers hotfix) as
+ * a short friendly Arabic tutorial — 4 steps, LATIN digits. */
 export const UPDATE_POPUP_CONTENT = {
   title: 'النخبة فيها أبديت جديد',
-  subtitle: 'شوف إيه اللي بقى تقدر تعمله من النهارده — في 4 خطوات سريعة',
+  subtitle: 'شوف إيه اللي اتصلح وبقى تقدر تعمله من النهارده — في 4 خطوات سريعة',
   steps: [
     {
       icon: 'users',
-      text: 'اختار مين هيستلم رسايلك: أولياء الأمور أو الطلاب نفسهم — التقارير بتتوجه لأولياء الأمور تلقائيًا، وكروت QR للطلاب تلقائيًا، وتقدر تغيّر الاختيار قبل أي إرسال.',
+      text: 'تسجيل الطلاب الجدد وكتابة أرقامهم اتبقوا شغالين تمام: ضيف طالب جديد برقمه الشخصي أو رقم ولي أمره — الرقم اللي بتكتبه بيتحفظ صح وبيظهر في كل مكان.',
     },
     {
       icon: 'phone-call',
-      text: 'زرار اتصال جديد في قائمة الإرسال: جنب زرار الإرسال والتخطي، بيفتح اتصال مباشر على نفس الرقم — من نفس الشاشة ومن غير ما يحرك القائمة.',
+      text: 'رقم ولي الأمر في خانته: في ملف الطالب، رقم الطالب ورقم ولي أمره كل واحد في مكانه — والواتساب والاتصال بيستخدموا الأنسب تلقائيًا حسب اختيارك.',
     },
     {
-      icon: 'smartphone',
-      text: 'كل طالب ممكن يبقى ليه رقمين: رقمه الشخصي ورقم ولي أمره، والمنصة بتستخدم الأنسب تلقائيًا حسب اختيارك — ودي مش خانة لوحدها، كلها في نفس مكان الإرسال.',
+      icon: 'bar-chart',
+      text: 'أرقام واضحة في كل التقارير والتحليلات: كل الأرقام اللي بتشوفها في التقارير والرسوم والملاحظات (آخر 4 أسابيع، آخر 30 يوم، آخر 90 يوم) بخط لاتيني واضح ومقروء.',
     },
     {
       icon: 'wallet',
-      text: 'أسعار جديدة واضحة: الأساسي 200 جنيه في الشهر حتى 150 طالب، والأوسط 300 جنيه لحد 400 طالب، والأخير 450 جنيه لأكتر من 400 — والتفعيل بيتأكد على واتساب.',
+      text: 'الأسعار الفعلية مكتوبة بالتفصيل: باقة الأخير 450 جنيه بامتازاتها الحقيقية — واجبات بالذكاء الاصطناعي، فريق التحليل، حسابات مساعدين، تطبيق موبايل بهويتك.',
     },
   ],
   cta: 'يلا نشوف الجديد',

@@ -5,6 +5,27 @@ import { useState } from 'react'
 import { useCenters } from './CentersStore'
 import { studentsOfGroup, roomConflict, todaySessions, sessionStudentCount, api } from './centersApi'
 import { NAVY } from './DashboardToday'
+import { supabase } from '../lib/supabaseClient'
+
+// Migration 068 deploy-safe guard: students.parent_phone may not exist in the
+// live DB yet (schema cache). ONE cached head-probe decides whether student
+// inserts carry the column. When it's missing, a guardian-only number falls
+// back into `phone` so a written number is never silently lost — same rule
+// the main workspace store applies. When the migration runs, the probe flips
+// on by itself (no redeploy needed).
+let _parentPhoneOk = null
+function parentPhoneEnabled() {
+  if (_parentPhoneOk == null) {
+    try {
+      _parentPhoneOk = supabase.from('students').select('parent_phone', { head: true })
+        .then((r) => !r.error)
+        .catch(() => false)
+    } catch {
+      _parentPhoneOk = Promise.resolve(false)
+    }
+  }
+  return _parentPhoneOk
+}
 
 const inputStyle = { border: '1px solid rgba(14,41,84,.18)', borderRadius: 10, padding: '9px 11px', fontSize: 13, fontFamily: 'inherit', width: '100%', boxSizing: 'border-box' }
 const labelStyle = { fontSize: 11.5, fontWeight: 800, color: '#64748B', display: 'block', marginBottom: 3 }
@@ -151,7 +172,16 @@ export function PeopleTab() {
     if (!student.name.trim()) return
     setBusy(true)
     try {
-      await createRow('students', { center_id: centerId, name: student.name.trim(), phone: student.phone || null, parent_phone: student.parent_phone || null, stage: student.stage || null }, 'إضافة طالب')
+      const name = student.name.trim()
+      const own = String(student.phone || '').trim()
+      const guardian = String(student.parent_phone || '').trim()
+      const ok = await parentPhoneEnabled()
+      // Column not migrated yet → guardian number falls back to `phone` when
+      // the student's own number is empty (never lose a written number).
+      const payload = ok
+        ? { center_id: centerId, name, phone: own || null, parent_phone: guardian || null, stage: student.stage || null }
+        : { center_id: centerId, name, phone: own || guardian || null, stage: student.stage || null }
+      await createRow('students', payload, 'إضافة طالب')
       setStudent({ name: '', phone: '', parent_phone: '', stage: '' })
     } catch {} finally { setBusy(false) }
   }

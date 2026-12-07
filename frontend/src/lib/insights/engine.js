@@ -181,8 +181,8 @@ export function runInsightAnalysis(input = {}) {
 
     const lines = [
       absRatePrev != null
-        ? `غياب مجموعة ${group} وصل ${pct(absRate)}% في آخر ٤ أسابيع، مقابل ${pct(absRatePrev)}% الشهر اللي فاته.`
-        : `غياب مجموعة ${group} وصل ${pct(absRate)}% في آخر ٤ أسابيع.`,
+        ? `غياب مجموعة ${group} وصل ${pct(absRate)}% في آخر 4 أسابيع، مقابل ${pct(absRatePrev)}% الشهر اللي فاته.`
+        : `غياب مجموعة ${group} وصل ${pct(absRate)}% في آخر 4 أسابيع.`,
       `الغياب بيأثر على ${affected.size} طالب — وده بيتسبب في فجوات في الفهم وتأخير في المنهج.`,
     ]
 
@@ -234,7 +234,7 @@ export function runInsightAnalysis(input = {}) {
       title: `${arNum(repeat.length)} طلاب في مجموعة ${group} غايبين بشكل متكرر`,
       lines: [
         `الأسامي: ${names}.`,
-        `كل واحد فيهم فاتته ${pct(cfg.repeatAbsenceShare)}% أو أكتر من حصص المجموعة في آخر ٤ أسابيع — ده مش غياب عادي وبيأثر على مستواهم.`,
+        `كل واحد فيهم فاتته ${pct(cfg.repeatAbsenceShare)}% أو أكتر من حصص المجموعة في آخر 4 أسابيع — ده مش غياب عادي وبيأثر على مستواهم.`,
       ],
       action: 'ابعت تقارير الغياب لأولياء الأمور من صفحة التقارير، واتفق معاهم على خطة متابعة قبل ما الغياب يتضاعف.',
       students: repeat.map((s) => ({ id: s.id, name: s.name })),
@@ -279,8 +279,8 @@ export function runInsightAnalysis(input = {}) {
       title: `تسليم الواجب في مجموعة ${group}${dropped ? ' بيقل بشكل ملحوظ' : ' واطي بشكل مستمر'}`,
       lines: [
         hwRatePrev != null
-          ? `نسبة تسليم الواجب نزلت لـ ${pct(hwRate)}% في آخر ٤ أسابيع، وكانت ${pct(hwRatePrev)}% قبله.`
-          : `نسبة تسليم الواجب ${pct(hwRate)}% بس في آخر ٤ أسابيع.`,
+          ? `نسبة تسليم الواجب نزلت لـ ${pct(hwRate)}% في آخر 4 أسابيع، وكانت ${pct(hwRatePrev)}% قبله.`
+          : `نسبة تسليم الواجب ${pct(hwRate)}% بس في آخر 4 أسابيع.`,
         'الواجب هو أساس متابعة الفهم — الاستمرار كده هيبان في مستوى الطلاب مع الوقت.',
       ],
       action: 'راجع نوع الواجب المطلوب وصعوبته، وابعت تذكير للأولياء بمتابعة الواجب — ممكن تخصص رسالة للمجموعة من قوالب الرسائل.',
@@ -506,7 +506,7 @@ export function runInsightAnalysis(input = {}) {
         type: 'engagement-drop',
         group: null,
         severity: 'watch',
-        title: `${arNum(flagged.length)} طلاب عليهم ملاحظات سلوكية متكررة في آخر ٤ أسابيع`,
+        title: `${arNum(flagged.length)} طلاب عليهم ملاحظات سلوكية متكررة في آخر 4 أسابيع`,
         lines: [
           `الأسامي: ${names}.`,
           `كل واحد فيهم عليه ${cfg.engagementMinNotes} ملاحظات سلبية مسجلة أو أكتر في نفس الفترة — ده تسجيل ملاحظات حقيقي، والسبب المحتمل مش واضح من البيانات لوحدها.`,

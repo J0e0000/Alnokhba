@@ -136,7 +136,7 @@ export default function AnalyticsArea() {
     return list.sort((a, b) => order[a.severity] - order[b.severity]).slice(0, 12)
   }, [ws.students, ws.examScoresByStudent, ws.absenceStreaks, ws.settings, isArabic])
 
-  const periodLabel = periodDays === 'week' ? 'هذا الأسبوع (الجمعة → الخميس)' : periodDays === 30 ? 'آخر ٣٠ يوم' : periodDays === 90 ? 'آخر ٩٠ يوم' : 'كل الفترات'
+  const periodLabel = periodDays === 'week' ? 'هذا الأسبوع (الجمعة → الخميس)' : periodDays === 30 ? 'آخر 30 يوم' : periodDays === 90 ? 'آخر 90 يوم' : 'كل الفترات'
 
   return (
     <div>
@@ -153,7 +153,7 @@ export default function AnalyticsArea() {
               onClick={() => setPeriodDays(d)}
               aria-pressed={periodDays === d}
             >
-              {d === 'week' ? 'هذا الأسبوع' : d === 30 ? 'آخر ٣٠ يوم' : d === 90 ? 'آخر ٩٠ يوم' : 'الكل'}
+              {d === 'week' ? 'هذا الأسبوع' : d === 30 ? 'آخر 30 يوم' : d === 90 ? 'آخر 90 يوم' : 'الكل'}
             </button>
           ))}
         </div>
