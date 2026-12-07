@@ -39,37 +39,31 @@ and save all the keys you have».
 | Database password / Connection string | https://supabase.com/dashboard/project/pbsythpzncjoafpmijyd/settings/database | اتصال Postgres مباشر |
 | service_role / secret keys | https://supabase.com/dashboard/project/pbsythpzncjoafpmijyd/settings/api | عمليات backend حساسة |
 
-## 4) حالة الميجريشنز (تدقيق 2026-12-07)
+## 4) حالة الميجريشنز — ✅ مكتملة بالكامل (2026-12-07)
 
 تمت مراجعة كل ملفات `supabase/migration_*.sql` (75 ملف) ضد قاعدة البيانات الحية.
 
-**✅ متطبقة** — كل الجداول والأعمدة الأساسية موجودة: من 002 حتى 067 (بما فيها
-050 المراكز، 055/056/057 الامتحانات والواجبات، 064 المجموعات المتعددة، 066 الدمج)
-+ جداول 049/060 الخاصة موجودة (permission-denied مقصود — مفيش grant لـ anon).
+**الحزمة الأخيرة اتشغّلت بنجاح (2026-12-07) عبر Supabase Management API**
+باستخدام Personal Access Token (متجدد من https://supabase.com/dashboard/account/tokens
+ومش متخزن في الريبو): الملف `supabase/HOTFIX-APPLY-044-046-047-068.sql` اتنفّذ
+كامل، وتحقق كل عنصر live:
 
-**⚠️ ناقصة — مستنية تشغيل:**
-
-| الملف | الناقص في قاعدة البيانات |
+| العنصر | الحالة بعد التشغيل |
 |---|---|
-| `supabase/migration_044_analytics_team.sql` | جداول `analytics_reports` / `analytics_runs` / `analytics_insights` |
-| `supabase/migration_047_report_template_columns.sql` | عمود `teacher_settings.msg_student_weekly` |
-| `supabase/migration_068_flexible_contacts_call_queue_checkpoints.sql` | عمود `students.parent_phone` + جداول `call_queue` / `operation_checkpoints` — **وده سبب خطأ التطبيق الحالي** لأن الواجهة بتستخدمهم فعليًا |
-| `supabase/migration_046_trial_7_days.sql` | ضبط default تجربة 7 أيام على `profiles.subscription_expires_at` (idempotent — يُشغَّل للتأكيد) |
+| جداول `analytics_runs` / `analytics_reports` / `analytics_insights` (044) | ✅ موجودة + أعمدة `dedupe_key`/`run_type`/`status`/`teacher_id` |
+| default تجربة 7 أيام على `profiles.subscription_expires_at` (046) | ✅ `(now() + '7 days'::interval)` |
+| عمود `teacher_settings.msg_student_weekly` (047) | ✅ موجود |
+| عمود `students.parent_phone` (068) | ✅ موجود |
+| جداول `call_queue` / `operation_checkpoints` (068) | ✅ موجودة + دالة `claim_next_call` |
 
-**طريقة الإغلاق (أي واحدة من الاتنين):**
-1. إعطاء الوكيل Personal Access Token من لينك الإصدار فوق — يُشغّل الملفات
-   بالترتيب (046 → 044 → 047 → 068) ويُعيد التدقيق تلقائيًا.
-2. أو يدويًا (دقيقة واحدة): Supabase Dashboard → SQL Editor →
-   https://supabase.com/dashboard/project/pbsythpzncjoafpmijyd/sql/new
-   → الصق ملف **`supabase/HOTFIX-APPLY-044-046-047-068.sql`** كامل → Run.
-   الملف بيجمّع الأربعة بالترتيب الصح وكلهم idempotent (آمنين لإعادة التشغيل).
-   بعد التشغيل المميزات اللي محتاجاهم بيشتغلوا لوحدهم من غير deploy جديد
-   (الواجهة بتفحص الأعمدة لما تفتح).
+**التدقيق النهائي الشامل:** كل جدول مُصرّح به في أي ملف ميجريشن (35 جدول
+مميز) اتأكد إنه موجود live — مفيش أي جدول ناقص من أي ميجريشن قديم أو جديد
+(قاعدة البيانات فيها 77 جدول public إجمالًا).
 
-**حالة الـ hotfix (2026-12-07):** الواجهة بتشتغل مع قاعدة البيانات الحية زي
-ما هي — تسجيل الطلاب وكتابة الأرقام شغالين، ورقم ولي الأمر بيتحفظ في `phone`
-لو العمود لسه مش موجود. تشغيل الحزمة فوق بيفتح: رقم ولي الأمر في عموده،
-قائمة الاتصال على السيرفر، نقاط الحفظ، وفريق التحليل.
+**حالة الـ hotfix (2026-12-07):** تسجيل الطلاب وكتابة الأرقام شغالين في
+الإنتاج — والآن بعد تشغيل الحزمة، رقم ولي الأمر بيتحفظ في عموده المخصص
+`parent_phone`، وقائمة الاتصال على السيرفر ونقاط الحفظ وفريق التحليل كلهم
+مفعّلين بالكامل من غير أي deploy إضافي (الواجهة بتكتشف الأعمدة تلقائيًا).
 
 ---
 *ملف `.env.production` داخل `frontend/` مُضاف للريبو بقصد (private repo) بأمر
