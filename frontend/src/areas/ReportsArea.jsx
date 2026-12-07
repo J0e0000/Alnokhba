@@ -49,7 +49,8 @@ export default function ReportsArea() {
       const candidates = groupStudents.map((s) => {
         const row = attendanceMap[s.id]
         const status = row?.status || 'لم يرصد'
-        const contact = resolveContactPhone(s)
+        // OWNER RULE: session reports go to the GUARDIANS by default.
+        const contact = resolveContactPhone(s, 'parent')
         const hasPhone = Boolean(contact)
         const reportStudent = { ...s, attendance_status: row?.status || s.attendance_status, hw_status: row?.homework_status || s.hw_status }
         return {
@@ -71,6 +72,7 @@ export default function ReportsArea() {
         title: isArabic ? `تقارير الحصة — ${lesson.session_date}` : `Session reports — ${lesson.session_date}`,
         subtitle: isArabic ? 'المقترح: كل الطلاب — رسالة حسب حالة كل طالب. عدّل التحديد كما تحب.' : 'Suggested: everyone — message matches each student\'s status. Adjust freely.',
         preselect: 'all',
+        contactPreference: 'parent', // reports → fathers by default (owner rule)
       })
     } finally { setBusy('') }
   }
@@ -85,7 +87,8 @@ export default function ReportsArea() {
       const groupStudents = ws.students.filter((s) => studentInGroup(s, group))
       const template = ws.settings?.qr_message_template || ''
       const results = await Promise.all(groupStudents.map(async (s) => {
-        const contact = resolveContactPhone(s)
+        // OWNER RULE: QR portal links go to the STUDENTS themselves by default.
+        const contact = resolveContactPhone(s, 'student')
         const hasPhone = Boolean(contact)
         if (!hasPhone) {
           return { key: s.id, kind: 'qr_link', student: s, phone: '', contactKind: 'auto', message: '', qrUrl: '', template, statusLabel: '', statusType: 'none', disabled: true }
@@ -105,6 +108,7 @@ export default function ReportsArea() {
       setPicker({
         candidates,
         title: isArabic ? 'روابط البوابة (QR)' : 'Portal links (QR)',
+        contactPreference: 'student', // QR → students themselves (owner rule)
         subtitle: isArabic ? 'المقترح: كل من لديه رقم صحيح. لن يُرسل شيء حتى تضغط متابعة.' : 'Suggested: everyone with a valid phone. Nothing sends until you continue.',
         preselect: 'hasphone',
       })
@@ -144,6 +148,7 @@ export default function ReportsArea() {
     setPicker({
       candidates,
       title: isArabic ? 'رسالة ترحيب جماعية' : 'Bulk welcome message',
+      contactPreference: 'auto',
       subtitle: isArabic ? 'المقترح: كل من لديه رقم صحيح. لن يُرسل شيء حتى تضغط متابعة.' : 'Suggested: everyone with a valid phone. Nothing sends until you continue.',
       preselect: 'hasphone',
     })
@@ -169,6 +174,7 @@ export default function ReportsArea() {
     setPicker({
       candidates,
       custom: true,
+      contactPreference: 'auto',
       title: isArabic ? `رسالة لمحددين — ${group}` : `Message specific people — ${group}`,
       subtitle: isArabic ? 'اختار الطلاب المطلوبين، وبعدها اكتب الرسالة مرة واحدة وتبعت لكل واحد باسمه.' : 'Pick the students, then write the message once — each gets a personalized copy.',
       preselect: 'manual',
@@ -328,6 +334,7 @@ export default function ReportsArea() {
           candidates={picker.candidates}
           title={picker.title}
           subtitle={picker.subtitle}
+          contactPreference={picker.contactPreference || 'auto'}
           preselected={(c) => (picker.preselect === 'all' ? true : picker.preselect === 'manual' ? false : picker.preselect === 'hasphone' ? !c.disabled : c.statusType === picker.preselect)}
           onStart={(items) => {
             setPicker(null)

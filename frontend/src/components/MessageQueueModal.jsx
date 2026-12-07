@@ -1,7 +1,7 @@
 import Icon, { hasIcon } from './icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Modal from './Modal'
-import { buildWhatsAppUrl } from '../lib/helpers'
+import { buildWhatsAppUrl, contactKindLabel } from '../lib/helpers'
 import { buildQRWhatsAppUrl } from '../lib/qrPdfWhatsApp'
 
 const BATCH_SIZE = 100
@@ -165,7 +165,12 @@ export default function MessageQueueModal({ open, onClose, queue, index, status,
           ⚠ تم إرسال رسالة لهذا الطالب خلال آخر 24 ساعة (مسجل عند السيرفر) — راجع قبل الإرسال أو اضغط تخطي.
         </p>
       )}
-      <p className="text-sm mb-2"><strong>{recipientLabel}:</strong> {recipientName}</p>
+      <p className="text-sm mb-2">
+        <strong>{recipientLabel}:</strong> {recipientName}
+        {item.contactKind && item.contactKind !== 'auto' && (
+          <span className="nk-pill nk-pill-neutral !text-[.62rem] ms-2 align-middle">{contactKindLabel(item.contactKind)}</span>
+        )}
+      </p>
       {(sentCount > 0 || skippedCount > 0) && (
         <p className="text-[.68rem] mb-1 text-fg-subtle">
           تم إرسال <b>{sentCount}</b>{skippedCount > 0 && (<> · تم تخطي <b>{skippedCount}</b></>)} · المتبقي <b>{remainingCount}</b>

@@ -1407,7 +1407,7 @@ export function WorkspaceProvider({ children }) {
   // guardian phone — whichever exists via resolveContactPhone) and inserts
   // pending rows; the DB partial-unique index rejects a second LIVE row for
   // the same student, and the pre-check here gives the teacher exact counts.
-  const enqueueCalls = async (studentList, { note } = {}) => {
+  const enqueueCalls = async (studentList, { note, prefer = 'auto' } = {}) => {
     const isArabic = isArabicRef.current
     const list = (studentList || []).filter(Boolean)
     if (!callQueueRef.current) {
@@ -1434,7 +1434,7 @@ export function WorkspaceProvider({ children }) {
         liveSet = new Set((liveRows || []).map((r) => r.student_id))
       }
       const { buildCallEnqueuePayload } = await import('../lib/callQueue')
-      const { payload, skipped } = buildCallEnqueuePayload(list, liveSet, effectiveTeacherId, (s) => resolveContactPhone(s), note || null)
+      const { payload, skipped } = buildCallEnqueuePayload(list, liveSet, effectiveTeacherId, (s) => resolveContactPhone(s, prefer || 'auto'), note || null)
       if (!payload.length) {
         showToast(isArabic ? 'كل المحددين موجودين في القائمة أصلًا أو بلا رقم متاح' : 'Selection already queued or has no available number', 'info')
         return { ok: 0, skipped, failed: 0 }

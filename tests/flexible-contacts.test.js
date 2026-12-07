@@ -55,6 +55,18 @@ describe('resolveContactPhone — flexible contacts (068)', () => {
     expect(contactKindLabel('parent')).toBe('ولي الأمر')
     expect(contactKindLabel('auto')).toBe('رقم متاح')
   })
+
+  it('preference fallbacks both ways (reports→guardian default, QR→student default)', () => {
+    // reports default 'parent': guardian missing → falls back to the student number
+    expect(resolveContactPhone({ phone: '01012345678', parent_phone: null }, 'parent'))
+      .toEqual({ phone: '201012345678', kind: 'student' })
+    // QR default 'student': student missing → falls back to the guardian number
+    expect(resolveContactPhone({ phone: null, parent_phone: '01298765432' }, 'student'))
+      .toEqual({ phone: '201298765432', kind: 'parent' })
+    // each preference with BOTH numbers present picks exactly its side
+    expect(resolveContactPhone({ phone: '01012345678', parent_phone: '01298765432' }, 'parent').kind).toBe('parent')
+    expect(resolveContactPhone({ phone: '01012345678', parent_phone: '01298765432' }, 'student').kind).toBe('student')
+  })
 })
 
 describe('validateContactPair — at least ONE number required (068)', () => {

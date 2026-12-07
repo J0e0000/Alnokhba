@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Modal from './Modal'
 import { normalizeArabicSearch } from '../store/WorkspaceStore'
+import { resolveContactPhone, contactKindLabel } from '../lib/helpers'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // RECIPIENT PICKER (spec 10–11, 14–15, 34) — WHO receives this batch.
@@ -16,7 +17,7 @@ import { normalizeArabicSearch } from '../store/WorkspaceStore'
 //                statusLabel?, statusType? 'present'|'absent'|'none',
 //                disabled? (no valid phone) }]
 // ═══════════════════════════════════════════════════════════════════════════
-export default function RecipientPickerModal({ open, onClose, candidates = [], preselected, title, subtitle, onStart }) {
+export default function RecipientPickerModal({ open, onClose, candidates = [], preselected, title, subtitle, contactPreference = 'auto', onStart }) {
   const [selected, setSelected] = useState(() => {
     const init = new Set()
     for (const c of candidates) {
@@ -27,6 +28,22 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
   })
   const [scope, setScope] = useState('all') // all | present | absent | hasphone
   const [search, setSearch] = useState('')
+  // CONTACT PREFERENCE (owner request): which numbers does this batch use —
+  // the students themselves, their guardians, or whatever is available.
+  // Producers SUGGEST the contextually right default (reports → guardians,
+  // QR links → students); the teacher switches freely and the whole list
+  // re-resolves live. Keys are stable, so the selection survives a switch —
+  // only the numbers behind them change.
+  const [pref, setPref] = useState(contactPreference)
+  const effectiveCandidates = useMemo(() => {
+    if (pref === 'auto') return candidates
+    return candidates.map((c) => {
+      if (!c.student) return c
+      const contact = resolveContactPhone(c.student, pref)
+      return { ...c, phone: contact ? contact.phone : '', contactKind: contact ? contact.kind : 'auto', disabled: !contact }
+    })
+  }, [candidates, pref])
+  const canSwitchNumbers = candidates.some((c) => c.student && (c.student.phone || c.student.parent_phone))
   // Cross-device duplicate guard (migration_043): students who already had a
   // message logged as sent in the last 24h get a soft badge. Best-effort —
   // if the log table isn't migrated yet the query fails silently and the
@@ -54,17 +71,17 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
 
   const visible = useMemo(() => {
     const q = normalizeArabicSearch(search)
-    return candidates.filter((c) => {
+    return effectiveCandidates.filter((c) => {
       if (scope === 'present' && c.statusType !== 'present') return false
       if (scope === 'absent' && c.statusType !== 'absent') return false
       if (scope === 'hasphone' && c.disabled) return false
       if (q && !normalizeArabicSearch([c.student?.name, c.student?.code, c.phone].filter(Boolean).join(' ')).includes(q)) return false
       return true
     })
-  }, [candidates, scope, search])
+  }, [effectiveCandidates, scope, search])
 
-  const eligibleCount = candidates.filter((c) => !c.disabled).length
-  const selectedCount = [...selected].filter((k) => candidates.some((c) => c.key === k && !c.disabled)).length
+  const eligibleCount = effectiveCandidates.filter((c) => !c.disabled).length
+  const selectedCount = [...selected].filter((k) => effectiveCandidates.some((c) => c.key === k && !c.disabled)).length
 
   const toggle = (key) => setSelected((prev) => {
     const n = new Set(prev)
@@ -75,7 +92,7 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
   const setScopeAndSelect = (key) => {
     setScope(key)
     const next = new Set()
-    for (const c of candidates) {
+    for (const c of effectiveCandidates) {
       if (c.disabled) continue
       const inScope = key === 'all'
         || (key === 'hasphone' && !c.disabled)
@@ -90,11 +107,12 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
     // Strip the picker-only display fields before queueing; the queue item
     // shape stays exactly what MessageQueueModal expects — plus key/kind/
     // lessonId, which the durable send log (migration_043) records per item.
-    const items = candidates
+    const items = effectiveCandidates
       .filter((c) => selected.has(c.key) && !c.disabled)
       .map((c) => ({
         key: c.key, kind: c.kind,
         student: c.student, phone: c.phone, message: c.message,
+        contactKind: c.contactKind || 'auto',
         qrUrl: c.qrUrl, template: c.template, lessonId: c.lessonId,
       }))
     if (!items.length) return
@@ -118,11 +136,27 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
         {subtitle || 'الاختيار مقترح تلقائيًا حسب السياق — عدّله كما تحب، ولن يُرسل شيء حتى تضغط متابعة.'}
       </p>
 
+      {canSwitchNumbers && (
+        <div className="flex flex-wrap items-center gap-2 mb-2" role="group" aria-label="الأرقام المستخدمة في القائمة">
+          <span className="text-[.72rem] font-bold text-fg-muted">الأرقام المستخدمة في القائمة:</span>
+          {[['student', 'أرقام الطلاب'], ['parent', 'أولياء الأمور'], ['auto', 'المتاح أولًا']].map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setPref(key)}
+              aria-pressed={pref === key}
+              className={pref === key ? 'nk-att-chip nk-att-chip--on' : 'nk-att-chip'}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="nk-att-chips mb-2" role="group" aria-label="فلترة المستلمين">
-        {chip('all', 'الكل', candidates.length)}
-        {chip('present', 'الحاضرون', candidates.filter((c) => c.statusType === 'present').length)}
-        {chip('absent', 'الغائبون', candidates.filter((c) => c.statusType === 'absent').length)}
-        {chip('hasphone', 'لديهم رقم صحيح', eligibleCount)}
+        {chip('all', 'الكل', effectiveCandidates.length)}
+        {chip('present', 'الحاضرون', effectiveCandidates.filter((c) => c.statusType === 'present').length)}
+        {chip('absent', 'الغائبون', effectiveCandidates.filter((c) => c.statusType === 'absent').length)}
+        {chip('hasphone', 'لديهم رقم متاح', eligibleCount)}
       </div>
 
       <input
@@ -171,6 +205,9 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
                     {c.statusLabel}
                   </span>
                 )}
+                {c.contactKind && c.contactKind !== 'auto' && (
+                  <span className="nk-pill nk-pill-neutral !text-[.6rem]">{contactKindLabel(c.contactKind)}</span>
+                )}
                 {c.qrUrl && <span className="nk-pill nk-pill-gold !text-[.6rem]">QR جاهز</span>}
               </span>
             </label>
@@ -183,7 +220,7 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
         <button className="btn-ghost rounded-xl px-3.5 py-2.5 text-[.72rem] font-extrabold" onClick={onClose}>
           إلغاء
         </button>
-        <span className="nk-pill nk-pill-gold me-auto">{selectedCount} محدد من {candidates.length}</span>
+        <span className="nk-pill nk-pill-gold me-auto">{selectedCount} محدد من {effectiveCandidates.length}</span>
         <button className="btn-gold action-button !min-h-[2.9rem]" disabled={selectedCount === 0} onClick={start}>
           متابعة ← قائمة الإرسال ({selectedCount})
         </button>

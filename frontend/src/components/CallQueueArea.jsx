@@ -59,6 +59,7 @@ export default function CallQueueArea() {
   const [showPicker, setShowPicker] = useState(false)
   const [pickerSearch, setPickerSearch] = useState('')
   const [pickerPicked, setPickerPicked] = useState(() => new Set())
+  const [callPref, setCallPref] = useState('auto') // student | parent | auto
   const [filter, setFilter] = useState('live')        // live | done
   const [resumedNotice, setResumedNotice] = useState('')
   const rowsRef = useRef([]); rowsRef.current = rows
@@ -217,7 +218,7 @@ export default function CallQueueArea() {
     const list = (ws.students || []).filter((s) => pickerPicked.has(s.id))
     if (!list.length) return
     setBusy('enqueue')
-    const res = await ws.enqueueCalls(list)
+    const res = await ws.enqueueCalls(list, { prefer: callPref })
     setBusy('')
     if (res?.ok) { setShowPicker(false); setPickerPicked(new Set()); refresh() }
   }
@@ -362,6 +363,19 @@ export default function CallQueueArea() {
           <div className="flex items-center justify-between gap-2 mb-2">
             <h3 className="m-0 text-sm font-black">{isArabic ? 'اختار الطلاب — هيضافوا برقمهم المتاح (الطالب أو ولي الأمر)' : 'Pick students — their available number is used'}</h3>
             <button className="btn-ghost !min-h-0 rounded-lg px-2 py-1" onClick={() => setShowPicker(false)} aria-label="إغلاق"><Icon name="x" size={14} /></button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 mb-2" role="group" aria-label="الأرقام المستخدمة">
+            <span className="text-[.72rem] font-bold text-fg-muted">الأرقام المستخدمة:</span>
+            {[['student', 'أرقام الطلاب'], ['parent', 'أولياء الأمور'], ['auto', 'المتاح أولًا']].map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => setCallPref(key)}
+                aria-pressed={callPref === key}
+                className={callPref === key ? 'nk-att-chip nk-att-chip--on' : 'nk-att-chip'}
+              >
+                {label}
+              </button>
+            ))}
           </div>
           <input
             className="glass-input rounded-xl px-3.5 py-2.5 text-sm w-full mb-2"
