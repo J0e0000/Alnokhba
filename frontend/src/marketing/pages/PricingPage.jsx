@@ -1,65 +1,27 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// PUBLIC PRICING PAGE — 2026-12 model (owner decision, relay #19 item 3):
-// «تبدأ من 200 جنيه» + WhatsApp contact — package tiers are NOT settled yet,
-// so this page lists the packages with what each includes but NO per-package
-// prices and NO other numbers. Final pricing is confirmed personally on
-// WhatsApp. The unified-model source (../pricing.js) still feeds the landing
-// and trial surfaces and is intentionally left untouched.
+// PUBLIC PRICING PAGE — 2026-12 3-tier model (owner decision): exact prices
+// published — الأساسي 200 / الأوسط 300 / الأخير 450. Every tier, price and
+// feature line comes from ../pricing.js (the single source of truth) — no
+// numbers hard-coded here. Activation stays WhatsApp-confirmed (no gateway).
 // ═══════════════════════════════════════════════════════════════════════════
 import MarketingLayout, { SectionHead, TrialCta, WaCta, FaqList } from '../MarketingLayout.jsx'
 import { useSeo, faqSchema, breadcrumbSchema } from '../seo.js'
+import { PLANS, formatPrice } from '../../marketing/pricing.js'
 import { SCREENS } from '../config.js'
 
-// Every feature line below is verified in the product code — nothing invented.
-const PACKAGES = [
-  {
-    id: 'teacher',
-    name: 'باقة المدرّس',
-    who: 'للمدرّس الفردي اللي بيشيل شغل السنة كلها لوحده',
-    includes: [
-      'طلاب ومجموعات بلا حد — ملف كامل لكل طالب',
-      'الحصص والحضور: بلمسة واحدة أو بمسح QR',
-      'الواجبات: توزيع وتصحيح ومتابعة من مكان واحد',
-      'الامتحانات والدرجات بأقسامها + امتحانات أونلاين',
-    ],
-  },
-  {
-    id: 'center',
-    name: 'باقة الأكاديمية',
-    who: 'للأكاديمية اللي عندها فريق شغل وأولياء أمور بيتابعوا',
-    includes: [
-      'كل مميزات باقة المدرّس',
-      'تقارير واتساب لأولياء الأمور — مراجعة قبل الإرسال',
-      'بوابة الطالب وولي الأمر برابط QR — من غير كلمة سر',
-      'حسابات مساعدين لفريق الشغل + إشعارات لحظية',
-    ],
-  },
-  {
-    id: 'academy',
-    name: 'باقة الأكاديمية',
-    who: 'للأكاديمية اللي محتاجة تشوف الصورة الكاملة أسبوعيًا',
-    includes: [
-      'كل مميزات باقة الأكاديمية',
-      'فريق التحليل: مراجعة أسبوعية لمؤشرات كل مجموعة',
-      'تخصيص الهوية: الاسم والشعار والألوان',
-      'تطبيق موبايل (PWA) لفريق الشغل وولي الأمر',
-    ],
-  },
-]
-
 const PRICE_FAQS = [
-  ['إزاي بتحسبوا السعر؟', 'السعر بيبدأ من حد أدنى واضح، وبيتأكد معك شخصيًا على واتساب حسب حجم شغلك قبل أي دفع — مفيش حساب معادلات ولا تجديد تلقائي.'],
-  ['هل في تجربة مجانية؟', 'أيوه — تجربة مجانية بكامل المميزات (طلاب، حصص، حضور، واجبات، امتحانات، تقارير، تحليلات)، من غير بطاقة دفع ومن غير تجديد تلقائي. جرب المنصة على بياناتك الحقيقية قبل أي قرار.'],
+  ['إزاي بتحسبوا السعر؟', 'السعر مرتبط بعدد طلابك: الأساسي 200 جنيه في الشهر حتى 150 طالب، والأوسط 300 جنيه من 150 لحد 400 طالب، والأخير 450 جنيه لأكتر من 400 — وبيتأكد معك شخصيًا على واتساب قبل أي دفع، من غير تجديد تلقائي.'],
+  ['هل في تجربة مجانية؟', 'أيوه — تجربة مجانية 7 أيام بكامل المميزات (طلاب، حصص، حضور، واجبات، امتحانات، تقارير، تحليلات)، من غير بطاقة دفع ومن غير تجديد تلقائي. جرب المنصة على بياناتك الحقيقية قبل أي قرار.'],
   ['هل محتاج بطاقة دفع؟', 'لا. إنشاء الحساب بيحتاج الاسم ورقم الواتساب والإيميل وكلمة مرور بس، ومفيش أي وسيلة دفع مرتبطة بالحساب. التفعيل والتجديد بيتم بعد تأكيدك على واتساب.'],
   ['إيه اللي بيحصل بعد انتهاء التجربة؟', 'الحساب بيتوقف مؤقتًا — مش حذف. بياناتك تفضل محفوظة ومش بتتحذف تلقائيًا أبدًا، ولو قررت تكمل بتفعّل اشتراكك على واتساب وكل حاجة ترجع زي ما هي.'],
-  ['في حد أدنى أو أقصى للطلاب؟', 'لا — مفيش حد لعدد الطلاب النشطين: مدرّس بخمسة طلاب وأكاديمية بآلاف بنفس المنصة وبنفس المميزات.'],
-  ['في باقة للدفع السنوي؟', 'لو تحب تدفع بنظام سنوي أو مؤسسي، كلمنا على واتساب وهنتفق على الشرط المناسب — من غير أي التزام لحد ما تتأكد بنفسك.'],
+  ['في حد أقصى للطلاب؟', 'أيوه — حسب الباقة: الأساسية لحد 150 طالب، والوسطى من 150 لحد 400 طالب، والأخيرة لأي عدد أكتر من 400. ولو طلابك زادوا، بنقلّك للباقة الأعلى من غير ما تضيع أي بيانات.'],
+  ['أقدر أنقل من باقة لباقة؟', 'أي وقت — لو طلابك زادوا أو قلّوا بننقلك للباقة المناسبة على واتساب، وكل بياناتك وإعداداتك بتفضل زي ما هي.'],
 ]
 
 // Exported for the build-time prerender (scripts/prerender.mjs).
 export const SEO = {
-  title: 'الأسعار — تبدأ من 200 جنيه | النخبة Edu',
-  description: 'باقات النخبة Edu للمدرّس — طلاب ومجموعات، حصص وحضور، واجبات وامتحانات، تقارير واتساب، وبوابة طالب QR. الأسعار تبدأ من 200 جنيه والتأكيد النهائي بيتم على واتساب، بدون بطاقة دفع وبدون تجديد تلقائي.',
+  title: 'الأسعار — من 200 جنيه في الشهر | النخبة Edu',
+  description: 'باقات النخبة Edu للمدرّس: الأساسي 200 جنيه حتى 150 طالب، الأوسط 300 جنيه حتى 400 طالب وشامل كل الامتحانات، والأخير 450 جنيه بكل الامتيازات. تجربة مجانية 7 أيام بدون بطاقة دفع وبدون تجديد تلقائي — التفعيل على واتساب.',
   path: '/pricing',
   image: SCREENS.reports,
   jsonLd: [faqSchema(PRICE_FAQS), breadcrumbSchema([{ name: 'الرئيسية', path: '/' }, { name: 'الأسعار', path: '/pricing' }])],
@@ -72,40 +34,47 @@ export default function PricingPage() {
       <section className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-8">
         <span className="lp-eyebrow">الأسعار</span>
         <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.2] tracking-tight sm:text-5xl">
-          تبدأ من 200 جنيه — وبالتفاصيل بتتأكد معك شخصيًا.
+          تبدأ من 200 جنيه في الشهر — والباقة على قد طلابك.
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300">
-          اختار الباقة اللي تشبه شغلك، وكلمنا على واتساب: بنأكد معاك السعر النهائي حسب حجم شغلك، ومن غير بطاقة دفع ومن غير تجديد تلقائي.
+          3 باقات واضحة: الأساسي 200 جنيه حتى 150 طالب، والأوسط 300 جنيه لحد 400 طالب، والأخير 450 جنيه لأكتر من كده. اختار باقتك وكلمنا على واتساب: بنأكد التفعيل معاك شخصيًا، من غير بطاقة دفع ومن غير تجديد تلقائي.
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-4">
-          <WaCta big label="اتفق على سعرك على واتساب" source="pricing-hero" />
+          <WaCta big label="اتفق على باقتك على واتساب" source="pricing-hero" />
           <TrialCta big source="pricing-hero" />
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8" aria-label="الباقات">
-        <SectionHead eyebrow="الباقات" title="كل باقة بتشتغل نفس المنصة — الفرق في حجم الشغل اللي بتحتاجه." />
+        <SectionHead eyebrow="الباقات" title="كل باقة بتشتغل نفس المنصة — الفرق في عدد الطلاب والمميزات اللي محتاجها." />
         <div className="mt-10 grid gap-5 lg:grid-cols-3">
-          {PACKAGES.map((p) => (
-            <div key={p.id} className="relative flex flex-col rounded-3xl border border-nk-300/45 bg-gradient-to-b from-nk-400/[0.10] to-white/[0.03] p-7 shadow-2xl shadow-nk-500/10">
-              <h2 className="text-xl font-black">{p.name}</h2>
+          {PLANS.map((p) => (
+            <div key={p.id} className={`relative flex flex-col rounded-3xl border p-7 shadow-2xl shadow-nk-500/10 ${p.highlighted ? 'border-[#C9A24B]/60 bg-gradient-to-b from-[#C9A24B]/[0.12] to-white/[0.03]' : 'border-nk-300/45 bg-gradient-to-b from-nk-400/[0.10] to-white/[0.03]'}`}>
+              <div className="flex items-center gap-3">
+                <h2 className="text-xl font-black">{p.name}</h2>
+                {p.highlighted && <span className="rounded-full border border-[#C9A24B]/40 bg-[#C9A24B]/10 px-2.5 py-1 text-[.62rem] font-black text-[#D3B36B]">الأشهر</span>}
+              </div>
               <p className="mt-1.5 text-sm leading-6 text-slate-400">{p.who}</p>
-              <p className="mt-4 inline-flex w-fit rounded-xl border border-white/10 bg-[#0B1F3A]/60 px-3.5 py-2 text-xs font-bold text-[#D3B36B]">
-                السعر بيتأكد على واتساب حسب حجم شغلك
+              <p className="mt-4 inline-flex w-fit items-baseline gap-1.5 rounded-xl border border-white/10 bg-[#0B1F3A]/60 px-3.5 py-2">
+                <span className="text-2xl font-black text-[#D3B36B]">{formatPrice(p)}</span>
               </p>
+              <p className="mt-2 text-sm font-bold text-slate-300">{p.studentLimit}</p>
               <ul className="mt-5 flex-1 space-y-3">
-                {p.includes.map((c) => (
+                {p.capabilities.map((c) => (
                   <li key={c} className="flex items-start gap-2.5 text-sm leading-6 text-slate-200">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A24B]" aria-hidden="true" /> {c}
                   </li>
                 ))}
               </ul>
-              <WaCta className="mt-7" label={`اسأل عن ${p.name}`} source={`pricing-${p.id}`} />
+              {p.notIncluded && (
+                <p className="mt-4 text-xs leading-5 text-slate-400">مش فيها: {p.notIncluded.join(' · ')}</p>
+              )}
+              <WaCta className="mt-7" label={`فعّل ${p.name} على واتساب`} source={`pricing-${p.id}`} />
             </div>
           ))}
         </div>
         <p className="mt-6 text-center text-xs text-slate-400">
-          كل الباقات بتشغّل نفس المنصة بكامل مميزاتها الأساسية — التفاصيل النهائية لكل باقة والسعر بتتأكد معك شخصيًا على واتساب قبل أي دفع.
+          كل الباقات بتشغّل نفس المنصة — مفيش دفع أونلاين ولا تجديد تلقائي: التفعيل والتجديد والتنقل بين الباقات بيتأكد معك شخصيًا على واتساب قبل أي دفع.
         </p>
       </section>
 

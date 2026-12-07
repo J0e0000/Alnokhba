@@ -34,7 +34,7 @@ const STEPS = [
 const FAQS = [
   ['النخبة Edu إيه بالظبط؟', 'منصة عربية للمدرّس: بتدير طلابك ومجموعاتك وواجباتك وامتحاناتك، وبتولّد تقارير واتساب لأولياء الأمور من مكان واحد ومن الموبايل.'],
   ['في تجربة مجانية؟', `أيوه، ${TRIAL.days} أيام بكامل المميزات من غير بطاقة دفع ومن غير تجديد تلقائي. بعدها الحساب بيتوقف مؤقتًا وبياناتك بتفضل محفوظة.`],
-  ['الأسعار إزاي؟', 'الأسعار بتبدأ من 200 جنيه، والتفاصيل بتتأكد معاك شخصيًا على واتساب. مفيش دفع أونلاين ولا خصم تلقائي.'],
+  ['الأسعار إزاي؟', '3 باقات: الأساسي 200 جنيه في الشهر حتى 150 طالب، والأوسط 300 جنيه من 150 لحد 400 طالب، والأخير 450 جنيه لأكتر من 400 طالب — والتفعيل بيتأكد معاك شخصيًا على واتساب. مفيش دفع أونلاين ولا خصم تلقائي.'],
   ['بياناتي محمية؟', 'كل حساب مفصول على مستوى قاعدة البيانات نفسها، فمحدش غيرك يوصل لبيانات طلابك.'],
 ]
 
@@ -75,7 +75,6 @@ export default function LandingNew() {
     document.head.appendChild(m)
     return () => m.remove()
   }, [])
-  const plan = PLANS[0]
   return (
     <div dir="rtl" lang="ar" className="min-h-screen overflow-x-hidden" style={{ background: CREAM, color: NAVY, fontFamily: "'Cairo Variable', 'Cairo', system-ui, sans-serif" }}>
       <header className="sticky top-0 z-30 border-b border-white/10 backdrop-blur" style={{ background: 'rgba(11,21,48,.92)' }}>
@@ -165,31 +164,52 @@ export default function LandingNew() {
         </div>
       </section>
 
-      <section id="pricing" className="mx-auto max-w-4xl px-5 py-20">
-        <Reveal><h2 className="text-center text-3xl font-extrabold sm:text-4xl">أسعار واضحة، من غير مفاجآت</h2></Reveal>
+      <section id="pricing" className="mx-auto max-w-6xl px-5 py-20">
+        <Reveal><h2 className="text-center text-3xl font-extrabold sm:text-4xl">3 باقات واضحة، من غير مفاجآت</h2></Reveal>
         <Reveal delay={0.1}>
-          <div className="mt-10 rounded-3xl border-2 bg-white p-8 shadow-xl" style={{ borderColor: GOLD }}>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h3 className="text-2xl font-extrabold">النخبة Edu للمدرّس</h3>
-                <p className="mt-1 text-slate-600">بالتفاصيل بتتأكد معاك شخصيًا على واتساب</p>
+          <p className="mx-auto mt-4 max-w-2xl text-center leading-7 text-slate-600">
+            الأساسي 200 جنيه حتى 150 طالب، والأوسط 300 جنيه لحد 400 طالب، والأخير 450 جنيه لأكتر من كده — والتفعيل بيتأكد معاك شخصيًا على واتساب.
+          </p>
+        </Reveal>
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
+          {PLANS.map((p, i) => (
+            <Reveal key={p.id} delay={i * 0.08}>
+              <div
+                className="flex h-full flex-col rounded-3xl border-2 bg-white p-7 shadow-lg"
+                style={p.highlighted ? { borderColor: GOLD } : { borderColor: '#eadfc2' }}
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-extrabold">{p.name}</h3>
+                  {p.highlighted && (
+                    <span className="rounded-full px-3 py-1 text-xs font-black text-[#1D1503]" style={{ background: GOLD }}>الأشهر</span>
+                  )}
+                </div>
+                <p className="mt-1.5 text-sm text-slate-600">{p.who}</p>
+                <div className="mt-4 flex items-baseline gap-1.5">
+                  <span className="text-4xl font-extrabold" style={{ color: '#977529' }}>{p.monthlyPrice}</span>
+                  <span className="text-slate-600">جنيه / شهر</span>
+                </div>
+                <p className="mt-1.5 text-sm font-bold text-slate-700">{p.studentLimit}</p>
+                <ul className="mt-5 flex-1 space-y-2.5">
+                  {p.capabilities.map((c) => (
+                    <li key={c} className="flex items-start gap-2 text-slate-700">
+                      <span className="mt-0.5 shrink-0"><UseAnimations animation={checkmark} size={24} strokeColor="#977529" /></span>
+                      <span className="leading-6">{c}</span>
+                    </li>
+                  ))}
+                </ul>
+                {p.notIncluded && (
+                  <p className="mt-4 text-xs leading-5 text-slate-500">مش فيها: {p.notIncluded.join(' · ')}</p>
+                )}
+                <div className="mt-6"><Cta>ابدأ التجربة</Cta></div>
               </div>
-              <div className="text-end">
-                <span className="text-slate-600">تبدأ من</span>{' '}
-                <span className="text-5xl font-extrabold" style={{ color: '#977529' }}>200</span>
-                <span className="ms-2 text-slate-600">جنيه</span>
-              </div>
-            </div>
-            <ul className="mt-6 grid gap-3 md:grid-cols-2">
-              {plan.capabilities.slice(1, 7).map((c) => (
-                <li key={c} className="flex items-start gap-2 text-slate-700">
-                  <span className="mt-0.5 shrink-0"><UseAnimations animation={checkmark} size={26} strokeColor="#977529" /></span>
-                  <span className="leading-7">{c}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8"><Cta icon>ابدأ {TRIAL.days} أيام مجانًا</Cta></div>
-          </div>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal delay={0.2}>
+          <p className="mt-8 text-center text-sm text-slate-500">
+            تجربة مجانية {TRIAL.days} أيام بكل المميزات من غير بطاقة دفع — مفيش دفع أونلاين ولا تجديد تلقائي.
+          </p>
         </Reveal>
       </section>
 

@@ -1,7 +1,7 @@
 import Icon, { hasIcon } from './icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Modal from './Modal'
-import { buildWhatsAppUrl, contactKindLabel } from '../lib/helpers'
+import { buildWhatsAppUrl, contactKindLabel, formatWhatsAppPhone } from '../lib/helpers'
 import { buildQRWhatsAppUrl } from '../lib/qrPdfWhatsApp'
 
 const BATCH_SIZE = 100
@@ -104,6 +104,14 @@ export default function MessageQueueModal({ open, onClose, queue, index, status,
   const waHref = item.qrUrl
     ? buildQRWhatsAppUrl(item.phone, item.student.name, item.qrUrl, item.template)
     : buildWhatsAppUrl(item.phone, currentMessage)
+
+  // INLINE CALL BUTTON (owner request): «زرار اتصال على الشمال نفس الحتة —
+  // فيتصل على رقم ولي الأمر، من غير خانة لوحدها». It dials the SAME resolved
+  // number this item would message (reports default to the guardian per the
+  // recipient picker), via the native tel: protocol — no popup blocker, no
+  // queue state touched: the item stays put and the teacher still decides
+  // إرسال / تخطي afterwards.
+  const telHref = formatWhatsAppPhone(item.phone)
 
   const advance = () => {
     if (isBatchBoundary) {
@@ -228,9 +236,23 @@ export default function MessageQueueModal({ open, onClose, queue, index, status,
                         إرسال WhatsApp
           </button>
         )}
+        {telHref ? (
+          <a
+            href={telHref}
+            title="اتصال على نفس الرقم ده — من غير ما يحرك القائمة"
+            className="flex-1 flex items-center justify-center gap-1.5 border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 font-black py-2 rounded-lg text-sm transition select-none"
+          >
+            <Icon name="phone-call" size={15} /> اتصال
+          </a>
+        ) : (
+          <button type="button" disabled title="مفيش رقم صحيح للاتصال" className="flex-1 border border-sky-500/20 bg-sky-500/5 text-sky-300/40 font-black py-2 rounded-lg text-sm cursor-not-allowed flex items-center justify-center gap-1.5">
+            <Icon name="phone-call" size={15} /> اتصال
+          </button>
+        )}
         <button type="button" onClick={skip} disabled={!!pauseUntil} className="flex-1 glass-input hover:bg-white/10 text-fg-subtle font-bold py-2 rounded-lg text-sm disabled:opacity-50">تخطي</button>
         <button type="button" onClick={onClose} className="flex-1 bg-rose-500/10 text-rose-400 border border-rose-500/30 font-bold py-2 rounded-lg text-sm">إيقاف</button>
       </div>
+      <p className="text-[10px] mb-0 mt-2 text-fg-muted">زرار «اتصال» بيفتح تطبيق الهاتف على نفس الرقم ده — من غير ما يمسّح أو يحرك القائمة؛ بعدها تختار إرسال أو تخطي عادي.</p>
     </Modal>
   )
 }

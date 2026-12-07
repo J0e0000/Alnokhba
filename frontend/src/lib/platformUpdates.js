@@ -81,11 +81,16 @@ export async function retireUpdateNotifications(teacherId) {
 // versioned: EVERY teacher sees the updated tutorial exactly once more,
 // and a fresh dismiss is stored under the new key (also gives the reviewer
 // a clean re-test path without touching the DB).
-const POPUP_ROW_NAME = 'platform-update-popup-v2'
+// v3 (owner request, 2026-12): NEW update broadcast — the messaging/recipient
+// update + inline call button + the new 3-tier pricing. Bumping the version
+// key means EVERY teacher sees the new popup exactly once (fresh dismissal
+// row + fresh localStorage key), i.e. «إشعار لكل المستخدمين إن فيه أبديت
+// جديد نزل» — the same broadcast pattern as v2.
+const POPUP_ROW_NAME = 'platform-update-popup-v3'
 
 const popupRowId = (teacherId) => updateRowId(POPUP_ROW_NAME, teacherId)
 
-const popupLocalKey = (teacherId) => `alnokhba_update_popup_done_v2_${teacherId}`
+const popupLocalKey = (teacherId) => `alnokhba_update_popup_done_v3_${teacherId}`
 
 function popupLocalDismissed(teacherId) {
   try { return localStorage.getItem(popupLocalKey(teacherId)) === '1' } catch { return false }
@@ -136,29 +141,29 @@ export async function dismissUpdatePopup(teacherId) {
   return 'local'
 }
 
-/** Popup copy — what's new (card design v3, coded blank cards + assignment,
- * bulk print) as a short friendly Arabic tutorial (note #23: 3–5 steps). */
+/** Popup copy — what's new (recipient picker + inline call button + 3-tier
+ * pricing) as a short friendly Arabic tutorial — 4 steps, LATIN digits. */
 export const UPDATE_POPUP_CONTENT = {
-  title: 'النخبة فيها جديد',
-  subtitle: 'تحديث كروت الطلاب — شوف إيه اللي اتغير في ٤ خطوات سريعة',
+  title: 'النخبة فيها أبديت جديد',
+  subtitle: 'شوف إيه اللي بقى تقدر تعمله من النهارده — في 4 خطوات سريعة',
   steps: [
     {
-      icon: 'credit-card',
-      text: 'كل طالب ليه كرت رسمي جديد: تصميم نضيف بألوان النخبة، وزوايا دائرية، ومقاس فيزا جاهز للطباعة — وجهين (الاسم والكود أمامًا و QR خلف).',
+      icon: 'users',
+      text: 'اختار مين هيستلم رسايلك: أولياء الأمور أو الطلاب نفسهم — التقارير بتتوجه لأولياء الأمور تلقائيًا، وكروت QR للطلاب تلقائيًا، وتقدر تغيّر الاختيار قبل أي إرسال.',
     },
     {
-      icon: 'palette',
-      text: 'اختار شكل الكرت اللي يعجبك: ٤ ألوان (أزرق ليلي، عاجي ذهبي، زمردي، بنفسجي) — من صفحة الطلاب → «💳 كروت QR»، واختيارك بيشتغل في كل الطبعات.',
-    },
-    {
-      icon: 'printer',
-      text: 'اطبع كروت كل الطلاب أو المحددين منهم في PDF واحد — ٨ كروت في صفحة A4 مع خطوط قص: صفحة الوجوه الأول ثم صفحة الظهراني.',
+      icon: 'phone-call',
+      text: 'زرار اتصال جديد في قائمة الإرسال: جنب زرار الإرسال والتخطي، بيفتح اتصال مباشر على نفس الرقم — من نفس الشاشة ومن غير ما يحرك القائمة.',
     },
     {
       icon: 'smartphone',
-      text: 'QR الكرت هو نفسه رابط بوابة الطالب: الكاميرا العادية بتفتح صفحته، وكاميرا النخبة بتسجل حضوره — وكروت فارغة للتحضير متاحة برضو قبل التسجيل.',
+      text: 'كل طالب ممكن يبقى ليه رقمين: رقمه الشخصي ورقم ولي أمره، والمنصة بتستخدم الأنسب تلقائيًا حسب اختيارك — ودي مش خانة لوحدها، كلها في نفس مكان الإرسال.',
+    },
+    {
+      icon: 'wallet',
+      text: 'أسعار جديدة واضحة: الأساسي 200 جنيه في الشهر حتى 150 طالب، والأوسط 300 جنيه لحد 400 طالب، والأخير 450 جنيه لأكتر من 400 — والتفعيل بيتأكد على واتساب.',
     },
   ],
-  cta: 'يلا نبدأ 🚀',
+  cta: 'يلا نشوف الجديد',
   hint: 'بتقدر ترجع للشرح ده في أي وقت من زر ◔ فوق.',
 }

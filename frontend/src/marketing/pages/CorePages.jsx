@@ -220,7 +220,7 @@ export function TrialPage() {
           ))}
         </div>
         <p className="mt-6 text-sm leading-7 text-slate-400">
-          بعد التجربة: باقات بتبدأ من 200 جنيه حسب حجم شغلك وتتفق على التفاصيل على{' '}
+          بعد التجربة: 3 باقات — الأساسي 200 جنيه حتى 150 طالب، والأوسط 300 جنيه لحد 400 طالب، والأخير 450 جنيه لأكتر من كده — والتأكيد بيبقى على{' '}
           <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="font-black text-[#D3B36B] underline decoration-nk-400/40 underline-offset-4">واتساب</a> —
           والتفعيل بيتم فور تأكيد الدفع. الشرح الكامل في صفحة{' '}
           <a href="/pricing" className="font-black text-[#D3B36B] underline decoration-nk-400/40 underline-offset-4">الأسعار</a>.

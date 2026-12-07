@@ -35,7 +35,7 @@ export default function UpdateWelcomePopup({ onDismiss }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3 mb-1">
-          <span className="shrink-0 w-11 h-11 rounded-2xl grid place-items-center" style={{ background: 'rgba(201,151,28,.14)', color: 'var(--brand-gold)' }} aria-hidden="true"><Icon name="credit-card" size={22} /></span>
+          <span className="shrink-0 w-11 h-11 rounded-2xl grid place-items-center" style={{ background: 'rgba(201,151,28,.14)', color: 'var(--brand-gold)' }} aria-hidden="true"><Icon name="sparkles" size={22} /></span>
           <div className="flex-1 min-w-0">
             <h2 className="text-lg font-black m-0 text-fg">{title}</h2>
             <p className="text-fg-muted text-[.78rem] mt-1 mb-0 leading-relaxed">{subtitle}</p>
