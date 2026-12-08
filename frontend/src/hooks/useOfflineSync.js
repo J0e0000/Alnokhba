@@ -124,7 +124,11 @@ export default function useOfflineSync(supabase, showToast) {
     const onVisibilityChange = () => { if (document.visibilityState === 'visible') poll() }
     poll()
     document.addEventListener('visibilitychange', onVisibilityChange)
-    const interval = window.setInterval(poll, 10000)
+    // PAGE VISIBILITY (owner rule 2026-12): مفيش أي طلب والسايت مخفي —
+    // الاستطلاع بيتوقف خالص، وبيحصل تحديث واحد هادي أول ما التاب يرجع.
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') poll()
+    }, 10000)
     return () => {
       window.clearInterval(interval)
       document.removeEventListener('visibilitychange', onVisibilityChange)

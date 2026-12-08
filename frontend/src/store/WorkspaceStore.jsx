@@ -563,9 +563,12 @@ export function WorkspaceProvider({ children }) {
 
   useEffect(() => { refreshTodayGroups() }, [refreshTodayGroups])
 
-  // Day flip + tab visibility re-sync.
+  // Day flip + tab visibility re-sync. PAGE VISIBILITY (owner rule 2026-12):
+  // التحديث بيحصل لما التاب يرجع للظهور بس — مش وقت ما يتخفي (كان بيبعت
+  // طلب في اللحظة اللي المستخدم سايب فيها الشاشة). المؤقت كذلك مش بيشتغل
+  // والسايت مخفي.
   useEffect(() => {
-    const check = () => refreshTodayGroups()
+    const check = () => { if (document.visibilityState === 'visible') refreshTodayGroups() }
     document.addEventListener('visibilitychange', check)
     const timer = window.setInterval(check, 10 * 60 * 1000)
     return () => { document.removeEventListener('visibilitychange', check); window.clearInterval(timer) }
@@ -801,6 +804,10 @@ export function WorkspaceProvider({ children }) {
   // ══════════════════════════ ACTIONS ═════════════════════════════════════════
   const patchStudent = (id, patch, actionMeta) => {
     const prevStudent = studentsRef.current.find((s) => s.id === id)
+    // Keep the ref in step with the optimistic state: a follow-up action in the
+    // SAME tick (a coalesced attendance tap, a rollback-then-retry) must read
+    // the values that are about to render, not last render's copy.
+    if (prevStudent) studentsRef.current = studentsRef.current.map((s) => (s.id === id ? { ...s, ...patch } : s))
     setStudents((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)))
     if (actionMeta && prevStudent) {
       pushAction({
@@ -859,14 +866,17 @@ export function WorkspaceProvider({ children }) {
   // and re-applies the moment the current write lands. Different students
   // stay fully parallel; the row never locks, the UI never waits.
   const attendanceFollowRef = useRef(new Map())
+  // PER-STUDENT SEQUENCE GUARD (owner spec «تسجيل الحضور فيه تأخير», 2026-12):
+  // كل ضغطة بتاخد رقم متسلسل، وردّ السيرفر ميتطبقش غير لو هو الأحدث لسه —
+  // فردّ متأخر على ضغطة قديمة مستحيل يكتب فوق علامة أحدث لنفس الطالب.
+  const attendanceSeqRef = useRef(new Map())
+  const nextAttendanceSeq = (id) => {
+    const next = (attendanceSeqRef.current.get(id) || 0) + 1
+    attendanceSeqRef.current.set(id, next)
+    return next
+  }
   const setAttendance = async (id, status, lessonIdOverride, opts = {}) => {
     const s = studentsRef.current.find((x) => x.id === id); if (!s) return
-    if (savingIdsRef.current.has(id)) {
-      // معلّم ضغط مرتين بسرعة: آخر حالة مطلوبة تتسجل بعد ما الكتابة الحالية
-      // تخلص (لا فقدان ولا تكرار) — ومفيش حاجة بتتعلق أو تتقفل.
-      attendanceFollowRef.current.set(id, { status, lessonIdOverride, opts: opts || {} })
-      return
-    }
     const lessonSessions = lessonSessionsRef.current
     const lessonAttendanceByStudent = lessonAttendanceRef.current
     const settings = settingsRef.current
@@ -885,9 +895,16 @@ export function WorkspaceProvider({ children }) {
       showToast(isArabic ? 'الحصة دي منتهية بالفعل — افتح حصة جديدة عشان تسجل الحضور.' : 'This lesson is already completed — open a new lesson to record attendance.', 'error')
       return
     }
-    if (lessonId && lessonAttendanceByStudent[id]?.status === status) return
-    if (!lessonId && s.attendance_status === status) return
-    setSavingIds((p) => new Set([...p, id]))
+    // __force: الضغطة اللي جاية من طابور «آخر نية» لازم تتنفذ فعلًا حتى لو
+    // الشكل المعروض بالفعل هو نفس الحالة — الشكل متفائل، والسيرفر لسه مش عليها.
+    if (!opts?.__force) {
+      if (lessonId && lessonAttendanceByStudent[id]?.status === status) return
+      if (!lessonId && s.attendance_status === status) return
+    }
+    // رقم الضغطة يتاخد هنا (قبل أي انتظار): أي ردّ لضغطة أقدم بيبقى «مش
+    // الأحدث» بمجرد إن المدرس ضغط تاني — حتى لو الضغطة التانية لسه مستنية
+    // الكتابة الحالية تخلص (intent في attendanceFollowRef).
+    const seq = nextAttendanceSeq(id)
     let pointsDiff = 0
     const previousAttendanceStatus = lessonId ? (lessonAttendanceByStudent[id]?.status || 'لم يرصد') : s.attendance_status
     if (previousAttendanceStatus === 'حاضر') pointsDiff -= settings.points_present
@@ -897,9 +914,37 @@ export function WorkspaceProvider({ children }) {
     const newPoints = s.points + pointsDiff
     const prevState = { attendance_status: s.attendance_status, points: s.points }
     const studentPatch = { attendance_status: status, points: newPoints }
+
+    // ── OPTIMISTIC FIRST (owner spec 2026-12) ────────────────────────────────
+    // الحالة بتتطبق على الصف والعدادات في نفس اللحظة بالظبط — قبل أي await.
+    // صف الحصة (lessonAttendanceByStudent) هو اللي شاشة الحضور بتقرأ منه
+    // الاختيار والفلتر، فكان لازم يتحدث هنا فورًا مش بعد ردّ السيرفر.
+    const previousLessonRow = lessonId ? (lessonAttendanceByStudent[id] || null) : null
+    patchStudent(id, studentPatch)
+    if (lessonId) {
+      const optimisticRow = {
+        ...(lessonAttendanceByStudent[id] || { student_id: id, lesson_session_id: lessonId, homework_status: s.hw_status || 'لم يرصد' }),
+        student_id: id,
+        lesson_session_id: lessonId,
+        status,
+        recorded_at: new Date().toISOString(),
+      }
+      // ref + state مع بعض، فأي ضغطة جاية في نفس التكّة تقرا الصف الجديد.
+      lessonAttendanceRef.current = { ...lessonAttendanceRef.current, [id]: optimisticRow }
+      setLessonAttendanceByStudent(lessonAttendanceRef.current)
+    }
+    // كتابة سابقة لسه شغالة على نفس الطالب؟ الشكل اتطبق فوق فورًا، والنية
+    // الأخيرة بتتسجل وتتنفذ أول ما الكتابة الحالية تخلص — مفيش ضغطتين
+    // متوازيين على نفس الصف ومفيش فقدان للأحدث.
+    if (savingIdsRef.current.has(id)) {
+      attendanceFollowRef.current.set(id, { status, lessonIdOverride, opts: opts || {} })
+      return
+    }
+    setSavingIds((p) => new Set([...p, id]))
     try {
       if (!isOnline) {
-        patchStudent(id, studentPatch, { type: 'attendance', description: `حضور ${s.name}: ${status}` })
+        // الشكل اتطبق فوق خلاص (optimistic) — هنا الطابور المحلي بس، والـ
+        // undo الموحّد تحت بيتسجل بالـ prevState الصح (مش بالشكل المتفائل).
         if (lessonId) {
           await addToQueue({ method: 'rpc', rpcName: 'upsert_lesson_attendance', rpcArgs: { p_lesson_session_id: lessonId, p_student_id: id, p_status: status } })
         } else {
@@ -908,7 +953,6 @@ export function WorkspaceProvider({ children }) {
         }
         setSaveStatus('saved_locally')
       } else {
-        patchStudent(id, studentPatch)
         try {
           // WRITE TIMEOUT (owner rule: أي عملية على السيرفر ليها سقف زمني):
           // شبكة معلّقة بتسقط بعد ATT_WRITE_TIMEOUT_MS فتروح لمسار الفشل
@@ -924,7 +968,11 @@ export function WorkspaceProvider({ children }) {
               ATT_WRITE_TIMEOUT_MS,
             )
             if (attendanceError) throw attendanceError
-            setLessonAttendanceByStudent((prev) => ({ ...prev, [id]: data || { student_id: id, lesson_session_id: lessonId, status, homework_status: prev[id]?.homework_status || 'لم يرصد', recorded_at: new Date().toISOString() } }))
+            // GUARD: ردّ متأخر ما يكتبش فوق علامة أحدث — صف السيرفر بيتطبق بس
+            // لو مفيش ضغطة أحدث لنفس الطالب اتسجلت في الوقت ده.
+            if (attendanceSeqRef.current.get(id) === seq) {
+              setLessonAttendanceByStudent((prev) => ({ ...prev, [id]: data || { student_id: id, lesson_session_id: lessonId, status, homework_status: prev[id]?.homework_status || 'لم يرصد', recorded_at: new Date().toISOString() } }))
+            }
           } else {
             const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0)
             const dayEnd = new Date(dayStart); dayEnd.setDate(dayEnd.getDate() + 1)
@@ -946,7 +994,17 @@ export function WorkspaceProvider({ children }) {
           await logAction(id, `تسجيل الحضور: ${status}`, pointsDiff)
           flashSaved(id)
         } catch (error) {
+          // ROLLBACK (كل حالات الفشل): الشكل المتفائل بيرجع للحالة اللي كانت
+          // قبل الضغطة دي، واللي جاي بعدها في الطابور يعيد الحساب من الأساس
+          // الصح (نقاط ومنطق مش مبنيين على كتابة فشلت).
           patchStudent(id, { attendance_status: prevState.attendance_status, points: prevState.points })
+          if (lessonId) {
+            const base = { ...lessonAttendanceRef.current }
+            if (previousLessonRow) base[id] = previousLessonRow
+            else delete base[id]
+            lessonAttendanceRef.current = base
+            setLessonAttendanceByStudent(base)
+          }
           console.error('Save attendance failed:', error)
           showToast(isArabic ? `تعذر حفظ حضور ${s.name} (${status}). حاول مرة تانية.` : `Could not save attendance for ${s.name} (${status}). Please try again.`, 'error')
           return
@@ -979,12 +1037,12 @@ export function WorkspaceProvider({ children }) {
     } finally {
       setSavingIds((p) => { const n = new Set(p); n.delete(id); return n })
       // COALESCED RAPID TAP: a status requested while this save was in flight
-      // re-applies now — the inner same-status guard makes it a clean no-op if
-      // the save already landed the same status (no duplicate writes).
+      // re-applies now with __force — the shape is already showing it, but the
+      // server still has the previous mark, so it must be written.
       const follow = attendanceFollowRef.current.get(id)
       if (follow) {
         attendanceFollowRef.current.delete(id)
-        setAttendance(id, follow.status, follow.lessonIdOverride, follow.opts)
+        setAttendance(id, follow.status, follow.lessonIdOverride, { ...(follow.opts || {}), __force: true })
       }
     }
   }
