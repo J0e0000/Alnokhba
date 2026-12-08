@@ -23,7 +23,7 @@ const todayISO = () => {
 }
 
 const fmtTime = (ts) => {
-  try { return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts)) } catch { return '' }
+  try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts)) } catch { return '' }
 }
 
 export default function HomeworkWorkspace({ params }) {
@@ -336,7 +336,7 @@ function HomeworkResults({ task }) {
   )
 
   const published = task.status === 'published'
-  const createdLabel = (() => { try { return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' }).format(new Date(task.created_at)) } catch { return '' } })()
+  const createdLabel = (() => { try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(new Date(task.created_at)) } catch { return '' } })()
 
   const toggleStatus = async () => {
     const ok = await ui.askConfirm(

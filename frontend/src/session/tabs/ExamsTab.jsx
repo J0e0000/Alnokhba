@@ -93,7 +93,7 @@ export default function ExamsTab({ groupId, lessonId, lessonOpen, onGoNext }) {
       </div>
       <button
         className="btn-gold action-button !min-h-[3rem] mb-4"
-        onClick={() => { setSetup({ title: `امتحان ${new Date().toLocaleDateString('ar-EG')}`, sections: ['السؤال الأول'], max: 20 }); setView('setup') }}
+        onClick={() => { setSetup({ title: `امتحان ${new Date().toLocaleDateString('ar-EG-u-nu-latn')}`, sections: ['السؤال الأول'], max: 20 }); setView('setup') }}
       >
         ＋ {isArabic ? 'امتحان جديد' : 'New exam'}
       </button>

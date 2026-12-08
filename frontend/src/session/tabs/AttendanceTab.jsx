@@ -183,7 +183,7 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
               <div key={s.id} className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5" style={{ background: 'var(--surface-container-high)' }}>
                 <span className="min-w-0">
                   <b className="block truncate text-[.8rem]" style={{ color: 'var(--fg)' }}>{s.name}{busy && ' …'}</b>
-                  {s.archived_at && <small className="text-fg-subtle text-[.62rem]">{new Date(s.archived_at).toLocaleDateString(isArabic ? 'ar-EG' : 'en-GB')}</small>}
+                  {s.archived_at && <small className="text-fg-subtle text-[.62rem]">{new Date(s.archived_at).toLocaleDateString(isArabic ? 'ar-EG-u-nu-latn' : 'en-GB')}</small>}
                 </span>
                 {/* زرار الاسترجاع الفردي: حالة تحميل على الزرار نفسه، timeout
                     ومعالجة خطأ في الستور، والفشل بيرجّعه شغال والطالب مكانه. */}

@@ -1511,13 +1511,13 @@ function buildUpcomingSessions(weekdays, count) {
 
 function formatDate(d) {
   try {
-    return new Date(d).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })
+    return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' })
   } catch { return String(d) }
 }
 
 function formatDateTime(d) {
   try {
-    return new Date(d).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    return new Date(d).toLocaleString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   } catch { return String(d) }
 }
 
