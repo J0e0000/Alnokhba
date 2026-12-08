@@ -21,6 +21,17 @@ import { supabase } from '../lib/supabaseClient'
 import { gradeOf } from '../lib/helpers'
 import Icon from '../components/icons'
 
+// QA 2026-12 (traditional-reader persona): due dates rendered as raw ISO
+// "2026-10-31" inside an Arabic sentence. Formatted Arabic (month name,
+// Latin digits per the app rule) with a safe fallback to the raw value.
+const formatDueDate = (d) => {
+  try {
+    const dt = new Date(String(d).length === 10 ? `${d}T12:00:00` : d)
+    if (Number.isNaN(dt.getTime())) return String(d)
+    return dt.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' })
+  } catch { return String(d) }
+}
+
 const NAVY = '#0B1F3A'
 const GOLD = '#86651E'
 const LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و']
@@ -226,7 +237,7 @@ export default function PublicHomeworkPage() {
           {openTask.description && <p style={desc}>{openTask.description}</p>}
           <p style={meta}>
             {questions.length} سؤال · إجمالي {Number(openTask.max_score) || questions.length} درجة
-            {openTask.due_date ? ` · آخر موعد: ${openTask.due_date}` : ''}
+            {openTask.due_date ? ` · آخر موعد: ${formatDueDate(openTask.due_date)}` : ''}
           </p>
         </div>
 
@@ -316,7 +327,7 @@ export default function PublicHomeworkPage() {
                 <h2 style={{ ...title, margin: '0 0 2px' }}>{t.title}</h2>
                 <p style={{ margin: 0, fontSize: 12.5, color: '#64748B', fontWeight: 700 }}>
                   {(t.questions || []).length} سؤال · إجمالي {Number(t.max_score) || (t.questions || []).length} درجة
-                  {t.due_date ? ` · آخر موعد: ${t.due_date}` : ''}
+                  {t.due_date ? ` · آخر موعد: ${formatDueDate(t.due_date)}` : ''}
                 </p>
                 {t.description && <p style={{ ...desc, margin: '6px 0 0' }}>{t.description}</p>}
               </div>
@@ -349,7 +360,7 @@ export default function PublicHomeworkPage() {
           <b style={{ display: 'block', marginBottom: 6, color: NAVY, fontSize: 14 }}>واجبات بدون أسئلة</b>
           {simpleTasks.map((t) => (
             <p key={t.id} style={{ margin: '4px 0', fontSize: 13, fontWeight: 700, color: '#475569' }}>
-              • {t.title}{t.due_date ? ` — آخر موعد: ${t.due_date}` : ''} <span style={{ color: '#94A3B8' }}>(تتحدد من البوابة)</span>
+              • {t.title}{t.due_date ? ` — آخر موعد: ${formatDueDate(t.due_date)}` : ''} <span style={{ color: '#94A3B8' }}>(تتحدد من البوابة)</span>
             </p>
           ))}
         </div>
