@@ -328,7 +328,7 @@ export default function PublicHomeworkPage() {
             </div>
             {sub && (
               <div style={scoreLine}>
-                نتيجتك: <b>{Number(sub.score)} / {Number(sub.max_score)}</b>
+                نتيجتك: <b dir="ltr">{Number(sub.score)} / {Number(sub.max_score)}</b>
                 {pct != null && <> · <b style={{ color: pct >= 50 ? '#15803D' : '#B91C1C' }}>{pct}%</b></>}
                 <span style={{ color: '#64748B', fontWeight: 700 }}> — اضغط لمراجعة الإجابات</span>
               </div>

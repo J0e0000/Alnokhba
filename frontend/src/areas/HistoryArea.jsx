@@ -216,7 +216,7 @@ export default function HistoryArea() {
                 return (
                   <div key={`${ex.id || 'ex'}-${i}`} className="flex items-center justify-between gap-2 text-[.74rem]">
                     <span className="truncate">{ex.exam_title || 'امتحان'}</span>
-                    <span className={`nk-pill ${pct >= 60 ? 'nk-pill-live' : 'nk-pill-danger'}`}>{ex.total_score} / {max} · {pct}%</span>
+                    <span dir="ltr" className={`nk-pill ${pct >= 60 ? 'nk-pill-live' : 'nk-pill-danger'}`}>{ex.total_score} / {max} · {pct}%</span>
                   </div>
                 )
               })}

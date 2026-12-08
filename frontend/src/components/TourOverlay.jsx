@@ -132,7 +132,7 @@ export default function TourOverlay({ steps = [], onDone }) {
       {ring && <div className="nk-tour__ring" style={ring} aria-hidden="true" />}
       <div className="nk-tour__card glass-card" style={cardStyle}>
         <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="nk-pill nk-pill-gold !text-[.62rem]">{index + 1} / {steps.length}</span>
+          <span dir="ltr" className="nk-pill nk-pill-gold !text-[.62rem]">{index + 1} / {steps.length}</span>
           <button className="btn-ghost !min-h-0 rounded-lg px-2.5 py-1 text-[.66rem] font-extrabold" onClick={finish}>
             تخطي الجولة ✕
           </button>

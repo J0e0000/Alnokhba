@@ -23,21 +23,21 @@ export default function ReviewTab({ groupId, counts, interactionCount, gradedStu
     },
     {
       key: 'interaction', label: isArabic ? 'التفاعل' : 'Interaction',
-      value: `${interactionCount} / ${counts.present}`,
+      value: <span dir="ltr">{interactionCount} / {counts.present}</span>,
       progress: counts.present ? interactionCount / counts.present : 0,
       ok: interactionCount > 0,
       tab: 'interaction',
     },
     {
       key: 'homework', label: isArabic ? 'الواجب' : 'Homework',
-      value: `${counts.hwDone} / ${counts.hwApplicable}`,
+      value: <span dir="ltr">{counts.hwDone} / {counts.hwApplicable}</span>,
       progress: counts.hwApplicable ? counts.hwDone / counts.hwApplicable : 0,
       ok: counts.hwDone >= counts.hwApplicable,
       tab: 'interaction',
     },
     {
       key: 'exams', label: isArabic ? 'الامتحانات' : 'Exams',
-      value: sessionExamCount ? `${gradedStudents} / ${counts.present}` : (isArabic ? 'لا يوجد' : 'None'),
+      value: sessionExamCount ? <span dir="ltr">{gradedStudents} / {counts.present}</span> : (isArabic ? 'لا يوجد' : 'None'),
       progress: sessionExamCount && counts.present ? gradedStudents / counts.present : 0,
       ok: sessionExamCount > 0 ? gradedStudents >= counts.present : true, // exams optional
       tab: 'exams',

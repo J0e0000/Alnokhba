@@ -604,7 +604,7 @@ function ExamGrading({ exam }) {
         {/* الملخص المصغّر — نفس nk-mini بتاعة الحصة */}
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-4">
           <div className="nk-mini"><small>{isArabic ? 'الطلاب' : 'Students'}</small><b>{stats.total}</b></div>
-          <div className="nk-mini nk-mini--ok"><small>{isArabic ? 'امتحنوا (حضروا)' : 'Took it'}</small><b>{stats.gradedCount} / {stats.total}</b></div>
+          <div className="nk-mini nk-mini--ok"><small>{isArabic ? 'امتحنوا (حضروا)' : 'Took it'}</small><b dir="ltr">{stats.gradedCount} / {stats.total}</b></div>
           <div className="nk-mini nk-mini--gold"><small>{isArabic ? 'المتوسط' : 'Average'}</small><b>{stats.avg != null ? Math.round(stats.avg * 10) / 10 : '—'}</b></div>
           <div className="nk-mini nk-mini--info"><small>{isArabic ? 'أعلى درجة' : 'Highest'}</small><b>{stats.top != null ? stats.top : '—'}</b></div>
         </div>

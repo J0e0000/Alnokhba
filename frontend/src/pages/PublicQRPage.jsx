@@ -1160,7 +1160,7 @@ export default function PublicQRPage() {
                 </p>
                 {done && my.score != null && (
                   <p style={{ fontSize: '12px', fontWeight: 800, color: NAVY, margin: '4px 0 0 0' }}>
-                    نتيجتك: {Number(my.score)} / {Number(my.max_score)} ({my.correct_count}/{my.question_count} صحيحة){my.status === 'expired' ? ' — انتهى الوقت واتصححت إجاباتك المحفوظة' : ''}
+                    نتيجتك: <span dir="ltr">{Number(my.score)} / {Number(my.max_score)}</span> ({my.correct_count}/{my.question_count} صحيحة){my.status === 'expired' ? ' — انتهى الوقت واتصححت إجاباتك المحفوظة' : ''}
                   </p>
                 )}
                 {active && (
@@ -1198,7 +1198,7 @@ export default function PublicQRPage() {
                 {h.due_date && <p style={hwDue}>تسليم: {formatDate(h.due_date)}</p>}
                 {h.has_questions && h.submission && (
                   <p style={{ fontSize: '12px', fontWeight: 800, color: NAVY, margin: '4px 0 0 0' }}>
-                    نتيجتك: {Number(h.submission.score)} / {Number(h.submission.max_score)} ({h.submission.correct_count}/{h.submission.question_count} صحيحة)
+                    نتيجتك: <span dir="ltr">{Number(h.submission.score)} / {Number(h.submission.max_score)}</span> ({h.submission.correct_count}/{h.submission.question_count} صحيحة)
                   </p>
                 )}
               </div>
@@ -1233,7 +1233,7 @@ export default function PublicQRPage() {
         {examResults.map((e) => (
           <div key={e.id} style={feedItem}>
             <p style={feedTitle}>{e.title}</p>
-            <p style={feedMsg}>{e.total} / {e.max}</p>
+            <p dir="ltr" style={feedMsg}>{e.total} / {e.max}</p>
             <p style={feedDate}>{formatDateTime(e.date)}</p>
           </div>
         ))}
@@ -1247,7 +1247,7 @@ export default function PublicQRPage() {
             <div key={e.id} style={feedItem}>
               <p style={feedTitle}>{e.title}</p>
               <p style={feedMsg}>
-                {e.score} / {e.max}
+                <span dir="ltr">{e.score} / {e.max}</span>
                 {e.pct != null ? <span style={{ color: GOLD, fontWeight: 700 }}> — {e.pct}%{e.partial ? ' من المتاح' : ''}</span> : null}
                 {e.grade ? <span style={{ color: GOLD, fontWeight: 700 }}> — {e.grade}</span> : null}
               </p>

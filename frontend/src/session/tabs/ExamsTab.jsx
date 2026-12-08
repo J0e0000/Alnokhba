@@ -315,7 +315,7 @@ function GradeGrid({ setup, groupId, lessonId, onDone, onCancel }) {
             <div key={s.id} className="nk-row flex-col !items-stretch gap-2">
               <div className="flex items-center justify-between gap-2">
                 <b className="truncate">{s.name}</b>
-                <span className="nk-pill nk-pill-gold">{row?.total || 0} / {Number(setup.max) * setup.sections.length}</span>
+                <span dir="ltr" className="nk-pill nk-pill-gold">{row?.total || 0} / {Number(setup.max) * setup.sections.length}</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {setup.sections.map((section, i) => (

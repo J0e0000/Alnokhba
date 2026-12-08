@@ -446,7 +446,7 @@ function HomeworkResults({ task }) {
 
         <div className="grid grid-cols-3 gap-2 mt-4">
           <div className="nk-mini"><small>{isArabic ? 'الطلاب' : 'Students'}</small><b>{stats.total}</b></div>
-          <div className="nk-mini nk-mini--ok"><small>{isArabic ? 'سلّموا' : 'Submitted'}</small><b>{stats.solvedCount} / {stats.total}</b></div>
+          <div className="nk-mini nk-mini--ok"><small>{isArabic ? 'سلّموا' : 'Submitted'}</small><b dir="ltr">{stats.solvedCount} / {stats.total}</b></div>
           <div className="nk-mini nk-mini--gold"><small>{isArabic ? 'المتوسط %' : 'Average %'}</small><b>{stats.avg != null ? Math.round(stats.avg) : '—'}</b></div>
         </div>
       </section>

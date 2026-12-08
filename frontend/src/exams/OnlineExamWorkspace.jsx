@@ -444,7 +444,7 @@ function OnlineExamMonitor({ exam }) {
 
         <div className="grid grid-cols-4 gap-2 mt-4">
           <div className="nk-mini"><small>{isArabic ? 'الطلاب' : 'Students'}</small><b>{stats.total}</b></div>
-          <div className="nk-mini nk-mini--ok"><small>{isArabic ? 'سلّموا' : 'Finished'}</small><b>{stats.finished} / {stats.total}</b></div>
+          <div className="nk-mini nk-mini--ok"><small>{isArabic ? 'سلّموا' : 'Finished'}</small><b dir="ltr">{stats.finished} / {stats.total}</b></div>
           <div className="nk-mini nk-mini--gold"><small>{isArabic ? 'جاري الآن' : 'In progress'}</small><b>{stats.inProgress}</b></div>
           <div className="nk-mini"><small>{isArabic ? 'المتوسط' : 'Average'}</small><b>{stats.avg != null ? Math.round(stats.avg * 10) / 10 : '—'}</b></div>
         </div>
