@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8" /><title>MQM TDZ repro</title></head>
+  <body>
+    <div id="root-a"></div>
+    <div id="root-b"></div>
+    <script type="module">
+      import React from 'react'
+      import { createRoot } from 'react-dom/client'
+      import MessageQueueModal from '/src/components/MessageQueueModal.jsx'
+
+      const items = [
+        { key: 'k1', phone: '+201000000001', message: 'رسالة ١', student: { name: 'طالب واحد' } },
+        { key: 'k2', phone: '+201000000002', message: 'رسالة ٢', student: { name: 'طالب اتنين' } },
+      ]
+      const baseProps = {
+        onClose: () => {}, onMarkSent() {}, onSkip() {}, onMove() {},
+        onJump() {}, onFinish() {}, onEditMessage() {}, sentKeys: new Set(),
+      }
+
+      // Path A — resumed legacy state: index beyond the end → immediate
+      // `return <SummaryView />` on FIRST render (the DB-checkpoint path).
+      function AppA() {
+        return React.createElement(MessageQueueModal, {
+          ...baseProps, open: true, queue: items, index: 5, status: ['sent', 'sent'],
+        })
+      }
+
+      // Path B — restored batch with every item already handled: the
+      // all-handled effect flips view to 'summary' right after mount.
+      function AppB() {
+        const [status] = React.useState(['sent', 'skipped'])
+        return React.createElement(MessageQueueModal, {
+          ...baseProps, open: true, queue: items, index: 0, status,
+        })
+      }
+
+      window.__crashes = []
+      window.addEventListener('error', (e) => window.__crashes.push(String(e.message || e)))
+
+      createRoot(document.getElementById('root-a')).render(React.createElement(AppA))
+      createRoot(document.getElementById('root-b')).render(React.createElement(AppB))
+
+      setTimeout(() => {
+        const textA = document.getElementById('root-a').innerText || ''
+        const textB = document.getElementById('root-b').innerText || ''
+        window.__result = {
+          crashes: window.__crashes,
+          aHasSummary: textA.includes('ملخص الإرسال'),
+          bHasSummary: textB.includes('ملخص الإرسال'),
+        }
+        document.title = JSON.stringify(window.__result)
+      }, 1200)
+    </script>
+  </body>
+</html>

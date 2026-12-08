@@ -121,6 +121,20 @@ export default function MessageQueueModal({
   const skippedCount = useMemo(() => (status || []).filter((s) => s === 'skipped').length, [status])
   const pendingCount = useMemo(() => (status || []).filter((s) => !s || s === 'pending').length, [status])
 
+  // HOT FIX (crash NK: "Cannot access '_e' before initialization", Android/iOS
+  // boot): SummaryView is rendered by the EARLY RETURNS below — before the
+  // consts further down were initialized. A device that resumes a persisted
+  // queue with every item already handled lands straight on the summary at
+  // boot, SummaryView evaluated onClick={reviewPending}, and the whole app
+  // crashed inside the boundary. reviewPending only reads props + setView, so
+  // it is safe (and now guaranteed) to exist before any early return.
+  const reviewPending = () => {
+    const firstPending = (status || []).findIndex((s) => !s || s === 'pending')
+    const target = firstPending >= 0 ? firstPending : 0
+    setView('item')
+    onJump?.(target)
+  }
+
   if (!open || !queue.length) return null
   // Resumed legacy state where the pointer went past the end → summary only.
   if (index >= queue.length) return <SummaryView />
@@ -227,12 +241,6 @@ export default function MessageQueueModal({
     if (pauseUntil || pendingForward || i === index) return
     setView('item')
     onJump?.(i)
-  }
-  const reviewPending = () => {
-    const firstPending = (status || []).findIndex((s) => !s || s === 'pending')
-    const target = firstPending >= 0 ? firstPending : 0
-    setView('item')
-    onJump?.(target)
   }
 
   const greenButtonClass = 'flex-1 flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#1ebe5b] text-[#06231a] border border-[#25D366] font-black py-2 rounded-lg text-sm transition select-none'
