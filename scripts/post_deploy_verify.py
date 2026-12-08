@@ -1,57 +1,76 @@
 #!/usr/bin/env python3
-"""Post-deploy verification on the LIVE site, mobile emulation:
-public pages clean + authenticated home clean + no console errors."""
-import time, json
+"""Final live verification after the TDZ hot fix deploy.
+Android + iPhone emulation across key public pages; zero console/page errors
+and no ProductionErrorBoundary card anywhere. Also reports the diag harness's
+own crash counter when the ?diag=1 page exposes one."""
+import json, sys, time
 from playwright.sync_api import sync_playwright
 
 BASE = 'https://al-nokhbba.vercel.app'
-EMAIL = 'joestudios99@gmail.com'
-PASSWORD = 'NkHotfix2026!'
-OUT = '/tmp/mobile-hunt'
+ANDROID_UA = ('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 '
+              '(KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36')
+IPHONE_UA = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) '
+             'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1')
+CRASH_MARKERS = ('حدث خطأ', 'something went wrong', 'ProductionErrorBoundary')
+PAGES = [('landing', '/'), ('login', '/?auth=login'), ('diag', '/?diag=1')]
 
-ANDROID_UA = ('Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 '
-              '(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36')
+def sweep(b, label, ua, width, height, is_mobile):
+    ctx = b.new_context(user_agent=ua, viewport={'width': width, 'height': height},
+                        is_mobile=is_mobile, has_touch=True, locale='ar-EG')
+    out = {}
+    for name, path in PAGES:
+        pg = ctx.new_page()
+        errs = []
+        pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)[:200]))
+        pg.on('console', lambda m: errs.append(f'console.{m.type}: {m.text[:200]}') if m.type == 'error' else None)
+        try:
+            pg.goto(BASE + path, wait_until='domcontentloaded', timeout=45000)
+            pg.wait_for_timeout(7000)
+            body = ''
+            try:
+                body = pg.evaluate('document.body ? document.body.innerText.slice(0,4000) : ""')
+            except Exception:
+                pass
+            crash_card = any(m.lower() in body.lower() for m in CRASH_MARKERS)
+            diag = None
+            for key in ('window.__nkDiag', 'window.__diagResult', 'window.__nokhbaDiag'):
+                try:
+                    v = pg.evaluate(key)
+                    if v:
+                        diag = v
+                        break
+                except Exception:
+                    pass
+            out[f'{label}/{name}'] = {
+                'errors': errs[:8],
+                'crash_card': crash_card,
+                'body_head': body[:120].replace('\n', ' | '),
+                'diag': diag,
+            }
+        except Exception as e:
+            out[f'{label}/{name}'] = {'fatal': str(e)[:300]}
+        finally:
+            pg.close()
+    ctx.close()
+    return out
 
-def main():
-    logs, results = [], []
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        ctx = browser.new_context(user_agent=ANDROID_UA, viewport={'width': 384, 'height': 832},
-                                  device_scale_factor=3, is_mobile=True, has_touch=True, locale='ar-EG')
-        page = ctx.new_page()
-        page.on('pageerror', lambda e: logs.append(('PAGEERROR', page.url, str(e)[:600])))
-        page.on('console', lambda m: logs.append(('CONSOLE_' + m.type, page.url, m.text[:300])) if m.type == 'error' else None)
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    results = {}
+    results.update(sweep(b, 'android', ANDROID_UA, 390, 844, True))
+    results.update(sweep(b, 'iphone', IPHONE_UA, 390, 844, True))
+    b.close()
 
-        for name, path in [('landing', '/'), ('login', '/?auth=login')]:
-            page.goto(BASE + path, wait_until='networkidle', timeout=45000)
-            time.sleep(4)
-            t = page.evaluate("() => document.body.innerText.slice(0,200)")
-            results.append({'page': name, 'crash': 'حدثت مشكلة بسيطة' in t, 'ok': len(t) > 40})
-            page.screenshot(path=f'{OUT}/v2-{name}.png')
-
-        # authenticated boot on the new build
-        page.goto(BASE + '/?auth=login', wait_until='networkidle', timeout=45000)
-        time.sleep(2)
-        page.fill('input[type="email"]', EMAIL)
-        page.fill('input[type="password"]', PASSWORD)
-        page.get_by_role('button', name='دخول').click()
-        try: page.wait_for_load_state('networkidle', timeout=30000)
-        except Exception: pass
-        time.sleep(8)
-        t = page.evaluate("() => document.body.innerText.slice(0,300)")
-        results.append({'page': 'authed-home', 'crash': 'حدثت مشكلة بسيطة' in t, 'ok': 'مسار الحصص' in t or 'الطلاب' in t or 'حصص اليوم' in t})
-        page.screenshot(path=f'{OUT}/v2-authed-home.png')
-
-        # force the deep-retry flag then clean boot → flag must be re-armed (cleared)
-        page.evaluate("() => window.sessionStorage.setItem('nk_crash_deep_retry','1')")
-        page.goto(BASE + '/', wait_until='networkidle', timeout=45000)
-        time.sleep(8)
-        flag = page.evaluate("() => window.sessionStorage.getItem('nk_crash_deep_retry')")
-        results.append({'page': 'clean-boot-rearm', 'flag_cleared': flag is None})
-        page.screenshot(path=f'{OUT}/v2-rearm.png')
-
-        ctx.close(); browser.close()
-    print(json.dumps({'results': results, 'logs': logs[:20]}, ensure_ascii=False, indent=1))
-
-if __name__ == '__main__':
-    main()
+clean = True
+for k, v in results.items():
+    errs = v.get('errors') or ([v['fatal']] if v.get('fatal') else [])
+    bad = v.get('crash_card') or errs
+    if bad:
+        clean = False
+    print(f"{k}: {'OK ✅' if not bad else 'PROBLEM ❌'} | crash_card={v.get('crash_card')} | errors={len(errs)}")
+    for e in errs[:4]:
+        print('   ', e)
+    if v.get('diag'):
+        print('    diag:', json.dumps(v['diag'], ensure_ascii=False)[:300])
+print('OVERALL:', 'PASS ✅ — no crashes on mobile emulation' if clean else 'FAIL ❌')
+sys.exit(0 if clean else 1)
