@@ -50,6 +50,24 @@ export const normalizeArabicSearch = (value) => String(value || '').toLowerCase(
 
 const todayISO = () => new Date().toISOString().slice(0, 10)
 
+// OWNER RULE (2026-12): أي عملية على السيرفر لازم يكون ليها سقف زمني —
+// شبكة بطيئة/معلّقة ميتخلّيش زرار يفضل عالق للأبد. Promise.race مع مؤقت:
+// عند الانتهاء الطبيعي المؤقت يتنضف، وعند تجاوز الحد يرجع خطأ واضح
+// (isTimeout) فالواجهة ترجع الزرار شغال والرسالة بتوضّح السبب.
+const withTimeout = (promise, ms, label = 'انتهت المدة بدون استجابة من السيرفر') =>
+  new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(Object.assign(new Error(label), { isTimeout: true })), ms)
+    Promise.resolve(promise).then(
+      (v) => { clearTimeout(t); resolve(v) },
+      (e) => { clearTimeout(t); reject(e) },
+    )
+  })
+
+// سقف زمني لكتابة الحضور الواحدة (تحديث الطالب + RPC الحصة). قيمة سخية
+// تتحمّل شبكة ضعيفة لكنها تمنع التعليق اللانهائي — بعدها الرجوع التلقائي
+// للحالة السابقة شغال ورسالة الخطأ بتظهر.
+const ATT_WRITE_TIMEOUT_MS = 15000
+
 // Task 65 (معادين للحصة): الحصة تنتمي لليوم إما بمعادها الأساسي أو بأحد
 // المواعيد الإضافية — نفس الدرس بيتلقى في أكثر من موعد والحضور مشترك.
 const lessonCoversDay = (lesson, day) => !!lesson && !!day && (lesson.session_date === day
@@ -194,38 +212,74 @@ export function WorkspaceProvider({ children }) {
   //  ملاحظة الترتيب: الكتلة دي قبل loadAll عشان يستخدمها في deps (TDZ).
   const autoArchiveCtlRef = useRef({ busy: false, disabled: false })
 
+  // ── NON-BLOCKING RESTORE (owner spec «الطالب المؤرشف», 2026-12) ──────────
+  // «استرجاع» عملية غير حاجزة: كل id بيتعلّم busy لحد ما طلبه يخلص (أو
+  // يسقط بالـ timeout) — الزرار بيعرض «جاري الاسترجاع…» والواجهة مبتتعلقش،
+  // الضغط المكرر على نفس الطالب بيتجاهل بأمان، والفشل بيرجع الزرار شغال
+  // والطالب يفضل مكانه مع رسالة واضحة. restoreBusyIds معروض للواجهة.
+  const [restoreBusyIds, setRestoreBusyIds] = useState(() => new Set())
+  const restoreBusyRef = useRef(restoreBusyIds); restoreBusyRef.current = restoreBusyIds
+  const markRestoreBusy = useCallback((ids, on) => {
+    setRestoreBusyIds((prev) => {
+      const n = new Set(prev)
+      for (const id of ids) { if (on) n.add(id); else n.delete(id) }
+      return n
+    })
+  }, [])
+
   // استرجاع طالب/طلاب مؤرشفين — marker يتحدث لـ الآن فالأدلة القديمة
   // (الحصتين اللي فاتوا) تتاكل ومفيش إعادة أرشفة غير بحصتين جديدتين بعدها.
+  const RESTORE_TIMEOUT_MS = 12000
   const restoreStudents = useCallback(async (ids, opts = {}) => {
     const clean = (ids || []).filter(Boolean)
     if (!clean.length) return { ok: 0 }
-    const now = new Date().toISOString()
-    // دفعات زي الأرشفة — .in() بعشرات/مئات الـ ids ممكن يكسر طول الـ URL
-    const BATCH = 100
-    let lastError = null
-    for (let i = 0; i < clean.length; i += BATCH) {
-      const { error } = await supabase.from('students')
-        .update({ archived: false, archived_at: null, archived_reason: null, auto_archive_marker: now })
-        .in('id', clean.slice(i, i + BATCH))
-      if (error) { lastError = error; break }
+    // اللي لسه busy (طلب تاني شغال عليه) بيتتجاهل — الضغط المزدوج عمره ما
+    // يطلّق طلبين على نفس الطالب. «استرجاع الكل» بيمرر اللي مش busy بس.
+    const todo = clean.filter((id) => !restoreBusyRef.current.has(id))
+    if (!todo.length) return { ok: 0, busy: true }
+    markRestoreBusy(todo, true)
+    try {
+      const now = new Date().toISOString()
+      // دفعات زي الأرشفة — .in() بعشرات/مئات الـ ids ممكن يكسر طول الـ URL
+      // كل دفعة ليها timeout — شبكة معلّقة مبتعلقش الزرار للأبد.
+      const BATCH = 100
+      let lastError = null
+      for (let i = 0; i < todo.length; i += BATCH) {
+        try {
+          const { error } = await withTimeout(
+            supabase.from('students')
+              .update({ archived: false, archived_at: null, archived_reason: null, auto_archive_marker: now })
+              .in('id', todo.slice(i, i + BATCH)),
+            RESTORE_TIMEOUT_MS,
+          )
+          if (error) { lastError = error; break }
+        } catch (e) { lastError = e; break }
+      }
+      if (lastError) {
+        if (!opts?.silent) showToast(isArabicRef.current
+          ? (lastError?.isTimeout
+            ? 'الاسترجاع أخد وقت أطول من المعتاد — تأكد من الاتصال وجرّب تاني.'
+            : 'تعذر الاسترجاع — حاول تاني.')
+          : 'Restore failed — try again.', 'error')
+        return { ok: 0, error: lastError }
+      }
+      const idSet = new Set(todo)
+      setStudents((prev) => prev.map((row) => (idSet.has(row.id)
+        ? { ...row, archived: false, archived_at: null, archived_reason: null, auto_archive_marker: now }
+        : row)))
+      if (!opts?.silent) {
+        const restored = studentsRef.current.filter((s) => todo.includes(s.id))
+        const label = restored.length > 1 ? `${restored.length} طلاب` : (restored[0]?.name || 'الطالب')
+        showToast(isArabicRef.current
+          ? `تم استرجاع ${label} — الأرشفة التلقائية مش هتشيله تاني غير بغيابين في حصتين جداد.`
+          : `${label} restored — auto-archive needs 2 fresh absences to apply again.`, 'success')
+      }
+      return { ok: todo.length }
+    } finally {
+      // الزرار بيرجع شغال في كل الحالات — نجاح، فشل، أو timeout.
+      markRestoreBusy(todo, false)
     }
-    if (lastError) {
-      if (!opts?.silent) showToast(isArabicRef.current ? 'تعذر الاسترجاع — حاول تاني.' : 'Restore failed — try again.', 'error')
-      return { ok: 0, error: lastError }
-    }
-    const idSet = new Set(clean)
-    setStudents((prev) => prev.map((row) => (idSet.has(row.id)
-      ? { ...row, archived: false, archived_at: null, archived_reason: null, auto_archive_marker: now }
-      : row)))
-    if (!opts?.silent) {
-      const restored = studentsRef.current.filter((s) => clean.includes(s.id))
-      const label = restored.length > 1 ? `${restored.length} طلاب` : (restored[0]?.name || 'الطالب')
-      showToast(isArabicRef.current
-        ? `تم استرجاع ${label} — الأرشفة التلقائية مش هتشيله تاني غير بغيابين في حصتين جداد.`
-        : `${label} restored — auto-archive needs 2 fresh absences to apply again.`, 'success')
-    }
-    return { ok: clean.length }
-  }, [showToast])
+  }, [showToast, markRestoreBusy])
 
   // المحرك نفسه — snapshot اختياري (loadAll يمرر الداتا الطازة مباشرة
   // بدل ما يستنى setState). يقرأ refs في وضع التشغيل العادي.
@@ -799,9 +853,20 @@ export function WorkspaceProvider({ children }) {
   // per-session edit mode (SessionWorkspace) passes this so a COMPLETED
   // lesson's attendance can be corrected through the same battle-tested
   // write path (points diff stays symmetric against the lesson's own rows).
+  // RAPID TAPS (owner spec «تسجيل الحضور فيه تأخير», 2026-12): while a
+  // student's save is in flight, a SECOND tap on the SAME student is not
+  // dropped — the latest requested status coalesces in attendanceFollowRef
+  // and re-applies the moment the current write lands. Different students
+  // stay fully parallel; the row never locks, the UI never waits.
+  const attendanceFollowRef = useRef(new Map())
   const setAttendance = async (id, status, lessonIdOverride, opts = {}) => {
     const s = studentsRef.current.find((x) => x.id === id); if (!s) return
-    if (savingIdsRef.current.has(id)) return
+    if (savingIdsRef.current.has(id)) {
+      // معلّم ضغط مرتين بسرعة: آخر حالة مطلوبة تتسجل بعد ما الكتابة الحالية
+      // تخلص (لا فقدان ولا تكرار) — ومفيش حاجة بتتعلق أو تتقفل.
+      attendanceFollowRef.current.set(id, { status, lessonIdOverride, opts: opts || {} })
+      return
+    }
     const lessonSessions = lessonSessionsRef.current
     const lessonAttendanceByStudent = lessonAttendanceRef.current
     const settings = settingsRef.current
@@ -845,10 +910,19 @@ export function WorkspaceProvider({ children }) {
       } else {
         patchStudent(id, studentPatch)
         try {
-          const { error: studentUpdateError } = await supabase.from('students').update({ ...studentPatch, updated_at: new Date().toISOString() }).eq('id', id)
+          // WRITE TIMEOUT (owner rule: أي عملية على السيرفر ليها سقف زمني):
+          // شبكة معلّقة بتسقط بعد ATT_WRITE_TIMEOUT_MS فتروح لمسار الفشل
+          // المجرّب: رجوع تلقائي للحالة السابقة + رسالة قصيرة + الزرار شغال.
+          const { error: studentUpdateError } = await withTimeout(
+            supabase.from('students').update({ ...studentPatch, updated_at: new Date().toISOString() }).eq('id', id),
+            ATT_WRITE_TIMEOUT_MS,
+          )
           if (studentUpdateError) throw studentUpdateError
           if (lessonId) {
-            const { data, error: attendanceError } = await supabase.rpc('upsert_lesson_attendance', { p_lesson_session_id: lessonId, p_student_id: id, p_status: status })
+            const { data, error: attendanceError } = await withTimeout(
+              supabase.rpc('upsert_lesson_attendance', { p_lesson_session_id: lessonId, p_student_id: id, p_status: status }),
+              ATT_WRITE_TIMEOUT_MS,
+            )
             if (attendanceError) throw attendanceError
             setLessonAttendanceByStudent((prev) => ({ ...prev, [id]: data || { student_id: id, lesson_session_id: lessonId, status, homework_status: prev[id]?.homework_status || 'لم يرصد', recorded_at: new Date().toISOString() } }))
           } else {
@@ -902,7 +976,17 @@ export function WorkspaceProvider({ children }) {
         },
       })
       setUndoSnackbar({ visible: true, message: `حضور ${s.name}: ${status}` })
-    } finally { setSavingIds((p) => { const n = new Set(p); n.delete(id); return n }) }
+    } finally {
+      setSavingIds((p) => { const n = new Set(p); n.delete(id); return n })
+      // COALESCED RAPID TAP: a status requested while this save was in flight
+      // re-applies now — the inner same-status guard makes it a clean no-op if
+      // the save already landed the same status (no duplicate writes).
+      const follow = attendanceFollowRef.current.get(id)
+      if (follow) {
+        attendanceFollowRef.current.delete(id)
+        setAttendance(id, follow.status, follow.lessonIdOverride, follow.opts)
+      }
+    }
   }
 
   const updateHW = async (id, status, lessonIdOverride, opts = {}) => {
@@ -2412,6 +2496,7 @@ export function WorkspaceProvider({ children }) {
   const value = useMemo(() => ({
     // server state — students هنا النشطون فقط (المؤرشفون في archivedStudents)
     loading, students: activeStudents, archivedStudents, allStudents: students, examScoresByStudent, todayLogsByStudent, lessonSessions, allAttendance,
+    restoreBusyIds,
     absenceStreaks, todayGroups, groupSchedule, broadcasts, examsList, activeLessonId, activeLesson,
     lessonAttendanceByStudent, groups, groupMeta, ranks, settings, effectiveTeacherId, multiGroupEnabled,
     parentPhoneEnabled, callQueueEnabled,
@@ -2432,7 +2517,7 @@ export function WorkspaceProvider({ children }) {
     checkAcademicWarning: (sid) => checkAcademicWarning(examScoresByStudent[sid] || []),
     isArabic, t,
     isOnline,
-  }), [loading, students, activeStudents, archivedStudents, examScoresByStudent, todayLogsByStudent, lessonSessions, allAttendance,
+  }), [loading, students, activeStudents, archivedStudents, restoreBusyIds, examScoresByStudent, todayLogsByStudent, lessonSessions, allAttendance,
     absenceStreaks, todayGroups, groupSchedule, broadcasts, examsList, activeLessonId, activeLesson,
     lessonAttendanceByStudent, groups, groupMeta, ranks, settings, effectiveTeacherId, multiGroupEnabled,
     parentPhoneEnabled, callQueueEnabled,

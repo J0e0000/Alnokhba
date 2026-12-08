@@ -114,6 +114,9 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
         student: c.student, phone: c.phone, message: c.message,
         contactKind: c.contactKind || 'auto',
         qrUrl: c.qrUrl, template: c.template, lessonId: c.lessonId,
+        // OWNER SPEC: المؤرشف بيتسترجع تلقائي وقت الإرسال — العلم بيتنقل
+        // مع العنصر عشان AppShell يعرف يسترجعه في الخلفية عند ضغط «إرسال».
+        archived: Boolean(c.archived),
       }))
     if (!items.length) return
     onStart(items)
@@ -198,6 +201,11 @@ export default function RecipientPickerModal({ open, onClose, candidates = [], p
                 {recentSent.has(c.key) && (
                   <span className="nk-pill nk-pill-live !text-[.6rem]" title="سُجّل إرسال رسالة لهذا الطالب خلال آخر 24 ساعة">
                     تم إرسال حديثًا ✓
+                  </span>
+                )}
+                {c.archived && (
+                  <span className="nk-pill nk-pill-neutral !text-[.6rem]" title={c.student?.archived_reason || 'طالب مؤرشف — هيتسترجع تلقائيًا وقت الإرسال'}>
+                    مؤرشف ↩
                   </span>
                 )}
                 {c.statusLabel && (

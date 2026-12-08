@@ -138,9 +138,15 @@ export default function AppShell({ onOpenAdmin }) {
   })
 
   useEffect(() => {
+    // PAGE VISIBILITY + low-wake rule (owner spec 2026-12): this refresh only
+    // mirrors a localStorage counter — no network — but it still wakes the
+    // tab every 4s. 10s + paused while hidden + one refresh on return.
     const refresh = () => setHistoryCount(getHistoryCount())
-    const timer = window.setInterval(refresh, 4000)
-    return () => window.clearInterval(timer)
+    const tick = () => { if (document.visibilityState === 'visible') refresh() }
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh() }
+    const timer = window.setInterval(tick, 10000)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisible) }
   }, [])
 
   const dismissBroadcast = (id) => {
@@ -178,6 +184,20 @@ export default function AppShell({ onOpenAdmin }) {
     : isAssistant
       ? (isArabic ? `مساعد لدى ${ownerProfile?.full_name || ''}` : `Assistant to ${ownerProfile?.full_name || ''}`)
       : (isArabic ? 'مدرس' : 'Teacher')
+
+  // AUTO-RESTORE ON SEND (owner spec «المؤرشف يبقى قابل للإرسال», 2026-12):
+  // pressing إرسال on an ARCHIVED student's queue item silently restores him
+  // in the background (best-effort, never awaited — WhatsApp must open
+  // instantly and the queue never waits on the server). No dead-end state:
+  // the message goes out whether or not the restore succeeds, and the
+  // student shows up in the active lists the moment it lands.
+  const handleQueueSendTap = () => {
+    const item = ui.queue.items?.[ui.queue.index]
+    if (item?.archived && item?.key && ws?.restoreStudents) {
+      ws.restoreStudents([item.key], { silent: true }).catch(() => { /* non-blocking by design */ })
+    }
+    ui.markQueueSent()
+  }
 
   const nav = (
     <>
@@ -415,7 +435,7 @@ export default function AppShell({ onOpenAdmin }) {
             queue={ui.queue.items}
             index={ui.queue.index}
             status={ui.queue.status}
-            onMarkSent={ui.markQueueSent}
+            onMarkSent={handleQueueSendTap}
             onSkip={ui.skipQueueItem}
             onMove={ui.moveQueue}
             onJump={ui.jumpQueueTo}

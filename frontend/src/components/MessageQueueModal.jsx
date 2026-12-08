@@ -325,6 +325,11 @@ export default function MessageQueueModal({
           ⚠ تم إرسال رسالة لهذا الطالب خلال آخر 24 ساعة (مسجل عند السيرفر) — راجع قبل الإرسال أو اضغط تخطي.
         </p>
       )}
+      {item.archived && (
+        <p className="text-[.7rem] mb-2 font-bold" style={{ color: 'var(--accent-blue)' }}>
+          ↩ الطالب ده مؤرشف — هيترجع تلقائي في الخلفية لحظة الإرسال، والرسالة هتفتح واتساب عادي من غير أي انتظار.
+        </p>
+      )}
       <p className="text-sm mb-1">
         <strong>{recipientLabel}:</strong> {recipientName}
         {item.contactKind && item.contactKind !== 'auto' && (

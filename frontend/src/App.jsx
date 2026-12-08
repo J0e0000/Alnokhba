@@ -148,7 +148,7 @@ function isMarketingPath() {
 }
 
 function Gate() {
-  const { session, profile, loading, isSubscriptionActive, passwordRecovery, supportSession, retryProfile } = useAuth()
+  const { session, profile, loading, isSubscriptionActive, passwordRecovery, supportSession, retryProfile, refreshProfile } = useAuth()
   const [authView, setAuthView] = useState(getRequestedAuthView)
   const [adminView, setAdminView] = useState(false)
   const [onboardingDone, setOnboardingDone] = useState(false)
@@ -214,12 +214,16 @@ function Gate() {
   }
 
   if (needsOnboarding) {
-    return <Suspense fallback={<PageFallback />}><Onboarding onComplete={() => {
+    return <Suspense fallback={<PageFallback />}><Onboarding onComplete={async () => {
       setOnboardingDone(true)
       // If assistant sent a request, mark it so we show "pending" instead of onboarding
       try { localStorage.setItem('assistant_request_sent', '1') } catch {}
-      // Force a profile refresh so account_type is updated
-      window.location.reload()
+      // NO FULL PAGE RELOAD (owner rule «ممنوع أي إعادة تحميل تلقائية»):
+      // the profile refresh happens IN PLACE — the provider refetches the row
+      // so account_type lands without throwing the page away (state, scroll
+      // and inputs all survive). If it fails, the provider's self-heal loop
+      // keeps retrying in the background.
+      try { await refreshProfile() } catch { /* self-heal continues */ }
     }} /></Suspense>
   }
 

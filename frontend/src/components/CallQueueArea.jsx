@@ -86,9 +86,14 @@ export default function CallQueueArea() {
 
   // Light polling + refresh when the tab becomes visible again (returning
   // from another app/tab reconciles the view with the DB immediately).
+  // PAGE VISIBILITY (owner spec 2026-12): while the tab is HIDDEN the polling
+  // pauses completely — no background requests every 20s; one calm refresh
+  // fires on return.
   useEffect(() => {
     if (!ws.callQueueEnabled) return
-    const t = setInterval(refresh, REFRESH_MS)
+    const t = setInterval(() => {
+      if (document.visibilityState === 'visible') refresh()
+    }, REFRESH_MS)
     const onVis = () => { if (document.visibilityState === 'visible') refresh() }
     document.addEventListener('visibilitychange', onVis)
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis) }

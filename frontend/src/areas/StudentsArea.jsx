@@ -453,12 +453,18 @@ export default function StudentsArea() {
               )}
               <span className="flex flex-wrap items-center gap-1.5 ms-auto">
                 {archivedView ? (
-                  <button
-                    className="!min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold"
-                    style={{ background: '#e7f8ee', color: '#0c6b50', border: '1px solid #b5e5d2' }}
-                    onClick={() => ws.restoreStudents?.([s.id])}
-                    title={isArabic ? 'إرجاع الطالب لقوائم الحضور والتقارير' : 'Bring the student back to attendance and reports'}
-                  ><Icon name="rotate-ccw" size={13} style={{ marginInlineEnd: 4, verticalAlign: '-0.15em' }} />{isArabic ? 'استرجاع' : 'Restore'}</button>
+                  (() => {
+                    const busy = (ws.restoreBusyIds || new Set()).has(s.id)
+                    return (
+                      <button
+                        className="!min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold disabled:opacity-60"
+                        style={{ background: '#e7f8ee', color: '#0c6b50', border: '1px solid #b5e5d2' }}
+                        disabled={busy}
+                        onClick={() => ws.restoreStudents?.([s.id])}
+                        title={isArabic ? 'إرجاع الطالب لقوائم الحضور والتقارير' : 'Bring the student back to attendance and reports'}
+                      ><Icon name="rotate-ccw" size={13} style={{ marginInlineEnd: 4, verticalAlign: '-0.15em' }} />{busy ? (isArabic ? '… جاري' : '…') : (isArabic ? 'استرجاع' : 'Restore')}</button>
+                    )
+                  })()
                 ) : (
                   <>
                     <button

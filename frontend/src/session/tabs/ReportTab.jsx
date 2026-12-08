@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useWorkspace } from '../../store/WorkspaceStore'
 import { useUI } from '../../shell/UIContext'
 import { buildAttendanceMessage } from '../../lib/qrPdfWhatsApp'
-import { isValidPhone, normalizeEgyptianPhone } from '../../lib/helpers'
+import { isValidPhone, normalizeEgyptianPhone, resolveContactPhone, studentInGroup } from '../../lib/helpers'
 import { getStudentRank, getStudentRankPosition } from '../../lib/helpers'
 import RecipientPickerModal from '../../components/RecipientPickerModal'
 import Icon from '../../components/icons'
@@ -119,6 +119,27 @@ export default function ReportTab({ groupId, lesson, lessonOpen, lessonCompleted
         disabled: !hasPhone,
       })
     }
+    // OWNER SPEC «المؤرشف يبقى قابل للإرسال» (2026-12): المؤرشفون في المجموعة
+    // دي غايبين فعلًا — بيدخلوا قائمة الإرسال برسالة غياب عادية، وعند ضغط
+    // «إرسال» بيتم استرجاعهم تلقائيًا في الخلفية (من غير حاجز ولا انتظار).
+    // ممنوع يفضلوا حالة مسدودة «مش قدّه إرسال وهو مؤرشف».
+    for (const s of (ws.archivedStudents || [])) {
+      if (!studentInGroup(s, groupId)) continue
+      const contact = resolveContactPhone(s)
+      const hasPhone = Boolean(contact?.phone)
+      const reportStudent = { ...s, attendance_status: 'غائب', hw_status: s.hw_status }
+      items.push({
+        key: s.id,
+        student: reportStudent,
+        phone: hasPhone ? contact.phone : '',
+        message: buildAttendanceMessage(reportStudent, { status: 'غائب', lesson, settings: ws.settings, groupName: groupId, examScores: ws.examScoresByStudent?.[s.id] || [], exams: ws.examsList || [] }),
+        lessonId: lesson?.id,
+        statusLabel: isArabic ? 'غائب — مؤرشف' : 'Absent — archived',
+        statusType: 'absent',
+        archived: true,
+        disabled: !hasPhone,
+      })
+    }
     return items
   }
 
@@ -181,7 +202,9 @@ export default function ReportTab({ groupId, lesson, lessonOpen, lessonCompleted
     setPicker({
       candidates,
       title: isArabic ? `تقارير الغياب — ${candidates.length} غائب` : `Absence reports — ${candidates.length} absent`,
-      subtitle: isArabic ? 'المقترح: الغائبون فقط. عدّل التحديد إن أردت — لن يُرسل شيء حتى تضغط متابعة.' : 'Suggested: absent only. Adjust freely — nothing sends until you continue.',
+      subtitle: isArabic
+        ? 'المقترح: الغائبون فقط (والغائب المؤرشف بيتسترجع تلقائي وقت الإرسال). عدّل التحديد إن أردت — لن يُرسل شيء حتى تضغط متابعة.'
+        : 'Suggested: absent only (archived absentees auto-restore on send). Adjust freely — nothing sends until you continue.',
       preselect: 'absent',
     })
   }

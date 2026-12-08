@@ -45,6 +45,13 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
   // Task 42 — الطلاب المؤرشفون في المجموعة دي (غايبين عن آخر حصتين تلقائيًا):
   // شريط مطوي أسفل القائمة — الطالب اللي رجع يسترجع من هنا ويظهر في الشبكة فورًا.
   const [showArchived, setShowArchived] = useState(false)
+  // NON-BLOCKING RESTORE UI (owner spec «الطالب المؤرشف», 2026-12): حالة
+  // تحميل لزرار «استرجاع الكل» + أخطاء تظهر داخل الشريط نفسه — الشريط لا
+  // يوقف أي حاجة تانية في الشاشة، والنجاح بيخلي الطالب ينتقل للقائمة
+  // الأساسية فورًا (reactive من الستور — بدون أي reload).
+  const [restoreAllBusy, setRestoreAllBusy] = useState(false)
+  const [restoreAllMsg, setRestoreAllMsg] = useState(null) // { kind: 'error' | 'done', text }
+  const restoreBusy = ws.restoreBusyIds || new Set()
   // EDIT PAST SESSION: lessonOpen (today's flow) OR the explicit edit toggle
   // from the workspace header both unlock the same controls.
   const editable = lessonOpen || Boolean(editingPast)
@@ -80,36 +87,83 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [absentIntent])
 
-  const savingAny = wsMeta.savingIds.size > 0
+  // OPTIMISTIC ATTENDANCE (owner spec 2026-12): الحفظ أصلاً فوري (الستور
+  // يطبّق الحالة قبل الطلب)، ولم نعد نعطّل أي زرار أثناء الحفظ — الضغط
+  // المتسلسل على كذا طالب (وعلى نفس الطالب) كل يتسجل بالترتيب عبر الـ
+  // coalescing في الستور. مؤشر الحفظ الغير حاجز بس هو الذي ظاهر (« …»).
+
+  // «استرجاع الكل» — عملية واحدة للقسم كله بدل N ضغطة. غير حاجزة: الطلب
+  // بياخد timeout داخلي من الستور، والفشل بيرجع الزرار شغال والرسالة تظهر هنا.
+  const restoreAll = async () => {
+    if (restoreAllBusy || !archivedForGroup.length) return
+    setRestoreAllBusy(true)
+    setRestoreAllMsg(null)
+    try {
+      const res = await ws.restoreStudents(archivedForGroup.map((s) => s.id))
+      if (res?.error) {
+        setRestoreAllMsg({ kind: 'error', text: isArabic ? 'تعذر استرجاع بعض الطلاب — جرّب تاني. اللي نجح اتسترجع فعلًا.' : 'Some students failed to restore — try again.' })
+      } else if ((res?.ok || 0) > 0) {
+        setRestoreAllMsg({ kind: 'done', text: isArabic ? `تم استرجاع ${res.ok} ${res.ok === 1 ? 'طالب' : 'طلاب'} — بقوا قابلين للإرسال في القائمة الأساسية.` : `${res.ok} restored — they are sendable again.` })
+      } else {
+        setRestoreAllMsg({ kind: 'done', text: isArabic ? 'الكل اتسترجع بالفعل (ممكن من جهاز تاني) — القائمة بتتحدث.' : 'Already restored (maybe from another device) — list refreshed.' })
+      }
+    } catch {
+      setRestoreAllMsg({ kind: 'error', text: isArabic ? 'تعذر الاسترجاع — حاول تاني.' : 'Restore failed — try again.' })
+    } finally {
+      setRestoreAllBusy(false)
+    }
+  }
 
   // Task 42 — شريط المؤرشفين مشترك بين العرضين (للقراءة والتحرير) — الطالب
   // الراجع يسترجع من هنا في الحالتين.
   const archivedStrip = archivedForGroup.length > 0 ? (
     <div className="mt-2 rounded-xl border border-dashed" style={{ borderColor: 'var(--surface-border)' }}>
-      <button
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-[.72rem] font-bold text-fg-muted bg-transparent border-0 cursor-pointer"
-        onClick={() => setShowArchived((v) => !v)}
-        aria-expanded={showArchived}
-      >
-        <span>{isArabic ? `المؤرشفون (${archivedForGroup.length}) — غايبين عن آخر حصتين` : `Archived (${archivedForGroup.length}) — missed the last 2 lectures`}</span>
-        <span>{showArchived ? '▴' : '▾'}</span>
-      </button>
+      <div className="w-full flex items-center justify-between gap-2 px-3 py-2 text-[.72rem] font-bold text-fg-muted">
+        <button
+          className="flex items-center gap-1.5 bg-transparent border-0 p-0 text-[.72rem] font-bold text-fg-muted cursor-pointer"
+          onClick={() => setShowArchived((v) => !v)}
+          aria-expanded={showArchived}
+        >
+          <span>{isArabic ? `المؤرشفون (${archivedForGroup.length}) — غايبين عن آخر حصتين` : `Archived (${archivedForGroup.length}) — missed the last 2 lectures`}</span>
+          <span>{showArchived ? '▴' : '▾'}</span>
+        </button>
+        {/* استرجاع الكل — العملية الواحدة بدل N ضغطة؛ حالة تحميل واضحة
+            ومفيش تعليق: الطلب بياخد timeout والفشل بيرجّع الزرار شغال. */}
+        <button
+          className="!min-h-0 shrink-0 rounded-lg px-2.5 py-1 text-[.66rem] font-extrabold disabled:opacity-60"
+          style={{ background: '#e7f8ee', color: '#0c6b50', border: '1px solid #b5e5d2' }}
+          disabled={restoreAllBusy}
+          onClick={restoreAll}
+          title={isArabic ? 'إرجاع كل المؤرشفين في المجموعة دي للقائمة الأساسية' : 'Restore every archived student in this group'}
+        >{restoreAllBusy ? (isArabic ? '… جاري الاسترجاع' : 'Restoring…') : (isArabic ? '↩ استرجاع الكل' : '↩ Restore all')}</button>
+      </div>
+      {restoreAllMsg && (
+        <p className="px-3 pb-2 m-0 text-[.68rem] font-bold" style={{ color: restoreAllMsg.kind === 'error' ? 'var(--danger, #dc2626)' : 'var(--ok-strong, #0c6b50)' }} role={restoreAllMsg.kind === 'error' ? 'alert' : 'status'}>
+          {restoreAllMsg.kind === 'error' ? '⚠ ' : '✓ '}{restoreAllMsg.text}
+        </p>
+      )}
       {showArchived && (
         <div className="grid gap-1.5 px-3 pb-3">
-          {archivedForGroup.map((s) => (
-            <div key={s.id} className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5" style={{ background: 'var(--surface-container-high)' }}>
-              <span className="min-w-0">
-                <b className="block truncate text-[.8rem]" style={{ color: 'var(--fg)' }}>{s.name}</b>
-                {s.archived_at && <small className="text-fg-subtle text-[.62rem]">{new Date(s.archived_at).toLocaleDateString(isArabic ? 'ar-EG' : 'en-GB')}</small>}
-              </span>
-              <button
-                className="!min-h-0 shrink-0 rounded-lg px-2.5 py-1 text-[.66rem] font-extrabold"
-                style={{ background: '#e7f8ee', color: '#0c6b50', border: '1px solid #b5e5d2' }}
-                onClick={() => ws.restoreStudents?.([s.id])}
-                title={isArabic ? 'إرجاع الطالب لقائمة الحضور' : 'Bring the student back to the attendance list'}
-              >↩ {isArabic ? 'استرجاع' : 'Restore'}</button>
-            </div>
-          ))}
+          {archivedForGroup.map((s) => {
+            const busy = restoreBusy.has(s.id)
+            return (
+              <div key={s.id} className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5" style={{ background: 'var(--surface-container-high)' }}>
+                <span className="min-w-0">
+                  <b className="block truncate text-[.8rem]" style={{ color: 'var(--fg)' }}>{s.name}{busy && ' …'}</b>
+                  {s.archived_at && <small className="text-fg-subtle text-[.62rem]">{new Date(s.archived_at).toLocaleDateString(isArabic ? 'ar-EG' : 'en-GB')}</small>}
+                </span>
+                {/* زرار الاسترجاع الفردي: حالة تحميل على الزرار نفسه، timeout
+                    ومعالجة خطأ في الستور، والفشل بيرجّعه شغال والطالب مكانه. */}
+                <button
+                  className="!min-h-0 shrink-0 rounded-lg px-2.5 py-1 text-[.66rem] font-extrabold disabled:opacity-60"
+                  style={{ background: '#e7f8ee', color: '#0c6b50', border: '1px solid #b5e5d2' }}
+                  disabled={busy}
+                  onClick={() => ws.restoreStudents?.([s.id])}
+                  title={isArabic ? 'إرجاع الطالب لقائمة الحضور' : 'Bring the student back to the attendance list'}
+                >{busy ? (isArabic ? '… جاري' : '…') : `↩ ${isArabic ? 'استرجاع' : 'Restore'}`}</button>
+              </div>
+            )
+          })}
         </div>
       )}
     </div>
@@ -225,7 +279,6 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
             now uses the same per-student path as manual marking. */}
         <button
           className="nk-att-chip shrink-0"
-          disabled={savingAny}
           onClick={() => ws.markAllPresent(groupId, ws.activeLessonId, editOpts)}
           title={isArabic ? 'رصد كل الطلاب حاضر دفعة واحدة' : 'Mark everyone present in one tap'}
         >
@@ -233,7 +286,6 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
         </button>
         <button
           className="nk-att-chip shrink-0"
-          disabled={savingAny}
           onClick={() => ws.markGroupAbsences(groupId, ws.activeLessonId, editOpts)}
           title={isArabic ? 'رصد غير المرصد غائبًا' : 'Mark unmarked students absent'}
         >
@@ -264,7 +316,6 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
                 <button
                   className={status === 'حاضر' ? 'nk-on-present' : ''}
                   aria-pressed={status === 'حاضر'}
-                  disabled={savingRow}
                   onClick={() => ws.setAttendance(s.id, 'حاضر', ws.activeLessonId, editOpts)}
                 >
                   {isArabic ? 'حاضر' : 'Present'}
@@ -272,7 +323,6 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
                 <button
                   className={status === 'غائب' ? 'nk-on-absent' : ''}
                   aria-pressed={status === 'غائب'}
-                  disabled={savingRow}
                   onClick={() => ws.setAttendance(s.id, 'غائب', ws.activeLessonId, editOpts)}
                 >
                   {isArabic ? 'غائب' : 'Absent'}
@@ -281,7 +331,7 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
                   className={status === 'لم يرصد' ? 'nk-on-neutral' : ''}
                   aria-pressed={status === 'لم يرصد'}
                   title={isArabic ? 'مسح الرصد' : 'Clear mark'}
-                  disabled={savingRow || status === 'لم يرصد'}
+                  disabled={status === 'لم يرصد'}
                   onClick={() => ws.setAttendance(s.id, 'لم يرصد', ws.activeLessonId, editOpts)}
                 >
                   ⟲
