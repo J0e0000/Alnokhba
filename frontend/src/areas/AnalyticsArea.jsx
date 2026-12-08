@@ -1,4 +1,5 @@
-import { Suspense, lazy, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
+import { lazySafe } from '../lib/lazyChunk'
 import { useWorkspace } from '../store/WorkspaceStore'
 import Icon from '../components/icons'
 import { getStudentRank } from '../lib/helpers'
@@ -9,7 +10,7 @@ import { weekStart } from '../lib/week'
 // tree-shaking) used to be statically imported here — i.e. in the FIRST
 // bundle of every page, even though charts appear on exactly one tab (which
 // mobile navigation even hides). Lazy now.
-const Charts = lazy(() => import('../components/Charts'))
+const Charts = lazySafe(() => import('../components/Charts'))
 const ChartsFallback = () => <div className="rounded-2xl border border-subtle p-6 text-center text-fg-subtle text-sm">…</div>
 
 // ═══════════════════════════════════════════════════════════════════════════

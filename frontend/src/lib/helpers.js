@@ -455,3 +455,37 @@ export function closeReusableWhatsAppWindow() {
   try { whatsappWindowHandle?.close?.() } catch { /* already closed */ }
   whatsappWindowHandle = null
 }
+
+// --- Bilingual grade / stage labels (QA 2026-12) ---
+// Stored values stay Arabic (they are the data and the keys everywhere);
+// this is display-only so English mode never shows an Arabic grade name.
+export const STAGE_CATEGORY_EN = {
+  'ابتدائي': 'Primary',
+  'إعدادي': 'Preparatory',
+  'ثانوي': 'Secondary',
+}
+
+export const GRADE_EN = {
+  'الأول الابتدائي': 'Primary 1',
+  'الثاني الابتدائي': 'Primary 2',
+  'الأول الإعدادي': 'Preparatory 1',
+  'الثاني الإعدادي': 'Preparatory 2',
+  'الثالث الإعدادي': 'Preparatory 3',
+  'الأول الثانوي': 'Secondary 1',
+  'الثاني الثانوي': 'Secondary 2',
+  'الثالث الثانوي': 'Secondary 3',
+}
+
+/** Display label for a grade ("الثالث الإعدادي") or a stage ("إعدادي"). */
+export function gradeLabel(value, isArabic = true) {
+  const s = String(value || '').trim()
+  if (!s || isArabic) return s
+  return GRADE_EN[s] || STAGE_CATEGORY_EN[s] || s
+}
+
+/** Display label for a stage CATEGORY (filter chips / selects). */
+export function stageCategoryLabel(category, isArabic = true) {
+  if (!category) return ''
+  if (isArabic) return category
+  return STAGE_CATEGORY_EN[category] || category
+}

@@ -1,5 +1,6 @@
 import Icon, { hasIcon } from '../components/icons'
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { lazySafe } from '../lib/lazyChunk'
 import { useWorkspace } from '../store/WorkspaceStore'
 import { useUI } from '../shell/UIContext'
 import { useAuth } from '../context/AuthContext'
@@ -13,11 +14,13 @@ import { IS_DEMO } from '../lib/supabaseClient'
 import { friendlySaveErrorText } from '../lib/friendlyError'
 import { track } from '../lib/posthog'
 import { GRADES_BY_STAGE } from '../lib/helpers'
+
+import { gradeLabel, stageCategoryLabel } from '../lib/helpers'
 import useContextMenu from '../hooks/useContextMenu'
 
 // PERF: the insights report stays its own lazy chunk — it loads only when
 // Settings (its new home) renders, never at startup.
-const InsightsReport = lazy(() => import('../components/InsightsReport'))
+const InsightsReport = lazySafe(() => import('../components/InsightsReport'))
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SETTINGS AREA — groups & weekly schedule (multi-slot per group supported),
@@ -251,8 +254,8 @@ export default function SettingsArea() {
                     <select className="glass-input rounded-xl px-2 py-2 text-[.78rem]" value={editForm.stage} onChange={(e) => setEditForm({ ...editForm, stage: e.target.value })} aria-label={isArabic ? 'المرحلة' : 'Stage'}>
                       <option value="">{isArabic ? 'المرحلة...' : 'Stage...'}</option>
                       {Object.entries(GRADES_BY_STAGE).map(([category, grades]) => (
-                        <optgroup key={category} label={category}>
-                          {grades.map((gr) => <option key={gr} value={gr}>{gr}</option>)}
+                        <optgroup key={category} label={stageCategoryLabel(category, isArabic)}>
+                          {grades.map((gr) => <option key={gr} value={gr}>{gradeLabel(gr, isArabic)}</option>)}
                         </optgroup>
                       ))}
                     </select>
@@ -319,8 +322,8 @@ export default function SettingsArea() {
               <select className="glass-input rounded-xl px-2 py-2 text-[.78rem]" value={newGroup.stage} onChange={(e) => setNewGroup({ ...newGroup, stage: e.target.value })} aria-label={isArabic ? 'المرحلة' : 'Stage'}>
                 <option value="">{isArabic ? 'المرحلة...' : 'Stage...'}</option>
                 {Object.entries(GRADES_BY_STAGE).map(([category, grades]) => (
-                  <optgroup key={category} label={category}>
-                    {grades.map((g) => <option key={g} value={g}>{g}</option>)}
+                  <optgroup key={category} label={stageCategoryLabel(category, isArabic)}>
+                    {grades.map((g) => <option key={g} value={g}>{gradeLabel(g, isArabic)}</option>)}
                   </optgroup>
                 ))}
               </select>

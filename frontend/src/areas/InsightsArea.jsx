@@ -1,4 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazySafe } from '../lib/lazyChunk'
 import { useWorkspace } from '../store/WorkspaceStore'
 import { useUI } from '../shell/UIContext'
 import { runInsightAnalysis } from '../lib/insights/engine'
@@ -12,7 +13,7 @@ import {
 import { localDateStr } from '../lib/csv'
 
 // PERF: chart.js stays a lazy chunk (only when the academic domain expands).
-const Charts = lazy(() => import('../components/Charts'))
+const Charts = lazySafe(() => import('../components/Charts'))
 const ChartsFallback = () => <div className="rounded-2xl border border-subtle p-6 text-center text-fg-subtle text-sm">…</div>
 
 // ═══════════════════════════════════════════════════════════════════════════

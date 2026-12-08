@@ -1,5 +1,6 @@
 import React from 'react'
 import Icon from './icons'
+import { isChunkLoadError, reloadOnceForChunk } from '../lib/lazyChunk'
 
 /* Crash telemetry with ZERO bundle cost: do NOT import posthog here — a
    static import would pull the whole posthog-js library (~300 KB) into the
@@ -39,8 +40,8 @@ function reportCrash(area, payload) {
 export default class AreaErrorBoundary extends React.Component {
   state = { hasError: false, errorId: '' }
 
-  static getDerivedStateFromError() {
-    return { hasError: true, errorId: `NK-${Date.now().toString(36).toUpperCase()}` }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, errorId: `NK-${Date.now().toString(36).toUpperCase()}`, chunkReload: isChunkLoadError(error) }
   }
 
   componentDidCatch(error, info) {
@@ -59,6 +60,10 @@ export default class AreaErrorBoundary extends React.Component {
       errorId: this.state.errorId,
       time: new Date().toISOString(),
     })
+    // STALE BUILD (QA 2026-12, NK-MXE764SI): the tab asked for a chunk the
+    // current deploy no longer serves. The crash card is the wrong answer —
+    // reload once into the live build (guarded, never a loop).
+    if (isChunkLoadError(error)) reloadOnceForChunk()
   }
 
   reset = () => this.setState({ hasError: false, errorId: '' })
@@ -66,6 +71,17 @@ export default class AreaErrorBoundary extends React.Component {
   render() {
     if (!this.state.hasError) return this.props.children
     const isArabic = this.props.isArabic !== false
+    if (this.state.chunkReload) {
+      return (
+        <div
+          dir={isArabic ? 'rtl' : 'ltr'}
+          role="status"
+          style={{ margin: '32px auto', maxWidth: 420, padding: '0 16px', textAlign: 'center', color: '#64748b', fontSize: 13, fontFamily: "'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif" }}
+        >
+          {isArabic ? 'بنحدّث الصفحة لآخر نسخة…' : 'Updating to the latest version…'}
+        </div>
+      )
+    }
     return (
       <div
         dir={isArabic ? 'rtl' : 'ltr'}

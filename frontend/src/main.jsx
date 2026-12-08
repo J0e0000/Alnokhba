@@ -6,6 +6,17 @@ import './lib/legacyPolyfills.js'
 import './index.css'
 import App from './App.jsx'
 import ProductionErrorBoundary from './components/ProductionErrorBoundary'
+import { reloadOnceForChunk } from './lib/lazyChunk'
+
+/* STALE-BUILD RECOVERY (QA 2026-12, NK-MXE764SI): a <link rel="modulepreload">
+   or a lazy chunk that 404s because a new deploy replaced the previous build.
+   Vite dispatches this on window; without a handler it surfaces as an
+   unhandled error and the tab sits on the old build. Reload once into the
+   current build — reloadOnceForChunk() refuses a second reload inside its
+   window, so this can never become a loop. */
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadOnceForChunk()) event.preventDefault()
+})
 
 // Service-worker HYGIENE ONLY — the push SW is NOT registered here anymore.
 // Browsers that parents open the student portal with (WhatsApp/in-app viewer,

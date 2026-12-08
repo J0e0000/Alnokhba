@@ -1,5 +1,6 @@
 import Icon, { hasIcon } from './icons'
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazySafe } from '../lib/lazyChunk'
 import { useWorkspace } from '../store/WorkspaceStore'
 import { useUI } from '../shell/UIContext'
 import { weekStart } from '../lib/week'
@@ -13,7 +14,7 @@ import { computeDomainMetrics, buildCurrentState } from '../lib/insights/pipelin
 import { localDateStr } from '../lib/csv'
 
 // PERF: chart.js stays a lazy chunk (only when the exam trend opens).
-const Charts = lazy(() => import('./Charts'))
+const Charts = lazySafe(() => import('./Charts'))
 const ChartsFallback = () => <div className="rounded-2xl border border-subtle p-6 text-center text-fg-subtle text-sm">…</div>
 
 // ═══════════════════════════════════════════════════════════════════════════

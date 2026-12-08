@@ -9,6 +9,7 @@ import InteractionHomeworkTab from './tabs/InteractionHomeworkTab'
 import ExamsTab from './tabs/ExamsTab'
 import ReviewTab from './tabs/ReviewTab'
 import ReportTab from './tabs/ReportTab'
+import { gradeLabel } from '../lib/helpers'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SESSION WORKSPACE — the core experience (rules 5–14).
@@ -255,7 +256,7 @@ export default function SessionWorkspace({ params }) {
             <div className="nk-ws-muted text-[.62rem] font-black tracking-widest mb-1">SESSION WORKSPACE</div>
             <h2 className="text-[1.15rem] sm:text-[1.3rem] font-black m-0 leading-snug break-words">{groupId}</h2>
             <p className="nk-ws-muted text-[.72rem] mt-1 mb-0">
-              {lesson?.stage ? `${lesson.stage} · ` : ''}{timeLabel ? `${timeLabel} · ` : ''}
+              {lesson?.stage ? `${gradeLabel(lesson.stage, isArabic)} · ` : ''}{timeLabel ? `${timeLabel} · ` : ''}
               {lessonOpen ? (isArabic ? 'جارية الآن · الحصة الحالية' : 'In progress') : lessonCompleted ? (isArabic ? 'منتهية · محفوظة في السجل' : 'Completed & logged') : (isArabic ? 'لم تبدأ' : 'Not started')}
             </p>
           </div>
@@ -299,10 +300,10 @@ export default function SessionWorkspace({ params }) {
         {/* Persistent mini-summary — never disappears when switching tabs */}
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4">
           <div className="nk-mini"><small>{isArabic ? 'الطلاب' : 'Students'}</small><b>{counts.total}</b></div>
-          <div className="nk-mini nk-mini--ok"><small>{isArabic ? 'الحضور' : 'Present'}</small><b>{counts.present} / {counts.total}</b></div>
+          <div className="nk-mini nk-mini--ok"><small>{isArabic ? 'الحضور' : 'Present'}</small><b dir="ltr">{counts.present} / {counts.total}</b></div>
           <div className="nk-mini" style={{ color: undefined }}><small>{isArabic ? 'الغائب' : 'Absent'}</small><b>{counts.absent}</b></div>
-          <div className="nk-mini nk-mini--gold"><small>{isArabic ? 'الواجب' : 'Homework'}</small><b>{counts.hwDone} / {counts.hwApplicable}</b></div>
-          <div className="nk-mini nk-mini--info"><small>{isArabic ? 'الدرجات' : 'Graded'}</small><b>{gradedStudents ? `${gradedStudents} / ${counts.present}` : '—'}</b></div>
+          <div className="nk-mini nk-mini--gold"><small>{isArabic ? 'الواجب' : 'Homework'}</small><b dir="ltr">{counts.hwDone} / {counts.hwApplicable}</b></div>
+          <div className="nk-mini nk-mini--info"><small>{isArabic ? 'الدرجات' : 'Graded'}</small><b dir="ltr">{gradedStudents ? `${gradedStudents} / ${counts.present}` : '—'}</b></div>
         </div>
 
         {/* ── المواعيد (Task 65 — معادين للحصة): المعاد الأساسي + معادون

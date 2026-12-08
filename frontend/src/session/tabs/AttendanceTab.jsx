@@ -1,11 +1,13 @@
-import { Suspense, lazy, useMemo, useState, useEffect } from 'react'
+import { Suspense, useMemo, useState, useEffect } from 'react'
+import { lazySafe } from '../../lib/lazyChunk'
 import { useWorkspace, useWorkspaceMeta, normalizeArabicSearch } from '../../store/WorkspaceStore'
-import { studentInGroup } from '../../lib/helpers'
+import { useUI } from '../../shell/UIContext'
+import { studentInGroup, gradeLabel } from '../../lib/helpers'
 import Modal from '../../components/Modal'
 
 // PERF (performance round): html5-qrcode (~230 KB minified) streams in the
 // first time the teacher actually opens the scanner — never up front.
-const QRSessionScanner = lazy(() => import('../QRSessionScanner'))
+const QRSessionScanner = lazySafe(() => import('../QRSessionScanner'))
 const ScannerFallback = () => <div className="nk-row" style={{ opacity: 0.6 }}>…</div>
 
 const STATUS_LABEL = { 'حاضر': 'حاضر', 'غائب': 'غائب', 'لم يرصد': 'لم يُرصد' }
@@ -36,6 +38,7 @@ const STATUS_LABEL = { 'حاضر': 'حاضر', 'غائب': 'غائب', 'لم ي�
 // ═══════════════════════════════════════════════════════════════════════════
 export default function AttendanceTab({ groupId, lessonOpen, editingPast, onCompleteStage, absentIntent }) {
   const ws = useWorkspace()
+  const ui = useUI()
   const wsMeta = useWorkspaceMeta()
   const { isArabic } = ws
   const [search, setSearch] = useState('')
@@ -96,6 +99,16 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
   // بياخد timeout داخلي من الستور، والفشل بيرجع الزرار شغال والرسالة تظهر هنا.
   const restoreAll = async () => {
     if (restoreAllBusy || !archivedForGroup.length) return
+    const n = archivedForGroup.length
+    // QA 2026-12 (P5): a bulk action that touches every archived student in
+    // the group asks first, and says how many it will affect.
+    const ok = await ui.askConfirm(
+      isArabic
+        ? `هيتم استرجاع ${n} ${n === 1 ? 'طالب' : 'طلاب'} مؤرشف للقائمة الأساسية — متأكد؟`
+        : `Restore ${n} archived student${n === 1 ? '' : 's'} to the active list?`,
+      { title: isArabic ? 'استرجاع المؤرشفين' : 'Restore archived students', confirmLabel: isArabic ? 'استرجاع' : 'Restore' },
+    )
+    if (!ok) return
     setRestoreAllBusy(true)
     setRestoreAllMsg(null)
     try {
@@ -112,6 +125,26 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
     } finally {
       setRestoreAllBusy(false)
     }
+  }
+
+  // BULK MARKS ASK FIRST (QA 2026-12, P5): «الكل حاضر» / «الباقي غائبًا» change
+  // every student in the group in one tap, so each one confirms the count first.
+  const askMarkAllPresent = async () => {
+    if (!counts.total) return
+    const ok = await ui.askConfirm(
+      isArabic ? `هيتسجل «حاضر» لكل ${counts.total} طالب في المجموعة — متأكد؟` : `Mark all ${counts.total} students present?`,
+      { title: isArabic ? 'الكل حاضر' : 'All present', confirmLabel: isArabic ? 'تأكيد' : 'Confirm' },
+    )
+    if (ok) ws.markAllPresent(groupId, ws.activeLessonId, editOpts)
+  }
+  const askMarkAbsences = async () => {
+    const n = counts.unrecorded
+    if (!n) return
+    const ok = await ui.askConfirm(
+      isArabic ? `هيتسجل «غائب» لـ ${n} طالب لسه مش مرصدين — متأكد؟` : `Mark ${n} unmarked student${n === 1 ? '' : 's'} absent?`,
+      { title: isArabic ? 'الباقي غائبًا' : 'Rest absent', confirmLabel: isArabic ? 'تأكيد' : 'Confirm' },
+    )
+    if (ok) ws.markGroupAbsences(groupId, ws.activeLessonId, editOpts)
   }
 
   // Task 42 — شريط المؤرشفين مشترك بين العرضين (للقراءة والتحرير) — الطالب
@@ -155,11 +188,12 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
                 {/* زرار الاسترجاع الفردي: حالة تحميل على الزرار نفسه، timeout
                     ومعالجة خطأ في الستور، والفشل بيرجّعه شغال والطالب مكانه. */}
                 <button
-                  className="!min-h-0 shrink-0 rounded-lg px-2.5 py-1 text-[.66rem] font-extrabold disabled:opacity-60"
+                  className="!min-h-[2.5rem] shrink-0 rounded-lg px-3 py-2 text-[.7rem] font-extrabold disabled:opacity-60"
                   style={{ background: '#e7f8ee', color: '#0c6b50', border: '1px solid #b5e5d2' }}
                   disabled={busy}
                   onClick={() => ws.restoreStudents?.([s.id])}
-                  title={isArabic ? 'إرجاع الطالب لقائمة الحضور' : 'Bring the student back to the attendance list'}
+                  aria-label={`${isArabic ? 'استرجاع' : 'Restore'} ${s.name}`}
+                  title={isArabic ? `إرجاع ${s.name} لقائمة الحضور` : `Bring ${s.name} back to the attendance list`}
                 >{busy ? (isArabic ? '… جاري' : '…') : `↩ ${isArabic ? 'استرجاع' : 'Restore'}`}</button>
               </div>
             )
@@ -279,14 +313,14 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
             now uses the same per-student path as manual marking. */}
         <button
           className="nk-att-chip shrink-0"
-          onClick={() => ws.markAllPresent(groupId, ws.activeLessonId, editOpts)}
+          onClick={askMarkAllPresent}
           title={isArabic ? 'رصد كل الطلاب حاضر دفعة واحدة' : 'Mark everyone present in one tap'}
         >
           ✓ {isArabic ? 'الكل حاضر' : 'All present'}
         </button>
         <button
           className="nk-att-chip shrink-0"
-          onClick={() => ws.markGroupAbsences(groupId, ws.activeLessonId, editOpts)}
+          onClick={askMarkAbsences}
           title={isArabic ? 'رصد غير المرصد غائبًا' : 'Mark unmarked students absent'}
         >
           ✗ {isArabic ? 'الباقي غائبًا' : 'Rest absent'}
@@ -309,7 +343,7 @@ export default function AttendanceTab({ groupId, lessonOpen, editingPast, onComp
                   )}
                 </b>
                 <small>
-                  {savedRow ? `✓ ${isArabic ? 'تم الحفظ' : 'Saved'}` : [s.code, s.stage].filter(Boolean).join(' · ') || (STATUS_LABEL[status] || status)}
+                  {savedRow ? `✓ ${isArabic ? 'تم الحفظ' : 'Saved'}` : [s.code, gradeLabel(s.stage, isArabic)].filter(Boolean).join(' · ') || (STATUS_LABEL[status] || status)}
                 </small>
               </span>
               <span className="nk-seg nk-seg--att" role="group" aria-label={`${s.name} attendance`}>

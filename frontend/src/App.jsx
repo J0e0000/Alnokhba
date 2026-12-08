@@ -1,4 +1,5 @@
-import { useState, useEffect, Suspense, lazy } from 'react'
+import { useState, useEffect, Suspense } from 'react'
+import { lazySafe } from './lib/lazyChunk'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { SettingsProvider } from './context/SettingsContext'
 import { ToastProvider } from './context/ToastContext'
@@ -23,20 +24,10 @@ import WhatsAppHandoffBar from './components/WhatsAppHandoffBar'
    anonymous entry points); everything else is code-split and streams in on
    demand over the existing branded boot splash. */
 
-/* LAZY STALL BUSTER (stuck-boot fix, 2026-11-05): a dynamic import() whose
-   TCP connection STALLS on a mobile network never settles — the Suspense
-   fallback («جاري التحميل...») would sit there FOREVER with no timeout and
-   no error. Race every lazy chunk against a 30s timer: on a stall the
-   rejection reaches the surrounding error boundary (AreaErrorBoundary /
-   ProductionErrorBoundary) which shows the RECOVERY card (reload + hard
-   reset). A slow-but-progressing download still wins the race — only a
-   fully silent stall trips this. */
-function lazySafe(loader) {
-  return lazy(() => Promise.race([
-    Promise.resolve().then(loader),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('lazy-chunk-stall-timeout')), 30000)),
-  ]))
-}
+/* LAZY STALL BUSTER + CHUNK RECOVERY: every lazy chunk goes through
+   lib/lazyChunk — the 30s stall race, one retry, and a single automatic
+   reload when a deploy removed the chunk a stale tab is still asking for
+   (QA 2026-12 crash NK-MXE764SI). */
 
 const ResetPassword = lazySafe(() => import('./pages/ResetPassword'))
 const AdminDashboard = lazySafe(() => import('./pages/AdminDashboard'))

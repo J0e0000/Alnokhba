@@ -158,8 +158,11 @@ export default function MessageQueueModal({
     : buildWhatsAppUrl(item.phone, currentMessage)
 
   // INLINE CALL BUTTON (owner request): dials the SAME resolved number this
-  // item would message, via tel: — never touches queue state.
-  const telHref = formatWhatsAppPhone(item.phone)
+  // item would message, via tel: — never touches queue state. QA 2026-12: the
+  // href used to be the bare «+20…» string, so the browser resolved it as a
+  // path on the site (https://<site>/+20… → 404). It must be a tel: URI.
+  const telNumber = formatWhatsAppPhone(item.phone)
+  const telHref = telNumber ? `tel:${telNumber}` : ''
 
   // Forward navigation request — crossing a batch boundary takes the short
   // protective pause first, THEN executes the EXPLICIT action the teacher

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
+import { lazySafe } from '../lib/lazyChunk'
 import Icon from '../components/icons'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -45,16 +46,6 @@ const CallQueueArea = lazySafe(() => import('../components/CallQueueArea'))
 const AREA_FALLBACK_AR = 'جاري التحميل...'
 const AREA_FALLBACK_EN = 'Loading...'
 
-/* LAZY STALL BUSTER (stuck-boot fix, 2026-11-05) — same contract as App.jsx:
-   an import() that silently stalls on mobile networks would otherwise pin
-   the area fallback «جاري التحميل...» forever. The 30s rejection reaches
-   the AreaErrorBoundary around each area and shows the recovery card. */
-function lazySafe(loader) {
-  return lazy(() => Promise.race([
-    Promise.resolve().then(loader),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('lazy-chunk-stall-timeout')), 30000)),
-  ]))
-}
 import useIsMobile from './useIsMobile'
 
 
@@ -215,13 +206,48 @@ export default function AppShell({ onOpenAdmin }) {
       ))}
       <div className="mt-5 pt-4 text-[.68rem] leading-6" style={{ borderTop: '1px solid rgba(255,255,255,.12)', color: '#aebad0' }}>
         {isAssistant && ownerProfile ? (
-          <span>تعمل كمساعد لـ {ownerProfile.full_name}</span>
+          <span>{isArabic ? `تعمل كمساعد لـ ${ownerProfile.full_name}` : `Working as assistant to ${ownerProfile.full_name}`}</span>
         ) : (
-          <span>مسار الحصص الجديد — كل الحصة في مساحة واحدة بدون تنقل.</span>
+          <span>{isArabic ? 'مسار الحصص الجديد — كل الحصة في مساحة واحدة بدون تنقل.' : 'New session flow — the whole session in one place, no jumping around.'}</span>
         )}
       </div>
     </>
   )
+
+  // QUEUE CHIPS IN FLOW (QA 2026-12, P3): the resume chip used to be a
+  // `fixed` overlay pinned to the top of the viewport, so on mobile it sat on
+  // top of the session title and the search box. It now renders in the normal
+  // flow at the top of the content column, which pushes the page down instead
+  // of covering a title or an input.
+  const restoredChip = (ui.queueRestored && !ui.queue.open && ui.queue.items.length > 0) ? (
+    <div
+      className="flex flex-wrap items-center gap-2 rounded-xl px-3 py-1.5 w-full sm:w-auto"
+      style={{ background: 'var(--surface)', border: '1px solid var(--info-border, rgba(37,99,235,.35))', color: 'var(--info-strong, #2563eb)' }}
+      role="status"
+    >
+      <span className="text-[.7rem] font-extrabold">
+        <Icon name="history" size={13} style={{ marginInlineEnd: 5, verticalAlign: '-0.15em' }} />
+        {isArabic ? 'تم استعادة قائمتك السابقة — كمّل من حيث وقفت' : 'Your previous list was restored — continue where you stopped'}
+      </span>
+      <button className="leading-none text-fg-subtle hover:text-fg" onClick={ui.clearQueueRestored} aria-label={isArabic ? 'إخفاء' : 'Dismiss'}><Icon name="x" size={13} /></button>
+    </div>
+  ) : null
+
+  const resumeChip = (!ui.queue.open && ui.queue.index < ui.queue.items.length) ? (
+    <div
+      className="flex flex-wrap items-center gap-2 rounded-xl px-3 py-1.5 w-full sm:w-auto"
+      style={{ background: 'var(--surface)', border: '1px solid var(--brand-gold)' }}
+      role="status"
+    >
+      <button className="text-[.7rem] font-extrabold" onClick={ui.reopenQueue}>
+        <Icon name="pause" size={13} style={{ marginInlineEnd: 5, verticalAlign: '-0.15em' }} />
+        {isArabic
+          ? `استكمال قائمة الإرسال (${ui.queue.items.length - ui.queue.index} متبقي)`
+          : `Resume send queue (${ui.queue.items.length - ui.queue.index} left)`}
+      </button>
+      <button className="text-fg-subtle hover:text-fg leading-none" onClick={ui.discardQueue} aria-label={isArabic ? 'إلغاء القائمة المتبقية' : 'Discard the remaining list'}><Icon name="x" size={13} /></button>
+    </div>
+  ) : null
 
   return (
     <div className={`nk-shell min-h-screen flex flex-col${focusActive ? ' nk-focus' : ''}`} style={{ background: 'var(--app-bg)' }}>
@@ -336,6 +362,9 @@ export default function AppShell({ onOpenAdmin }) {
         </aside>
 
         <main className="flex-1 min-w-0">
+          {(restoredChip || resumeChip) && (
+            <div className="flex flex-col gap-1.5 items-start mb-2">{restoredChip}{resumeChip}</div>
+          )}
           {ui.area === 'home' && <AreaErrorBoundary area='home'><HomePage /></AreaErrorBoundary>}
           {ui.area === 'session' && <AreaErrorBoundary area='session'><SessionWorkspace params={ui.sessionParams} /></AreaErrorBoundary>}
           {ui.area === 'exam' && <AreaErrorBoundary area='exam'><ExamWorkspace params={ui.examParams} /></AreaErrorBoundary>}
@@ -445,37 +474,8 @@ export default function AppShell({ onOpenAdmin }) {
           />
         </Suspense>
       )}
-      {/* Session-recovery notice (migration 068): the batch came back from
-          the SERVER checkpoint (other device / cleared storage / new login)
-          — tell the teacher their progress was restored, once. */}
-      {ui.queueRestored && !ui.queue.open && ui.queue.items.length > 0 && (
-        <div
-          className="fixed top-12 left-1/2 -translate-x-1/2 z-[70] flex items-center gap-2 rounded-full px-3 py-1.5 shadow-lg"
-          style={{ background: 'var(--surface)', border: '1px solid var(--info-border, rgba(37,99,235,.35))', color: 'var(--info-strong, #2563eb)' }}
-          role="status"
-        >
-          <span className="text-[.7rem] font-extrabold">
-            <Icon name="history" size={13} style={{ marginInlineEnd: 5, verticalAlign: '-0.15em' }} />
-            تم استعادة قائمتك السابقة — كمّل من حيث وقفت
-          </span>
-          <button className="leading-none text-fg-subtle hover:text-fg" onClick={ui.clearQueueRestored} aria-label="إخفاء"><Icon name="x" size={13} /></button>
-        </div>
-      )}
-      {/* Paused send batch — a small non-intrusive chip at the very top
-          (never over the working area): resume exactly where it stopped, or
-          discard the remainder. Hidden while the queue modal itself is open. */}
-      {!ui.queue.open && ui.queue.index < ui.queue.items.length && (
-        <div
-          className="fixed top-2 left-1/2 -translate-x-1/2 z-[70] flex items-center gap-2 rounded-full px-3 py-1.5 shadow-lg"
-          style={{ background: 'var(--surface)', border: '1px solid var(--brand-gold)' }}
-          role="status"
-        >
-          <button className="text-[.7rem] font-extrabold" onClick={ui.reopenQueue}>
-            <Icon name="pause" size={13} style={{ marginInlineEnd: 5, verticalAlign: '-0.15em' }} />استكمال قائمة الإرسال ({ui.queue.items.length - ui.queue.index} متبقي)
-          </button>
-          <button className="text-fg-subtle hover:text-fg leading-none" onClick={ui.discardQueue} aria-label="إلغاء القائمة المتبقية"><Icon name="x" size={13} /></button>
-        </div>
-      )}
+      {/* Paused send batch + session-recovery notice live in the content
+          column above (P3) — never as a fixed overlay over a title or input. */}
       {/* فريق التحليل greeting (owner request): when the weekly window is due
           the analysis runs quietly in the background and ONE non-blocking
           entry lands in the notification bell — never a popup over the UI. */}

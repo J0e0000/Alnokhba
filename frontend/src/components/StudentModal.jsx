@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useRef } from 'react'
 import Modal from './Modal'
 import { sanitizePhone, isValidPhone, validateContactPair, GRADES_BY_STAGE, formatWhatsAppPhone, isStageCompatible, studentExtraGroups } from '../lib/helpers'
 
+import { gradeLabel, stageCategoryLabel } from '../lib/helpers'
 const FIRST_STAGE = Object.values(GRADES_BY_STAGE)[0][0]
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -261,8 +262,8 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
             >
               {legacyStageLabel && <option value={form.stage}>{legacyStageLabel}</option>}
               {Object.entries(GRADES_BY_STAGE).map(([category, grades]) => (
-                <optgroup key={category} label={category}>
-                  {grades.map((g) => <option key={g} value={g}>{g}</option>)}
+                <optgroup key={category} label={stageCategoryLabel(category, isArabic)}>
+                  {grades.map((g) => <option key={g} value={g}>{gradeLabel(g, isArabic)}</option>)}
                 </optgroup>
               ))}
             </select>

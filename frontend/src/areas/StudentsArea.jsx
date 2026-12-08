@@ -9,6 +9,7 @@ import LeaderboardPanel from '../components/LeaderboardPanel'
 import CustomMessageModal from '../components/CustomMessageModal'
 import { SkeletonTableRows } from '../components/Skeleton'
 import { checkAcademicWarning, buildWhatsAppUrl, normalizeEgyptianPhone, isValidPhone, openWhatsAppUrl, GRADES_BY_STAGE, STAGE_CATEGORIES, stageCategoryOf, isStageCompatible, resolveContactPhone } from '../lib/helpers'
+import { gradeLabel, stageCategoryLabel } from '../lib/helpers'
 import { CK, saveCheckpoint, loadCheckpoint, clearCheckpoint } from '../lib/checkpoints'
 import { getOrCreateStudentToken, buildStudentQRLink, buildQRMessage } from '../lib/qrPdfWhatsApp'
 import useContextMenu from '../hooks/useContextMenu'
@@ -379,7 +380,7 @@ export default function StudentsArea() {
               aria-pressed={stageFilter === cat}
               className={stageFilter === cat ? 'nk-att-chip nk-att-chip--on' : 'nk-att-chip'}
             >
-              {cat === 'الكل' ? (isArabic ? `الكل (${count})` : `All (${count})`) : `${cat} (${count})`}
+              {cat === 'الكل' ? (isArabic ? `الكل (${count})` : `All (${count})`) : `${stageCategoryLabel(cat, isArabic)} (${count})`}
             </button>
           )
         })}
@@ -433,7 +434,7 @@ export default function StudentsArea() {
                   title={isArabic ? 'فتح سجل الطالب' : 'Open student history'}
                 >
                   <b className="truncate block" style={{ color: 'var(--fg)' }}>{s.name} {isSavingRow ? '…' : ''}</b>
-                  <small className="block">{s.code || ''}{s.group_name ? ` · ${s.group_name}` : ''}{s.stage ? ` · ${s.stage}` : ''}</small>
+                  <small className="block">{s.code || ''}{s.group_name ? ` · ${s.group_name}` : ''}{s.stage ? ` · ${gradeLabel(s.stage, isArabic)}` : ''}</small>
                 </button>
               </span>
               {archivedView ? (
@@ -457,11 +458,12 @@ export default function StudentsArea() {
                     const busy = (ws.restoreBusyIds || new Set()).has(s.id)
                     return (
                       <button
-                        className="!min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold disabled:opacity-60"
+                        className="!min-h-[2.5rem] rounded-lg px-3 py-2 text-[.7rem] font-extrabold disabled:opacity-60"
                         style={{ background: '#e7f8ee', color: '#0c6b50', border: '1px solid #b5e5d2' }}
                         disabled={busy}
                         onClick={() => ws.restoreStudents?.([s.id])}
-                        title={isArabic ? 'إرجاع الطالب لقوائم الحضور والتقارير' : 'Bring the student back to attendance and reports'}
+                        aria-label={`${isArabic ? 'استرجاع' : 'Restore'} ${s.name}`}
+                        title={isArabic ? `إرجاع ${s.name} لقوائم الحضور والتقارير` : `Bring ${s.name} back to attendance and reports`}
                       ><Icon name="rotate-ccw" size={13} style={{ marginInlineEnd: 4, verticalAlign: '-0.15em' }} />{busy ? (isArabic ? '… جاري' : '…') : (isArabic ? 'استرجاع' : 'Restore')}</button>
                     )
                   })()
@@ -924,7 +926,7 @@ function BulkAddModal({ onClose }) {
                       {s.name}
                     </b>
                     <small className="truncate">
-                      {hasPhone ? `+${normalizeEgyptianPhone(s.phone)} · ${s.group_name || ''}${s.stage ? ` · ${s.stage}` : ''}` : (isArabic ? 'لا يوجد رقم واتساب صحيح' : 'No valid WhatsApp phone')}
+                      {hasPhone ? `+${normalizeEgyptianPhone(s.phone)} · ${s.group_name || ''}${s.stage ? ` · ${gradeLabel(s.stage, isArabic)}` : ''}` : (isArabic ? 'لا يوجد رقم واتساب صحيح' : 'No valid WhatsApp phone')}
                     </small>
                   </span>
                   <span className="flex items-center gap-1.5 shrink-0">
@@ -1013,8 +1015,8 @@ function BulkAddModal({ onClose }) {
               <select disabled={step === 'review'} className="glass-input rounded-xl px-2 py-2 text-[.72rem]" value={row.stage} onChange={(e) => setRowStage(i, e.target.value)}>
                 <option value="">{isArabic ? 'المرحلة' : 'Stage'}</option>
                 {Object.entries(GRADES_BY_STAGE).map(([category, grades]) => (
-                  <optgroup key={category} label={category}>
-                    {grades.map((g) => <option key={g} value={g}>{g}</option>)}
+                  <optgroup key={category} label={stageCategoryLabel(category, isArabic)}>
+                    {grades.map((g) => <option key={g} value={g}>{gradeLabel(g, isArabic)}</option>)}
                   </optgroup>
                 ))}
               </select>
