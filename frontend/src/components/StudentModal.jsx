@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from 'react'
 import Modal from './Modal'
+import { useLanguage } from '../context/LanguageContext'
 import { sanitizePhone, isValidPhone, validateContactPair, GRADES_BY_STAGE, formatWhatsAppPhone, isStageCompatible, studentExtraGroups } from '../lib/helpers'
 
 import { gradeLabel, stageCategoryLabel } from '../lib/helpers'
@@ -25,6 +26,11 @@ const FIRST_STAGE = Object.values(GRADES_BY_STAGE)[0][0]
 //    save is rejected ONLY when both are empty. With the flag off the modal
 //    renders exactly like the single-phone version.
 export default function StudentModal({ open, onClose, onSave, student, groups, groupMeta, students, multiGroup = false, parentPhoneEnabled = false, isSaving: externalSaving }) {
+  // P1 FIX (QA 2026-12): 955fd6d5 passed `isArabic` to gradeLabel/
+  // stageCategoryLabel in the stage select but never DEFINED it — opening
+  // this modal (add OR edit student) threw ReferenceError: isArabic is not
+  // defined and the students area crashed into the error card.
+  const { isArabic } = useLanguage()
   const [form, setForm] = useState({ name: '', phone: '', parent_phone: '', stage: FIRST_STAGE, group: groups?.[0] || '', extra: [] })
   const [errors, setErrors] = useState({})
   const [hasChanged, setHasChanged] = useState(false)
