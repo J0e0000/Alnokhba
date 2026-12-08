@@ -72,6 +72,10 @@ export default class AreaErrorBoundary extends React.Component {
     if (!this.state.hasError) return this.props.children
     const isArabic = this.props.isArabic !== false
     if (this.state.chunkReload) {
+      // The auto-reload was attempted on catch. When it could NOT happen
+      // (blocked sessionStorage — iOS private mode, WhatsApp in-app viewers),
+      // this card would otherwise sit on bare text forever: give the user a
+      // real, user-gesture escape hatch that cannot loop.
       return (
         <div
           dir={isArabic ? 'rtl' : 'ltr'}
@@ -79,6 +83,16 @@ export default class AreaErrorBoundary extends React.Component {
           style={{ margin: '32px auto', maxWidth: 420, padding: '0 16px', textAlign: 'center', color: '#64748b', fontSize: 13, fontFamily: "'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif" }}
         >
           {isArabic ? 'بنحدّث الصفحة لآخر نسخة…' : 'Updating to the latest version…'}
+          <button
+            type="button"
+            onClick={() => { try { window.location.reload() } catch { /* nothing else to try */ } }}
+            style={{
+              display: 'block', margin: '14px auto 0', background: '#0B1F3A', color: '#fff', border: 'none',
+              borderRadius: 12, padding: '10px 22px', fontSize: 13.5, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit',
+            }}
+          >
+            {isArabic ? 'تحديث الآن' : 'Update now'}
+          </button>
         </div>
       )
     }

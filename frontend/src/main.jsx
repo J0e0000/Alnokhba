@@ -7,6 +7,7 @@ import './index.css'
 import App from './App.jsx'
 import ProductionErrorBoundary from './components/ProductionErrorBoundary'
 import { reloadOnceForChunk } from './lib/lazyChunk'
+import { clearCrashDeepFlag } from './lib/crashRecovery'
 
 /* STALE-BUILD RECOVERY (QA 2026-12, NK-MXE764SI): a <link rel="modulepreload">
    or a lazy chunk that 404s because a new deploy replaced the previous build.
@@ -52,6 +53,10 @@ function BootSignal() {
   useEffect(() => {
     window.__NOKHBA_BOOTED__ = true
     window.__nokhbaBooted = true
+    // Clean boot reached a real paint → a past deep-retry guard is spent for
+    // nothing; re-arm it so a FUTURE crash of a different kind gets its own
+    // one-time UI-state wipe (see lib/crashRecovery.js).
+    clearCrashDeepFlag()
     // Notify the index.html diagnostics engine that the app actually painted.
     try { if (window.__NOKHBA_DIAG && window.__NOKHBA_DIAG.markBooted) window.__NOKHBA_DIAG.markBooted() } catch { /* engine optional */ }
     // Remove the splash — unless the diagnostics engine owns the screen

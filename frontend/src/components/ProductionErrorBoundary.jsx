@@ -1,4 +1,5 @@
 import React from 'react'
+import { clearUiStateOnce } from '../lib/crashRecovery'
 
 /**
  * ProductionErrorBoundary — last-resort screen when the portal/dashboard
@@ -12,6 +13,13 @@ import React from 'react'
  *   - offers a real "clear temp files" escape hatch via the ES5
  *     __NOKHBA_HARD_RESET__() helper defined in index.html (caches +
  *     service worker only — user data lives in the database, never wiped).
+ *
+ * Deep retry (crash NK-MXEJFNCR, 2026-12): the shell restores nav state,
+ * the queue mirror, stage/tab state and drafts from localStorage at every
+ * boot — a poisoned blob there re-crashes after every plain reload, so
+ * «إعادة المحاولة» looped forever. The FIRST retry now also wipes app-owned
+ * UI/restore keys (crashRecovery.clearUiStateOnce — user data never touched)
+ * before reloading; later retries reload plainly, so it can never ping-pong.
  */
 export default class ProductionErrorBoundary extends React.Component {
   state = { hasError: false, errorId: '' }
@@ -44,6 +52,10 @@ export default class ProductionErrorBoundary extends React.Component {
 
   reset = () => {
     this.setState({ hasError: false, errorId: '' })
+    // One-time deep retry: wipe boot-restored UI state on the first attempt
+    // (a poisoned blob was the likeliest cause); later attempts reload
+    // plainly so a code-level crash can never become a reload loop.
+    try { clearUiStateOnce() } catch { /* recovery must never throw */ }
     window.location.reload()
   }
 
@@ -125,6 +137,18 @@ export default class ProductionErrorBoundary extends React.Component {
         textDecoration: 'underline',
         fontFamily: 'inherit',
       },
+      diagLink: {
+        display: 'inline-block',
+        marginTop: 14,
+        background: 'transparent',
+        color: '#2563eb',
+        border: 'none',
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        textDecoration: 'underline',
+        fontFamily: 'inherit',
+      },
       trace: { marginTop: 18, fontSize: 11, color: '#94a3b8' },
     }
     return (
@@ -135,6 +159,10 @@ export default class ProductionErrorBoundary extends React.Component {
           <p style={styles.desc}>لم نتمكن من عرض هذه الصفحة الآن. بياناتك محفوظة، ويمكنك إعادة المحاولة بأمان.</p>
           <button type="button" onClick={this.reset} style={styles.retry}>إعادة المحاولة</button>
           <button type="button" onClick={this.hardReset} style={styles.hardReset}>مسح الملفات المؤقتة وإعادة المحاولة</button>
+          {/* Self-serve diagnostics: opens the persisted crash report (error +
+             component stack) so the owner can send it and the next fix is
+             exact instead of guesswork. */}
+          <a href={`${window.location.pathname}?diag=1`} style={styles.diagLink}>عرض تقرير التشخيص ونسخه</a>
           <p style={styles.trace}>رقم المتابعة: {this.state.errorId}</p>
         </section>
       </main>
