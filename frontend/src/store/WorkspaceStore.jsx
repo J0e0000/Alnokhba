@@ -829,9 +829,18 @@ export function WorkspaceProvider({ children }) {
     if (data) setTodayLogsByStudent((prev) => ({ ...prev, [studentId]: [...(prev[studentId] || []), data] }))
   }
 
+  // RAPID TAPS (QA 2026-12, power-user persona): a تفاعل/مخالفة tap while a
+  // student's points write is in flight is NOT dropped — it coalesces in
+  // pointsFollowRef and re-applies the moment the current write lands (the
+  // optimistic pill already shows it, so the visible total and the DB stay
+  // in step). Each tap is a deliberate increment, so taps ADD UP — never lost.
+  const pointsFollowRef = useRef(new Map())
   const adjustPoints = async (id, amount, reason = 'تعديل يدوي') => {
     const s = studentsRef.current.find((x) => x.id === id); if (!s) return
-    if (savingIdsRef.current.has(id)) return
+    if (savingIdsRef.current.has(id)) {
+      pointsFollowRef.current.set(id, { amount, reason })
+      return
+    }
     const isOnline = isOnlineRef.current
     const isArabic = isArabicRef.current
     setSavingIds((p) => new Set([...p, id]))
@@ -851,9 +860,18 @@ export function WorkspaceProvider({ children }) {
       }
       setUndoSnackbar({ visible: true, message: `${reason}: ${s.name}` })
     } catch {
+      // ROLLBACK: the queued follow-up re-bases on the restored value, so a
+      // failed tap never silently eats a later tap's increment.
       patchStudent(id, { points: prevPoints })
       showToast(isArabic ? `تعذر حفظ نقاط ${s.name}. حاول مرة أخرى.` : `Could not save points for ${s.name}. Please try again.`, 'error')
-    } finally { setSavingIds((p) => { const n = new Set(p); n.delete(id); return n }) }
+    } finally {
+      setSavingIds((p) => { const n = new Set(p); n.delete(id); return n })
+      const follow = pointsFollowRef.current.get(id)
+      if (follow) {
+        pointsFollowRef.current.delete(id)
+        adjustPoints(id, follow.amount, follow.reason)
+      }
+    }
   }
 
   // opts.allowCompleted — EDIT PAST SESSION (owner request): the explicit
@@ -1047,9 +1065,17 @@ export function WorkspaceProvider({ children }) {
     }
   }
 
+  // RAPID TAPS (QA 2026-12): same coalescing contract as attendance/points —
+  // a homework tap while the student's write is in flight queues here and
+  // re-applies after the write lands (latest intent wins, nothing dropped,
+  // buttons never freeze).
+  const hwFollowRef = useRef(new Map())
   const updateHW = async (id, status, lessonIdOverride, opts = {}) => {
     const s = studentsRef.current.find((x) => x.id === id); if (!s) return
-    if (savingIdsRef.current.has(id)) return
+    if (savingIdsRef.current.has(id)) {
+      hwFollowRef.current.set(id, { status, lessonIdOverride, opts: opts || {} })
+      return
+    }
     const lessonSessions = lessonSessionsRef.current
     const lessonAttendanceByStudent = lessonAttendanceRef.current
     const isOnline = isOnlineRef.current
@@ -1118,7 +1144,14 @@ export function WorkspaceProvider({ children }) {
         },
       })
       setUndoSnackbar({ visible: true, message: `واجب ${s.name}: ${status}` })
-    } finally { setSavingIds((p) => { const n = new Set(p); n.delete(id); return n }) }
+    } finally {
+      setSavingIds((p) => { const n = new Set(p); n.delete(id); return n })
+      const follow = hwFollowRef.current.get(id)
+      if (follow) {
+        hwFollowRef.current.delete(id)
+        updateHW(id, follow.status, follow.lessonIdOverride, { ...(follow.opts || {}), allowCompleted: (follow.opts || {}).allowCompleted || opts?.allowCompleted })
+      }
+    }
   }
 
   // ══════════════════════════ LESSON LIFECYCLE ════════════════════════════════

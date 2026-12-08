@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useWorkspace, useWorkspaceMeta, normalizeArabicSearch } from '../../store/WorkspaceStore'
+import { useWorkspace, normalizeArabicSearch } from '../../store/WorkspaceStore'
 
 const HW_LABEL = { 'مكتمل': 'مكتمل', 'تم': 'مكتمل', 'ناقص': 'ناقص', 'لم يتم': 'لم يتم', 'لم يرصد': 'لم يُرصد' }
 
@@ -15,7 +15,6 @@ const HW_LABEL = { 'مكتمل': 'مكتمل', 'تم': 'مكتمل', 'ناقص':
 // ═══════════════════════════════════════════════════════════════════════════
 export default function InteractionHomeworkTab({ groupId, lessonOpen, editingPast, onGoNext }) {
   const ws = useWorkspace()
-  const wsMeta = useWorkspaceMeta()
   const { isArabic } = ws
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('present') // present | all | absent
@@ -107,7 +106,7 @@ export default function InteractionHomeworkTab({ groupId, lessonOpen, editingPas
             </button>
           ))}
         </div>
-        <span className="nk-pill nk-pill-gold">{isArabic ? 'الواجب' : 'Homework'}: {counts.hwDone} / {counts.hwApplicable}</span>
+        <span className="nk-pill nk-pill-gold">{isArabic ? 'الواجب' : 'Homework'}: <span dir="ltr">{counts.hwDone} / {counts.hwApplicable}</span></span>
       </div>
 
       <div className="grid gap-2.5">
@@ -138,7 +137,9 @@ export default function InteractionHomeworkTab({ groupId, lessonOpen, editingPas
                     {interactionButtons.map((b) => (
                       <button
                         key={b.label}
-                        disabled={wsMeta.savingIds.has(s.id)}
+                        // QA 2026-12: no disabled-while-saving — the store
+                        // coalesces rapid taps, so the row never freezes and
+                        // a tap during an in-flight write is never lost.
                         onClick={() => ws.adjustPoints(s.id, b.amount, b.reason)}
                         title={`${b.reason} (${b.amount > 0 ? '+' : ''}${b.amount})`}
                       >
@@ -153,7 +154,6 @@ export default function InteractionHomeworkTab({ groupId, lessonOpen, editingPas
                         key={value}
                         className={hw === value ? onClass : ''}
                         aria-pressed={hw === value}
-                        disabled={wsMeta.savingIds.has(s.id)}
                         onClick={() => ws.updateHW(s.id, value, ws.activeLessonId, editOpts)}
                       >
                         {label}
