@@ -124,7 +124,11 @@ export default function StudentsArea() {
   // and the send queue stays the only sender. The old behavior blindly queued
   // the welcome template with no chance to write an actual message.
   const bulkMessage = () => {
-    const targets = selectedStudents.filter((s) => s.phone && isValidPhone(s.phone))
+    // Flexible contacts (068): a student reachable through his GUARDIAN's
+    // number is exactly as sendable — filtering on the student's own phone
+    // used to dead-end him with «لا يوجد طلاب محددون لديهم أرقام صحيحة»
+    // even though the composer resolves guardian numbers just fine.
+    const targets = selectedStudents.filter((s) => resolveContactPhone(s))
     if (!targets.length) { ws.showToast?.('لا يوجد طلاب محددون لديهم أرقام صحيحة', 'error'); return }
     setMoreOpen(false)
     setCustomComposer(targets)
@@ -441,7 +445,7 @@ export default function StudentsArea() {
                 <span className="flex flex-wrap items-center gap-1.5">
                   <span className="nk-pill nk-pill-neutral" title={s.archived_reason || ''}><Icon name="archive" size={13} style={{ marginInlineEnd: 4, verticalAlign: '-0.15em' }} />{isArabic ? 'مؤرشف' : 'Archived'}</span>
                   {s.archived_at && (
-                    <small className="text-fg-subtle">{new Date(s.archived_at).toLocaleDateString(isArabic ? 'ar-EG' : 'en-GB')}</small>
+                    <small className="text-fg-subtle">{new Date(s.archived_at).toLocaleDateString(isArabic ? 'ar-EG-u-nu-latn' : 'en-GB')}</small>
                   )}
                 </span>
               ) : (
