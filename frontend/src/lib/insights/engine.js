@@ -1,5 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { studentInGroup } from '../../lib/helpers'
+import { INSIGHT_CONFIG } from './config'
 // SMART INSIGHTS ENGINE (فريق التحليل)
 //
 // Core philosophy (product spec): a detected pattern is only a FINDING.
