@@ -270,7 +270,7 @@ export default function SessionWorkspace({ params }) {
             <p className="nk-ws-muted text-[.72rem] mt-1 mb-0">
               {lesson?.stage ? `${gradeLabel(lesson.stage, isArabic)} · ` : ''}{timeLabel ? `${timeLabel} · ` : ''}
               {displayState === 'live' ? (isArabic ? 'جارية الآن · الحصة الحالية' : 'In progress')
-                : displayState === 'upcoming' ? (isArabic ? `قادمة · موعدها ${timeLabel || ''}` : `Upcoming · ${timeLabel || ''}`)
+                : displayState === 'upcoming' ? (isArabic ? 'قادمة' : 'Upcoming')
                   : displayState === 'ended' ? (isArabic ? 'انتهت' : 'Ended')
                     : lessonCompleted ? (isArabic ? 'منتهية · محفوظة في السجل' : 'Completed & logged')
                       : (isArabic ? 'لم تبدأ' : 'Not started')}
