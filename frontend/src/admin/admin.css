@@ -1,0 +1,396 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   TEACHER ADMIN PANEL — Appendix-A design system (Part 1 of the handover).
+   Same tokens as the student portal (navy #142D62 / gold #C9A24B / cream
+   #F6F1E4); primary buttons are navy with white labels, gold is detail only.
+   Classes are prefixed nka- so the existing nk-* chrome stays untouched
+   until each screen migrates.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.nka {
+  --nka-navy: #142D62;
+  --nka-navy-deep: #0E2148;
+  --nka-ink: #1C2740;
+  --nka-muted: #5C6884;
+  --nka-faint: #8A94A8;
+  --nka-gold: #C9A24B;
+  --nka-gold-ink: #A65700;
+  --nka-gold-soft: #FFF4E3;
+  --nka-cream: #F6F1E4;
+  --nka-card: #FFFFFF;
+  --nka-line: #E9DFC9;
+  --nka-line-soft: #F0E9DA;
+  --nka-notice-bg: #FBEFD9;
+  --nka-notice-line: #E8D3A9;
+  --nka-notice-text: #6B5636;
+  --nka-ok: #0F7F5F;
+  --nka-ok-bg: #E5F4ED;
+  --nka-warn: #8A5A10;
+  --nka-warn-bg: #FCF1DC;
+  --nka-danger: #A8323F;
+  --nka-danger-bg: #FAE9EB;
+  --nka-soon: #3B4F7A;
+  --nka-soon-bg: #EEF2FA;
+  --nka-on-navy-66: rgba(255, 255, 255, .66);
+  --nka-on-navy-78: rgba(255, 255, 255, .78);
+  --nka-on-navy-line: rgba(255, 255, 255, .14);
+  --nka-chip-bg: rgba(201, 162, 75, .18);
+  --nka-chip-line: rgba(201, 162, 75, .5);
+  --nka-chip-text: #F3DDB0;
+  --nka-session-shadow: 0 10px 24px rgba(20, 45, 98, .16);
+
+  color: var(--nka-ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.nka button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+
+/* ── Mobile sticky top bar (§2): 14 18 12, wordmark + bell + initials ────── */
+.nka-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px 12px;
+  background: linear-gradient(#F6F1E4 72%, rgba(246, 241, 228, 0));
+}
+.nka-topbar .nka-wordmark { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
+.nka-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--nka-navy);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.nka-mark img { width: 100%; height: 100%; object-fit: cover; }
+.nka-topbar .nka-wordmark b { font-size: 13px; font-weight: 800; color: var(--nka-navy); white-space: nowrap; }
+.nka-spacer { flex: 1; }
+.nka-bellbtn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--nka-card);
+  border: 1px solid var(--nka-line);
+  display: grid;
+  place-items: center;
+  color: var(--nka-navy);
+  flex-shrink: 0;
+}
+.nka-golddot {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--nka-gold-ink);
+  border: 1.5px solid #fff;
+}
+.nka-avatarbtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--nka-navy);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* ── Fixed bottom bar (§2): five tabs, الرسائل carries the gold badge ────── */
+.nka-bottombar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  background: var(--nka-card);
+  border-top: 1px solid var(--nka-line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nka-bottombar-inner { display: flex; padding: 6px 4px 8px; }
+.nka-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 0 3px;
+  color: var(--nka-faint);
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: 10px;
+  position: relative;
+  min-height: 44px;
+  justify-content: center;
+}
+.nka-tab.nka-active { color: var(--nka-navy); }
+.nka-tab .nka-tabbadge {
+  position: absolute;
+  top: 0;
+  inset-inline-end: calc(50% - 20px);
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--nka-gold);
+  color: #142D62;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+}
+
+/* ── Desktop rail (§2): 250px on the RTL start, 9 items, teacher card ────── */
+.nka-rail {
+  background: var(--nka-card);
+  border-inline-end: 1px solid var(--nka-line);
+  width: 250px;
+  min-height: 100vh;
+  padding: 22px 14px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.nka-railbrand { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; flex-direction: column; align-items: flex-start; }
+.nka-railbrand .nka-brandrow { display: flex; align-items: center; gap: 10px; }
+.nka-railbrand .nka-brandrow b { font-size: 15px; font-weight: 900; color: var(--nka-navy); }
+.nka-railbrand small { font-size: 11.5px; color: var(--nka-muted); }
+.nka-railitem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--nka-muted);
+  font-size: 13px;
+  font-weight: 700;
+  width: 100%;
+  text-align: start;
+  position: relative;
+  min-height: 44px;
+}
+.nka-railitem.nka-active { background: var(--nka-cream); color: var(--nka-navy); font-weight: 800; }
+.nka-railitem .nka-railbadge {
+  margin-inline-start: auto;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--nka-gold);
+  color: #142D62;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  padding: 0 5px;
+}
+.nka-railteacher {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--nka-line);
+  border-radius: 12px;
+  background: var(--nka-card);
+}
+.nka-railteacher .nka-name { font-size: 12.5px; font-weight: 800; color: var(--nka-navy); }
+.nka-railteacher .nka-sub { font-size: 11px; color: var(--nka-faint); }
+
+/* ── Page header row: h1 + subtitle at the start, actions at the end ─────── */
+.nka-pagehead { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.nka-pagehead h1 { font-size: 22px; font-weight: 800; color: var(--nka-navy); margin: 0; letter-spacing: -.2px; line-height: 1.3; }
+.nka-pagehead .nka-subtitle { font-size: 12.5px; color: var(--nka-muted); margin-top: 2px; }
+.nka-pageactions { display: flex; gap: 8px; margin-inline-start: auto; align-items: center; flex-wrap: wrap; }
+
+/* ── Buttons: navy primary, outline secondary ────────────────────────────── */
+.nka-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  min-height: 38px;
+}
+.nka-btn.nka-primary { background: var(--nka-navy); color: #fff; }
+.nka-btn.nka-primary:active { background: var(--nka-navy-deep); }
+.nka-btn.nka-outline { background: var(--nka-card); color: var(--nka-navy); border: 1.4px solid var(--nka-navy); }
+.nka-btn.nka-quiet { background: var(--nka-card); color: var(--nka-muted); border: 1px solid var(--nka-line); }
+.nka-btn:disabled { opacity: .45; pointer-events: none; }
+
+/* ── Cards, stat strip, notice strip, section head, rows, tables ─────────── */
+.nka-card { background: var(--nka-card); border: 1px solid var(--nka-line); border-radius: 14px; padding: 15px 16px; }
+.nka-statstrip { display: flex; background: var(--nka-card); border: 1px solid var(--nka-line); border-radius: 14px; overflow: hidden; margin: 14px 0 4px; }
+.nka-statcell { flex: 1; text-align: center; padding: 11px 8px; min-width: 0; }
+.nka-statcell + .nka-statcell { border-inline-start: 1px solid var(--nka-line-soft); }
+.nka-statcell .nka-v { font-size: 15px; font-weight: 800; color: var(--nka-navy); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.nka-statcell .nka-l { font-size: 10.5px; font-weight: 400; color: var(--nka-faint); }
+.nka-statcell .nka-extra { font-size: 10.5px; font-weight: 700; color: var(--nka-muted); }
+.nka-statcell .nka-extra.nka-danger { color: var(--nka-danger); }
+
+.nka-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--nka-notice-bg);
+  border: 1px solid var(--nka-notice-line);
+  margin: 14px 0 4px;
+}
+.nka-notice .nka-bar { width: 3px; border-radius: 3px; background: var(--nka-gold); align-self: stretch; flex-shrink: 0; }
+.nka-notice .nka-ntitle { font-size: 12.5px; font-weight: 800; color: var(--nka-gold-ink); }
+.nka-notice .nka-nbody { font-size: 12px; color: var(--nka-notice-text); margin-top: 1px; }
+
+.nka-secthead { display: flex; align-items: center; gap: 8px; margin: 26px 0 4px; }
+.nka-secthead:first-child { margin-top: 0; }
+.nka-secthead h3 { font-size: 14.5px; font-weight: 800; color: var(--nka-navy); margin: 0; }
+.nka-countbadge { font-size: 11px; font-weight: 800; color: var(--nka-gold-ink); background: var(--nka-gold-soft); border-radius: 7px; padding: 1px 7px; font-variant-numeric: tabular-nums; }
+.nka-morelink { margin-inline-start: auto; font-size: 12px; font-weight: 700; color: var(--nka-muted); min-height: 44px; min-width: 44px; padding: 6px 0; }
+
+.nka-list { background: var(--nka-card); border: 1px solid var(--nka-line); border-radius: 14px; padding: 0 14px; }
+.nka-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--nka-line-soft); }
+.nka-list > .nka-row:last-child { border-bottom: 0; }
+.nka-row-main { flex: 1; min-width: 0; }
+.nka-row-title { font-size: 14px; font-weight: 700; color: var(--nka-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+.nka-row-meta { font-size: 11.5px; font-weight: 400; color: var(--nka-muted); margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nka-emptyline { font-size: 12px; font-weight: 400; color: var(--nka-muted); margin: 10px 0; }
+
+.nka-tag { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 7px; }
+.nka-tag.nka-ok { background: var(--nka-ok-bg); color: var(--nka-ok); }
+.nka-tag.nka-warn { background: var(--nka-warn-bg); color: var(--nka-warn); }
+.nka-tag.nka-danger { background: var(--nka-danger-bg); color: var(--nka-danger); }
+.nka-tag.nka-soon { background: var(--nka-soon-bg); color: var(--nka-soon); }
+.nka-tag.nka-neutral { background: var(--nka-line-soft); color: var(--nka-muted); }
+.nka-tag.nka-gold { background: var(--nka-gold-soft); color: var(--nka-gold-ink); }
+
+.nka-table { width: 100%; border-collapse: collapse; }
+.nka-table th { font-size: 11px; font-weight: 700; color: var(--nka-faint); text-align: start; padding: 9px 10px; border-bottom: 1px solid var(--nka-line-soft); white-space: nowrap; }
+.nka-table td { font-size: 12.5px; color: var(--nka-ink); padding: 12px 10px; border-bottom: 1px solid var(--nka-line-soft); white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.nka-table tbody tr:hover { background: rgba(246, 241, 228, .6); }
+.nka-num { font-variant-numeric: tabular-nums; }
+
+/* ── Navy session card — the ONE shadow in the panel (§3.4) ──────────────── */
+.nka-sessioncard {
+  background: var(--nka-navy);
+  border-radius: 14px;
+  padding: 16px 18px;
+  color: #fff;
+  box-shadow: var(--nka-session-shadow);
+}
+.nka-sessioncard .nka-kicker { font-size: 11.5px; font-weight: 700; color: var(--nka-on-navy-66); letter-spacing: .2px; }
+.nka-sessioncard .nka-title { font-size: 18px; font-weight: 800; line-height: 1.35; margin: 5px 0 0; }
+.nka-sessioncard .nka-meta { font-size: 12.5px; color: var(--nka-on-navy-78); margin: 4px 0 0; }
+.nka-sessioncard .nka-divider { height: 1px; background: var(--nka-on-navy-line); margin: 13px 0; }
+.nka-sessioncard .nka-footerrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nka-chiponnavy {
+  background: var(--nka-chip-bg);
+  border: 1px solid var(--nka-chip-line);
+  color: var(--nka-chip-text);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.nka-daylink { font-size: 12.5px; font-weight: 700; color: var(--nka-chip-text); display: inline-flex; align-items: center; gap: 4px; }
+
+/* ── Segmented attendance control (حاضر | متأخر | غائب) ──────────────────── */
+.nka-segment { display: inline-flex; border: 1px solid var(--nka-line); border-radius: 9px; overflow: hidden; background: var(--nka-card); }
+.nka-segment button {
+  min-width: 44px;
+  height: 32px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--nka-muted);
+  padding: 0 8px;
+}
+.nka-segment button + button { border-inline-start: 1px solid var(--nka-line); }
+.nka-segment button.nka-seg-ok { background: var(--nka-ok-bg); color: var(--nka-ok); font-weight: 800; }
+.nka-segment button.nka-seg-warn { background: var(--nka-warn-bg); color: var(--nka-warn); font-weight: 800; }
+.nka-segment button.nka-seg-danger { background: var(--nka-danger-bg); color: var(--nka-danger); font-weight: 800; }
+
+/* ── Filter chips row (students groups, queue filters) ───────────────────── */
+.nka-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 6px; scrollbar-width: none; }
+.nka-chips::-webkit-scrollbar { display: none; }
+.nka-chip {
+  flex-shrink: 0;
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--nka-line);
+  background: var(--nka-card);
+  color: var(--nka-muted);
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.nka-chip.nka-active { background: var(--nka-navy); border-color: var(--nka-navy); color: #fff; font-weight: 800; }
+
+/* ── Selection bar (desktop table header turns navy when rows are checked) ─ */
+.nka-selectbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--nka-navy);
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.nka-selectbar .nka-pillbtn {
+  border: 1px solid rgba(255, 255, 255, .5);
+  color: #fff;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  min-height: 32px;
+}
+
+/* ── Search field ────────────────────────────────────────────────────────── */
+.nka-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--nka-card);
+  border: 1px solid var(--nka-line);
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 40px;
+  color: var(--nka-faint);
+}
+.nka-search input { border: 0; outline: none; background: none; font-family: inherit; font-size: 13px; color: var(--nka-ink); width: 100%; }
+.nka-search input::placeholder { color: var(--nka-faint); }
+
+/* ── Progress bar (queue summary) ────────────────────────────────────────── */
+.nka-progress { height: 6px; border-radius: 4px; background: var(--nka-cream); overflow: hidden; }
+.nka-progress .nka-fill { height: 6px; border-radius: 4px; background: var(--nka-gold); }
+
+/* ── Aside card (desktop 340px column at the inline end/left) ────────────── */
+.nka-aside { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+.nka-asidecard { background: var(--nka-card); border: 1px solid var(--nka-line); border-radius: 14px; padding: 16px; }
+.nka-asidecard h4 { font-size: 13.5px; font-weight: 800; color: var(--nka-navy); margin: 0 0 8px; }
+.nka-twocol { display: flex; gap: 24px; align-items: flex-start; }
+.nka-twocol > .nka-maincol { flex: 1; min-width: 0; }
+
+/* ── Skeletons (no spinner, never «جاري التحميل») ────────────────────────── */
+.nka-skel { background: #EFE9DA; border-radius: 10px; animation: nkaFade 180ms ease-out; }
+@keyframes nkaFade { from { opacity: 0; } to { opacity: 1; } }
+.nka :focus-visible { outline: 2px solid var(--nka-navy); outline-offset: 2px; }
