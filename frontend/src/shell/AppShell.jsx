@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState, useCallback } from 'react'
 import { lazySafe } from '../lib/lazyChunk'
 import Icon from '../components/icons'
 import { useAuth } from '../context/AuthContext'
@@ -20,6 +20,8 @@ import HistoryModal from '../components/HistoryModal'
 // send queue is active — lazily, so its graph ships on demand.
 const MessageQueueModal = lazySafe(() => import('../components/MessageQueueModal'))
 import { getHistoryCount, getRedoCount } from '../lib/undoManager'
+import { supabase } from '../lib/supabaseClient'
+import { POPUP_MARKER, UPDATE_MARKER } from '../lib/platformUpdates'
 import HomePage from '../home/HomePage'
 import SessionWorkspace from '../session/SessionWorkspace'
 import ExamWorkspace from '../exams/ExamWorkspace'
@@ -117,6 +119,10 @@ export default function AppShell({ onOpenAdmin }) {
 
   const [accountOpen, setAccountOpen] = useState(false)
   const [notifCenterOpen, setNotifCenterOpen] = useState(false)
+  // Bumps after the center closes so the tab launcher badge re-syncs with
+  // reads that happened inside the modal (badge/tab/list agreement).
+  const [notifRefreshKey, setNotifRefreshKey] = useState(0)
+  useEffect(() => { if (!notifCenterOpen) setNotifRefreshKey((k) => k + 1) }, [notifCenterOpen])
   // ✨ unread platform-update count — shared by the ◔ launcher AND the 🔔
   // bell (review round 2, note b). refreshKey flips as the center opens and
   // closes so both badges re-sync after read.
@@ -302,7 +308,7 @@ export default function AppShell({ onOpenAdmin }) {
             >
               {lang === 'ar' ? 'EN' : 'ع'}
             </button>
-            <TeacherNotificationCenterLauncher onOpen={() => setNotifCenterOpen(true)} />
+            <TeacherNotificationCenterLauncher onOpen={() => setNotifCenterOpen(true)} refreshKey={notifRefreshKey} />
             <NotificationBell broadcasts={ws.broadcasts} dismissedBroadcasts={dismissedBroadcasts} onDismiss={dismissBroadcast} updatesUnread={0} />
             <button
               className="hidden lg:grid w-9 h-9 place-items-center rounded-xl border border-subtle text-fg-muted hover:text-fg"
@@ -505,17 +511,71 @@ export default function AppShell({ onOpenAdmin }) {
   )
 }
 
-function TeacherNotificationCenterLauncher({ onOpen }) {
+function TeacherNotificationCenterLauncher({ onOpen, refreshKey }) {
   // Opens the notification center modal. The old unread badge (✨ platform
   // updates) is gone — updates retired into the one-time welcome popup.
+  // OWNER LIVE-REVIEW (item 3 — badge/tab/list agreement): the tab launcher
+  // used to carry NO badge at all while the center inside counted unread
+  // items, so the header could look empty next to a list of 27. The badge
+  // now uses the SAME source as the center's default tab: unread
+  // teacher_notification_events inside the same two windows (membership
+  // floor + session floor), excluding the same bookkeeping markers — so the
+  // number on the tab, the tab's counter line and the list always agree.
+  const { effectiveTeacherId, profile } = useAuth()
+  const [unread, setUnread] = useState(0)
+  const load = useCallback(async () => {
+    if (!effectiveTeacherId) { setUnread(0); return }
+    try {
+      let qy = supabase
+        .from('teacher_notification_events')
+        .select('id', { count: 'exact', head: true })
+        .eq('teacher_id', effectiveTeacherId)
+        .eq('is_read', false)
+      if (profile?.created_at) qy = qy.gte('created_at', profile.created_at)
+      let since = null
+      try { since = sessionStorage.getItem('alnokhba_notif_since') } catch { /* private mode */ }
+      if (since) qy = qy.gte('created_at', since)
+      qy = qy
+        .not('title', 'like', `${UPDATE_MARKER}%`)
+        .not('title', 'like', '🎴%')
+        .not('title', 'like', `${POPUP_MARKER}%`)
+      const { count } = await qy
+      setUnread(count || 0)
+    } catch { /* table may not exist yet — badge stays 0 */ }
+  }, [effectiveTeacherId, profile?.created_at])
+  useEffect(() => { load() }, [load])
+  // Refresh after the center closes (reads inside must clear the badge).
+  useEffect(() => { if (refreshKey > 0) load() /* eslint-disable-line react-hooks/exhaustive-deps */ }, [refreshKey])
+  // Live bump: new events arrive → recount once (cheap head count).
+  useEffect(() => {
+    if (!effectiveTeacherId || typeof supabase === 'undefined') return
+    let channel = null
+    try {
+      channel = supabase
+        .channel(`notif-badge-${effectiveTeacherId}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'teacher_notification_events', filter: `teacher_id=eq.${effectiveTeacherId}` }, () => load())
+        .subscribe()
+    } catch { /* realtime unavailable */ }
+    return () => { if (channel) supabase.removeChannel(channel) }
+  }, [effectiveTeacherId, load])
+  // Calm poll (visible tab only) so a missed realtime echo self-heals.
+  useEffect(() => {
+    const t = window.setInterval(() => { if (document.visibilityState === 'visible') load() }, 60000)
+    return () => window.clearInterval(t)
+  }, [load])
   return (
     <button
       className="relative w-9 h-9 grid place-items-center rounded-xl border border-subtle text-fg-muted hover:text-fg"
       onClick={onOpen}
       title="مركز الإشعارات"
-      aria-label="مركز الإشعارات"
+      aria-label={unread > 0 ? `مركز الإشعارات — ${unread} غير مقروء` : 'مركز الإشعارات'}
     >
       <Icon name="history" size={18} />
+      {unread > 0 && (
+        <span className="absolute -top-1 -left-1 bg-rose-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+          {unread > 9 ? '9+' : unread}
+        </span>
+      )}
     </button>
   )
 }

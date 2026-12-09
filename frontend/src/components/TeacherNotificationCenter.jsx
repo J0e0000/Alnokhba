@@ -117,7 +117,13 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
       })
       setEvents(stream)
       setUnreadCount(stream.filter((e) => !e.is_read).length)
-      // عدّاد القديم غير المقروء — يظهر كسطر إرشادي فوق القايمة
+      // عدّاد القديم غير المقروء — يظهر كسطر إرشادي فوق القايمة.
+      // FIX (badge/tab/list agreement): the middle filter used to be
+      // `.not('title', 'like', '%')` — a pattern that matches EVERY title, so
+      // the NOT-LIKE dropped ALL rows and hiddenUnread was always 0 while the
+      // full-history list still held unread items («عرض الكل» disagreed with
+      // the badge). It now excludes exactly the three bookkeeping markers the
+      // stream filter excludes above.
       if (!showAll && since) {
         let cq = supabase
           .from('teacher_notification_events')
@@ -125,7 +131,7 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
           .eq('teacher_id', effectiveTeacherId)
           .eq('is_read', false)
           .not('title', 'like', `${UPDATE_MARKER}%`)
-          .not('title', 'like', '%')
+          .not('title', 'like', '🎴%')
           .not('title', 'like', `${POPUP_MARKER}%`)
         if (profile?.created_at) cq = cq.gte('created_at', profile.created_at)
         cq = cq.lt('created_at', since)
