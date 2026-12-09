@@ -6,6 +6,18 @@ import { sanitizePhone, isValidPhone, validateContactPair, GRADES_BY_STAGE, form
 import { gradeLabel, stageCategoryLabel } from '../lib/helpers'
 const FIRST_STAGE = Object.values(GRADES_BY_STAGE)[0][0]
 
+// OWNER LIVE-REVIEW (item 5): the edit-student modal printed a green
+// «WhatsApp: …» hint for demo/placeholder numbers — +201000000000 is the
+// demo filler, not a real reachable WhatsApp number, so the green
+// validation-looking line lied. The hint hides for the placeholder and
+// for empty values. Pure.
+const PLACEHOLDER_PHONE_DIGITS = '201000000000'
+export const showWhatsAppHint = (value) => {
+  const digits = String(value || '').replace(/\D/g, '')
+  if (!digits) return false
+  return digits !== PLACEHOLDER_PHONE_DIGITS && digits !== PLACEHOLDER_PHONE_DIGITS.replace(/^20/, '')
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // STUDENT MODAL — create/edit with stage↔group consistency (spec 1–3, 26):
 //  • Stage is ALWAYS a controlled selector (never free text).
@@ -216,7 +228,7 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
                   className={`w-full glass-input border rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-gold ${errors.phone ? 'border-rose-500' : 'border-subtle'}`}
                 />
                 {errors.phone && <p className='text-rose-400 text-[11px] mt-1'>{errors.phone}</p>}
-                {form.phone && !errors.phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.phone)}</p>}
+                {showWhatsAppHint(form.phone) && !errors.phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.phone)}</p>}
               </div>
               <div>
                 <label className='block text-sm text-fg-subtle mb-1'>رقم ولي الأمر <span className='text-[10px]'>(اختياري)</span></label>
@@ -226,7 +238,7 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
                   className={`w-full glass-input border rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-gold ${errors.parent_phone ? 'border-rose-500' : 'border-subtle'}`}
                 />
                 {errors.parent_phone && <p className='text-rose-400 text-[11px] mt-1'>{errors.parent_phone}</p>}
-                {form.parent_phone && !errors.parent_phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.parent_phone)}</p>}
+                {showWhatsAppHint(form.parent_phone) && !errors.parent_phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.parent_phone)}</p>}
               </div>
             </div>
             {errors.contact && <p className='text-rose-400 text-[11px] mt-1'>{errors.contact}</p>}
@@ -250,7 +262,7 @@ export default function StudentModal({ open, onClose, onSave, student, groups, g
               className={`w-full glass-input border rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-gold ${errors.phone ? 'border-rose-500' : 'border-subtle'}`}
             />
             {errors.phone && <p className='text-rose-400 text-[11px] mt-1'>رقم الهاتف غير صحيح أو يجب أن يكون رقمًا مصريًا من 11 رقمًا</p>}
-            {form.phone && !errors.phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.phone)}</p>}
+            {showWhatsAppHint(form.phone) && !errors.phone && <p className='text-emerald-400 text-[11px] mt-1' dir='ltr'>WhatsApp: {formatWhatsAppPhone(form.phone)}</p>}
             {contactDupe && (
               <p className='text-[11px] m-0 mt-1' style={{ color: 'var(--warn-strong)' }}>
                 نفس رقم ولي الأمر مسجّل للطالب «{contactDupe.name}» — سيُسمح بالحفظ عادي (أخوة لنفس الوالد).
