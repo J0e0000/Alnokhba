@@ -31,7 +31,13 @@ const TABS = [
 ]
 
 export default function AdminDashboard({ onBack }) {
-  const { user, signOut, refreshProfile } = useAuth()
+  const { user, signOut, refreshProfile, profile } = useAuth()
+  // OWNER LIVE-REVIEW (item 16): the admin panel is for the ADMIN ACCOUNT
+  // ONLY. The Gate already mounts it solely for profile.is_admin and the
+  // shield button renders only for admins — this internal check is defense
+  // in depth: a teacher account never sees the panel, and no admin queries
+  // fire on its behalf.
+  const isAdminAccount = Boolean(profile?.is_admin)
   const { showToast } = useToast()
   const [cancelTarget, setCancelTarget] = useState(null)
   const [teachers, setTeachers] = useState([])
@@ -168,9 +174,12 @@ export default function AdminDashboard({ onBack }) {
     setRenewalsLoaded(true)
   }
 
-  useEffect(() => { load() }, [])
-  useEffect(() => { loadTeamOverview() }, [])
-  useEffect(() => { if (tab === 'log') loadLog(); if (tab === 'broadcast') loadBroadcasts(); if (tab === 'renewals') loadRenewals() }, [tab])
+  useEffect(() => { if (isAdminAccount) load() }, [])
+  useEffect(() => { if (isAdminAccount) loadTeamOverview() }, [])
+  useEffect(() => {
+    if (!isAdminAccount) return
+    if (tab === 'log') loadLog(); if (tab === 'broadcast') loadBroadcasts(); if (tab === 'renewals') loadRenewals()
+  }, [tab])
 
   const logActivity = async (targetId, action, details) => {
     await supabase.from('admin_activity_log').insert({ admin_id: user.id, target_teacher_id: targetId, action, details })
@@ -451,6 +460,23 @@ export default function AdminDashboard({ onBack }) {
     setDetailId(profileId)
     const t = teachers.find((x) => x.id === profileId)
     if (!t) load().then(() => setDetailId(profileId))
+  }
+
+  if (!isAdminAccount) {
+    return (
+      <div className="min-h-screen bg-brand-bg text-fg grid place-items-center p-6" dir="rtl">
+        <div className="nk-content text-center py-10 max-w-md">
+          <div className="mb-2" aria-hidden="true"><Icon name="shield" size={30} /></div>
+          <p className="font-extrabold mb-1">لوحة الأدمن متاحة لحساب الأدمن فقط</p>
+          <p className="text-[.8rem] text-fg-muted m-0">حسابك الحالي حساب مدرّس — مفيش وصول لبيانات الأدمن. لو حاسس إن ده غلط، تواصل مع إدارة النخبة.</p>
+          {onBack && (
+            <button className="btn-navy rounded-xl px-4 py-2.5 text-[.78rem] font-extrabold mt-4" onClick={onBack}>
+              → لوحتي كمعلم
+            </button>
+          )}
+        </div>
+      </div>
+    )
   }
 
   return (
