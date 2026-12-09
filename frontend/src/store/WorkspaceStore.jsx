@@ -954,6 +954,7 @@ export function WorkspaceProvider({ children }) {
     return next
   }
   const setAttendance = async (id, status, lessonIdOverride, opts = {}) => {
+    try { localStorage.setItem('nokhba_used_attendance', '1') } catch { /* private mode */ }
     const s = studentsRef.current.find((x) => x.id === id); if (!s) return
     const lessonSessions = lessonSessionsRef.current
     const lessonAttendanceByStudent = lessonAttendanceRef.current

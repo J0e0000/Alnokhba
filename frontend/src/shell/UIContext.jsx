@@ -306,8 +306,25 @@ export function UIProvider({ teacherId, children }) {
   // unresolved (no student row / token unavailable) send WITHOUT a link.
   // QR-link items already embed the secure link and pass through untouched.
   // The queue stays fully manual — nothing sends by itself (item 10).
+  // ── OPEN QUESTION 2 (handover Part 1 §5) ─────────────────────────────────
+  // Confirm before a batch leaves for parents? The approved renders show a
+  // count-stating confirm strip; the alternative is sending straight away.
+  // The owner has NOT chosen. This boolean is the whole decision, held at
+  // the send call site (startQueue — the single choke point every batch
+  // flows through). true = the count-stating askConfirm below; false =
+  // straight through. Nothing here treats either answer as final, and the
+  // per-message deliberate taps inside the queue are untouched.
+  const CONFIRM_BEFORE_BATCH_SEND = true
   const startQueue = useCallback(async (items) => {
+    try { localStorage.setItem('nokhba_used_notify_parents', '1') } catch { /* private mode */ }
     let enriched = Array.isArray(items) ? items : []
+    if (CONFIRM_BEFORE_BATCH_SEND && enriched.length > 0) {
+      const ok = await askConfirm(
+        `هيبعت لأولياء أمور ${enriched.length} ${enriched.length === 1 ? 'طالب' : 'طالب'} — تأكيد؟`,
+        { title: 'قبل الإرسال', confirmLabel: 'تأكيد' },
+      )
+      if (!ok) return
+    }
     try {
       enriched = await attachPortalLinksToQueueItems(enriched)
     } catch { /* offline/token hiccup → send the messages as they were built */ }
