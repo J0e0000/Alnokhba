@@ -9,6 +9,8 @@ import { useUI } from './UIContext'
 import NotificationBell from '../components/NotificationBell'
 import TeacherNotificationCenter from '../components/TeacherNotificationCenter'
 import UpdateWelcomePopup from '../components/UpdateWelcomePopup'
+import BroadcastPopup from '../components/BroadcastPopup'
+import FeatureNudgeBanner from '../components/FeatureNudgeBanner'
 import { usePlatformUpdates } from '../hooks/usePlatformUpdates'
 import InsightsNotifier from '../components/InsightsNotifier'
 import OfflineBanner from '../components/OfflineBanner'
@@ -359,6 +361,10 @@ export default function AppShell({ onOpenAdmin }) {
           pauses the account. Hidden in Focus Mode (session owns the screen). ── */}
       {!focusActive && <SubscriptionExpiryBanner />}
 
+      {/* ── OWNER LIVE-REVIEW item 14: periodic rotating feature nudge —
+          dismissible slim banner, one suggestion per open, never a modal. ── */}
+      {!focusActive && <FeatureNudgeBanner />}
+
       {/* ── Body ────────────────────────────────────────────────── */}
       <div
         className={`mx-auto w-full flex-1 pt-4 flex gap-5 items-start ${focusActive ? 'max-w-[760px] px-2 pb-28' : 'max-w-[1180px] px-4 pb-24 lg:pb-8'}`}
@@ -456,6 +462,18 @@ export default function AppShell({ onOpenAdmin }) {
       {/* ONE-TIME welcome popup (note #23): what's new + short tutorial,
           shown on the first open per teacher, dismissed forever after. */}
       {popupState === 'show' && <UpdateWelcomePopup onDismiss={dismissPopup} />}
+      {/* ── OWNER LIVE-REVIEW item 13: a message sent by the admin pops up
+          when the teacher opens the app — NON-BLOCKING (no backdrop, page
+          stays interactive) and dismissible (✕ / auto-hide); dismissal uses
+          the same remembered flow as the bell. Expired broadcasts never
+          reach here — the store already applies the message lifetime. ── */}
+      {!focusActive && (
+        <BroadcastPopup
+          broadcasts={ws.broadcasts}
+          dismissedBroadcasts={dismissedBroadcasts}
+          onDismiss={dismissBroadcast}
+        />
+      )}
       <HistoryModal
         open={historyOpen}
         onClose={() => setHistoryOpen(false)}

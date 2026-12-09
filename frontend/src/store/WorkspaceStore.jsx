@@ -594,9 +594,18 @@ export function WorkspaceProvider({ children }) {
     setStandaloneExamAudit(auditR.data ?? [])
   }, [])
 
+  // OWNER LIVE-REVIEW (item 12): admin→teacher messages have a LIFETIME —
+  // after BROADCAST_LIFETIME_DAYS they disappear from the teacher's list
+  // (the bell popover + broadcast popup) and from the badge. The admin
+  // panel keeps the history visible with an «منتهية» tag and manual delete.
+  const BROADCAST_LIFETIME_DAYS = 14
   useEffect(() => {
-    supabase.from('broadcast_messages').select('*').order('created_at', { ascending: false }).limit(3)
-      .then(({ data }) => setBroadcasts(data ?? []))
+    supabase.from('broadcast_messages').select('*').order('created_at', { ascending: false }).limit(10)
+      .then(({ data }) => {
+        const cutoff = Date.now() - BROADCAST_LIFETIME_DAYS * 24 * 60 * 60 * 1000
+        const live = (data ?? []).filter((b) => b?.created_at && new Date(b.created_at).getTime() >= cutoff)
+        setBroadcasts(live.slice(0, 3))
+      })
   }, [])
 
   const refreshTodayGroups = useCallback(() => {

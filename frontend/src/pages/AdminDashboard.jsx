@@ -778,15 +778,25 @@ export default function AdminDashboard({ onBack }) {
               <button className="bg-brand-gold hover:bg-brand-gold-hover text-brand-navy font-bold px-4 py-2 rounded-lg text-sm">إرسال للكل</button>
             </form>
             <div className="space-y-2">
-              {broadcasts.map((b) => (
-                <div key={b.id} className="bg-surface border border-outline rounded-lg p-3 flex justify-between items-start gap-2">
-                  <div>
-                    <p className="text-sm text-fg">{b.message}</p>
-                    <p className="text-on-surface-variant text-xs mt-1">{new Date(b.created_at).toLocaleString('ar-EG')}</p>
+              {broadcasts.map((b) => {
+                // OWNER LIVE-REVIEW (item 12): each message has a lifetime —
+                // expired ones stop appearing on the teacher side (list +
+                // badge + popup). The admin keeps the history with an honest
+                // «منتهية» tag and the manual delete.
+                const expired = b?.created_at && new Date(b.created_at).getTime() < Date.now() - 14 * 24 * 60 * 60 * 1000
+                return (
+                  <div key={b.id} className="bg-surface border border-outline rounded-lg p-3 flex justify-between items-start gap-2">
+                    <div>
+                      <p className="text-sm text-fg">{b.message}</p>
+                      <p className="text-on-surface-variant text-xs mt-1">
+                        {new Date(b.created_at).toLocaleString('ar-EG')}
+                        {expired && <span className="nk-pill nk-pill-neutral !text-[.6rem] ms-2 align-middle">منتهية — لم تعد تظهر للمدرّسين</span>}
+                      </p>
+                    </div>
+                    <button onClick={() => deleteBroadcast(b.id)} className="text-[var(--danger-strong)] hover:opacity-75 text-xs shrink-0">حذف</button>
                   </div>
-                  <button onClick={() => deleteBroadcast(b.id)} className="text-[var(--danger-strong)] hover:opacity-75 text-xs shrink-0">حذف</button>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
         )}
