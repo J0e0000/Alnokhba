@@ -63,14 +63,15 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: var(--nka-navy);
-  color: #fff;
+  /* Part 5 item 2 — the default mark is navy on the cream tile (navy/gold/cream design) */
+  background: #F6F1E4;
+  color: var(--nka-navy);
   display: grid;
   place-items: center;
   flex-shrink: 0;
   overflow: hidden;
 }
-.nka-mark img { width: 100%; height: 100%; object-fit: cover; }
+.nka-mark img { width: 100%; height: 100%; object-fit: contain; }
 .nka-topbar .nka-wordmark b { font-size: 13px; font-weight: 800; color: var(--nka-navy); white-space: nowrap; }
 .nka-spacer { flex: 1; }
 .nka-bellbtn {

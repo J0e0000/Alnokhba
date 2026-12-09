@@ -43,7 +43,7 @@ const NUDGES = [
     key: 'mobile-attendance',
     text: 'جربت تسجل الحضور من الموبايل؟',
     cta: 'افتح الحصة',
-    area: 'sessionsList',
+    area: 'settings',
     usedFlag: 'nokhba_used_attendance',
     steps: [
       ['calendar', 'من «الحصص» افتح حصة النهاردة.', 'From Sessions, open today\'s session.'],

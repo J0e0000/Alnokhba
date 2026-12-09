@@ -307,7 +307,7 @@ export default function HomePage() {
           <div className="nka-v nk-num">{hwDue}</div>
           <div className="nka-l">{ar ? 'واجبات مستحقة' : 'Homework due'}{hwLate > 0 && <span className="nka-extra nka-danger"> · {hwLate} {ar ? 'متأخرة' : 'late'}</span>}</div>
         </div>
-        <button className="nka-statcell" style={{ cursor: 'pointer' }} onClick={() => ui.setArea('queue')}>
+        <button className="nka-statcell" style={{ cursor: 'pointer' }} onClick={() => ui.setArea('reports')}>
           <div className="nka-v nk-num">{queuePending}</div>
           <div className="nka-l">{ar ? 'رسالة في الطابور' : 'Queued messages'}</div>
         </button>
@@ -317,7 +317,7 @@ export default function HomePage() {
       <div className="nka-secthead" style={{ marginTop: 22 }} data-tour="today-sessions">
         <h3 style={{ fontSize: '.98rem' }}>{heading}</h3>
         <span className="nka-countbadge">{sessions.length}</span>
-        <button className="nka-morelink" style={{ minHeight: 36 }} onClick={() => ui.setArea('sessionsList')}>{ar ? 'الجدول' : 'Schedule'}</button>
+        <button className="nka-morelink" style={{ minHeight: 36 }} onClick={() => ui.setArea('settings')}>{ar ? 'الجدول' : 'Schedule'}</button>
       </div>
 
       {sessions.length === 0 ? (
@@ -402,7 +402,7 @@ export default function HomePage() {
       {/* Attention (automation, rule 18) + its one-click CTA */}
       {/* §3.1.6 Queue block — mobile row, desktop keeps its aside duty */}
       {queuePending > 0 && (
-        <button className="nka-row" style={{ width: '100%', textAlign: 'start', background: 'var(--nka-card, #fff)', border: '1px solid var(--nka-line, var(--brand-line))', borderRadius: 14, padding: '13px 16px', margin: '14px 0 0', display: 'flex', alignItems: 'center', gap: 12 }} onClick={() => ui.setArea('queue')}>
+        <button className="nka-row" style={{ width: '100%', textAlign: 'start', background: 'var(--nka-card, #fff)', border: '1px solid var(--nka-line, var(--brand-line))', borderRadius: 14, padding: '13px 16px', margin: '14px 0 0', display: 'flex', alignItems: 'center', gap: 12 }} onClick={() => ui.setArea('reports')}>
           <div className="nka-row-main">
             <p className="nka-row-title">{queuePending} رسالة في الانتظار</p>
             <p className="nka-row-meta">بيتبعت كل 20 ثانية — من طابور الرسائل</p>

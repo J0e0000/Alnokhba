@@ -45,13 +45,15 @@ const StudentsArea = lazySafe(() => import('../areas/StudentsArea'))
 const HistoryArea = lazySafe(() => import('../areas/HistoryArea'))
 const ReportsArea = lazySafe(() => import('../areas/ReportsArea'))
 const SettingsArea = lazySafe(() => import('../areas/SettingsArea'))
-const HomeworkArea = lazySafe(() => import('../areas/HomeworkArea'))
+// Part 5: HomeworkArea's standalone tab merged into ExamsHomeworkArea — kept on disk, no longer rendered
 const CallQueueArea = lazySafe(() => import('../components/CallQueueArea'))
 // Part 1 §3.5: the MessageQueueModal is promoted to a full screen — the
 // الرسائل tab and rail item have a destination. §2: the الحصص tab gets a
 // light list view over the schedule data the store already fetches.
-const QueueArea = lazySafe(() => import('../areas/QueueArea'))
-const SessionsListArea = lazySafe(() => import('../areas/SessionsListArea'))
+// Part 5: الرسائل (queue) والحصص (sessionsList) are no longer standalone
+// tabs — the send queue lives inside Reports and sessions live inside each
+// group (Settings). Their files are kept; deep links redirect below.
+const ExamsHomeworkArea = lazySafe(() => import('../areas/ExamsHomeworkArea'))
 
 const AREA_FALLBACK_AR = 'جاري التحميل...'
 const AREA_FALLBACK_EN = 'Loading...'
@@ -75,10 +77,7 @@ const NAV = [
   { key: 'home', label: 'نظرة عامة', labelEn: 'Overview', icon: 'grid' },
   { key: 'students', label: 'الطلاب', labelEn: 'Students', icon: 'users' },
   { key: 'groups', label: 'المجموعات', labelEn: 'Groups', icon: 'layers' },
-  { key: 'sessionsList', label: 'الحصص', labelEn: 'Sessions', icon: 'calendar' },
-  { key: 'homework', label: 'الواجبات', labelEn: 'Homework', icon: 'book' },
-  { key: 'exams', label: 'الامتحانات', labelEn: 'Exams', icon: 'filetext' },
-  { key: 'queue', label: 'الرسائل', labelEn: 'Messages', icon: 'message' },
+  { key: 'examsHw', label: 'الاختبارات والواجبات', labelEn: 'Exams & Homework', icon: 'filetext' },
   { key: 'reports', label: 'التقارير', labelEn: 'Reports', icon: 'chart' },
   { key: 'settings', label: 'الإعدادات', labelEn: 'Settings', icon: 'settings' },
 ]
@@ -86,12 +85,11 @@ const NAV = [
 const MOBILE_TABS = [
   { key: 'home', label: 'نظرة عامة', labelEn: 'Overview', icon: 'grid' },
   { key: 'students', label: 'الطلاب', labelEn: 'Students', icon: 'users' },
-  { key: 'sessionsList', label: 'الحصص', labelEn: 'Sessions', icon: 'calendar' },
-  { key: 'queue', label: 'الرسائل', labelEn: 'Messages', icon: 'message' },
+  { key: 'examsHw', label: 'الاختبارات والواجبات', labelEn: 'Exams & Homework', icon: 'filetext' },
+  { key: 'reports', label: 'التقارير', labelEn: 'Reports', icon: 'chart' },
 ]
 const MORE_SHEET_ITEMS = [
-  { key: 'homework', label: 'الواجبات', labelEn: 'Homework', icon: 'book' },
-  { key: 'exams', label: 'الامتحانات', labelEn: 'Exams', icon: 'filetext' },
+  { key: 'examsHw', label: 'الاختبارات والواجبات', labelEn: 'Exams & Homework', icon: 'filetext' },
   { key: 'reports', label: 'التقارير', labelEn: 'Reports', icon: 'chart' },
   { key: 'calls', label: 'المكالمات', labelEn: 'Calls', icon: 'layers' },
   { key: 'settings', label: 'الإعدادات', labelEn: 'Settings', icon: 'settings' },
@@ -103,7 +101,7 @@ const TOUR_STEPS_AR = [
   { target: '[data-tour="today-sessions"]', title: 'حصص اليوم تبدأ من هنا', body: 'كل حصة مجدولة اليوم تظهر كبطاقة. اضغط «فتح الحصة» لتبدأ مساحة العمل: حضور، تفاعل، واجب، امتحان، وتقرير — كلها في شاشة واحدة بدون تنقل.' },
   { target: '[data-tour="stats"]', title: 'نظرة سريعة على يومك', body: 'ثلاث أرقام فقط: عدد حصص اليوم، عدد الطلاب، والإجراءات المعلقة التي تحتاج انتباهك.' },
   { target: '[data-tour="nav-students"]', title: 'الطلاب وإدارتهم', body: 'من هنا تدير الطلاب: إضافة طالب أو عدة طلاب دفعة واحدة، فلترة بالمرحلة أو المجموعة، وإجراءات جماعية (تعيين مجموعة، رسائل، QR) عند تحديد أكثر من طالب.' },
-  { target: '[data-tour="nav-homework"]', title: 'الواجبات التفاعلية', body: 'تبويب كامل للواجبات: قوالب جاهزة (واجب 10 اختيارات، صح وغلط...) تفتح البناء بعدد أسئلة فورًا، Enter بينقلك بين الاختيارات، ومفتاح إجابات تلصقه مرة واحدة — والتصحيح تلقائي والدرجة تتسجل في الحصة الجاية.' },
+  { target: '[data-tour="nav-examshw"]', title: 'الاختبارات والواجبات', body: 'تبويب واحد للاثنين: قائمة موحدة بفلتر (الكل / الاختبارات / الواجبات) وزر إنشاء واحد يسألك النوع. واجب 10 اختيارات أو صح وغلط يفتح البناء فورًا — التصحيح تلقائي والدرجة تتسجل في الحصة الجاية.' },
   { target: '[data-tour="nav-reports"]', title: 'التقارير الجماعية', body: 'تقارير الحصص المنتهية لكل المجموعة، روابط البوابة (QR)، والقوالب — مع اختيار المستلمين في كل إرسال.' },
   { target: '[data-tour="account"]', title: 'حسابك وإعداداتك', body: 'الإعدادات والمساعدة والخروج موجودة هنا ومن صفحة الإعدادات — عشان تفضل شاشة العمل نظيفة أثناء الحصص.' },
   // Task 66 — الميزات الجديدة (معادين للمجموعة، الدمج الذكي، القائمة السياقية، شريط التحديد)
@@ -116,7 +114,7 @@ const TOUR_STEPS_EN = [
   { target: '[data-tour="today-sessions"]', title: "Today's sessions start here", body: 'Every scheduled session is a card. Tap "Open session" to launch the workspace: attendance, interaction, homework, exams and the report — all in one screen.' },
   { target: '[data-tour="stats"]', title: 'Your day at a glance', body: 'Just three numbers: sessions today, students today, and pending actions needing your attention.' },
   { target: '[data-tour="nav-students"]', title: 'Students', body: 'Manage students here: single or bulk add, stage/group filters, and bulk actions (assign group, messages, QR) when you select multiple students.' },
-  { target: '[data-tour="nav-homework"]', title: 'Interactive homework', body: 'A full homework tab: ready templates (10 MCQs, true/false...) generate questions instantly, Enter jumps between choices, and you can paste a whole answer key at once — grading is automatic and grades flow into the next session.' },
+  { target: '[data-tour="nav-examshw"]', title: 'Exams & Homework', body: 'One tab for both: a single list with a type filter (All / Exams / Homework) and one create button that asks what to make. Ready homework templates (10 MCQs, true/false...) generate questions instantly — grading is automatic and grades flow into the next session.' },
   { target: '[data-tour="nav-reports"]', title: 'Batch reports', body: 'Reports for completed sessions, portal (QR) links, and templates — with recipient selection on every send.' },
   { target: '[data-tour="account"]', title: 'Account & settings', body: 'Settings, help and sign-out live here and in the Settings page — keeping the working screen clean during sessions.' },
   // Task 66 — new features (multi-slot groups, smart merge, context menu, bulk bar)
@@ -148,7 +146,7 @@ export default function AppShell({ onOpenAdmin }) {
     // Part 1 §2 — الرسائل badge: the queue's pending count (never merged with
   // any other number; §3.5). المزيد sheet state.
   const [moreOpen, setMoreOpen] = useState(false)
-  const MORE_KEYS = new Set(['homework', 'exams', 'reports', 'calls', 'settings'])
+  const MORE_KEYS = new Set(['reports', 'calls', 'settings'])
   const queueBadge = (ui.queue?.items || []).filter((_, i) => { const st = ui.queue?.status?.[i]; return !st || st === 'pending' }).length
   // Bumps after the center closes so the tab launcher badge re-syncs with
   // reads that happened inside the modal (badge/tab/list agreement).
@@ -185,9 +183,9 @@ export default function AppShell({ onOpenAdmin }) {
   const brandName = ws.settings ? null : null
   void brandName
 
-  const activeNav = ui.area === 'session' ? 'sessionsList'
-    : (ui.area === 'task' || ui.area === 'onlineExam') ? 'homework'
-    : (ui.area === 'exam') ? 'exams'
+  const activeNav = (ui.area === 'session') ? 'groups'
+    : (ui.area === 'task' || ui.area === 'onlineExam' || ui.area === 'exam'
+       || ui.area === 'homework' || ui.area === 'exams') ? 'examsHw'
     : ui.area
 
   // LOGOUT SAFETY (UX restructure): logout lives ONLY in the account menu
@@ -233,7 +231,7 @@ export default function AppShell({ onOpenAdmin }) {
           key={item.key}
           className={`nav-btn ${activeNav === item.key ? 'active' : ''}`}
           aria-current={activeNav === item.key ? 'page' : undefined}
-          data-tour={item.key === 'students' ? 'nav-students' : item.key === 'homework' ? 'nav-homework' : item.key === 'reports' ? 'nav-reports' : undefined}
+          data-tour={item.key === 'students' ? 'nav-students' : item.key === 'examsHw' ? 'nav-examshw' : item.key === 'reports' ? 'nav-reports' : undefined}
           onClick={() => ui.setArea(item.key)}
         >
           <Icon name={item.icon} size={18} />
@@ -300,10 +298,9 @@ export default function AppShell({ onOpenAdmin }) {
               style={{ background: '#F6F1E4', border: '1px solid rgba(11,31,58,0.10)' }}
               aria-hidden="true"
             >
-              <svg viewBox="8 8 84 84" width="27" height="27">
-                <path fill="#0B1F3A" d="M12.5 44A37.5 37.5 0 0 0 87.5 44H72.5A22.5 22.5 0 0 1 27.5 44Z" />
-                <path fill="#C9A24B" d="M50 9.86L64.14 24L50 38.14L35.86 24Z" />
-              </svg>
+              {/* Part 5 item 2 — the new logo mark (bare, transparent; the
+                  span around it stays the cream tile of the navy/gold design) */}
+              <img src="/nokhba-mark-bare.svg" width="27" height="27" alt="" />
             </span>
             <span className="hidden sm:block text-right leading-tight">
               <b className="block text-[.95rem]">{isArabic ? 'النخبة' : 'ALNOKHBA'}</b>
@@ -412,7 +409,7 @@ export default function AppShell({ onOpenAdmin }) {
                 <span className="nka-mark">
                   {ws.settings?.branding?.logo_url || profile?.branding?.logo_url
                     ? <img src={ws.settings?.branding?.logo_url || profile?.branding?.logo_url} alt="" />
-                    : <b style={{ fontSize: 13 }}>ن</b>}
+                    : <img src="/nokhba-mark-bare.svg" alt="" />}
                 </span>
                 <b>{isArabic ? 'النخبة Edu' : 'ALNOKHBA Edu'}</b>
               </div>
@@ -425,16 +422,15 @@ export default function AppShell({ onOpenAdmin }) {
                   <button
                     key={item.key}
                     className={`nka-railitem ${active ? 'nka-active' : ''}`}
-                    data-tour={item.key === 'students' ? 'nav-students' : item.key === 'homework' ? 'nav-homework' : item.key === 'reports' ? 'nav-reports' : undefined}
+                    data-tour={item.key === 'students' ? 'nav-students' : item.key === 'examsHw' ? 'nav-examshw' : item.key === 'reports' ? 'nav-reports' : undefined}
                     onClick={() => {
                       if (item.key === 'groups') { ui.setArea('settings'); return }
-                      if (item.key === 'exams') { ui.openExam?.({ examId: 'new' }); return }
+                      if (item.key === 'examsHw') { ui.setArea('examsHw'); return }
                       ui.setArea(item.key)
                     }}
                   >
                     <AdminIcon name={item.icon} size={18} />
                     <span>{isArabic ? item.label : item.labelEn}</span>
-                    {item.key === 'queue' && queueBadge > 0 && <span className="nka-railbadge">{queueBadge > 99 ? '99+' : queueBadge}</span>}
                   </button>
                 )
               })}
@@ -461,11 +457,15 @@ export default function AppShell({ onOpenAdmin }) {
           <Suspense fallback={<div className="py-10 text-center text-sm text-fg-muted" role="status">{isArabic ? AREA_FALLBACK_AR : AREA_FALLBACK_EN}</div>}>
             {ui.area === 'students' && <AreaErrorBoundary area='students'><StudentsArea /></AreaErrorBoundary>}
             {ui.area === 'history' && <AreaErrorBoundary area='history'><HistoryArea /></AreaErrorBoundary>}
-            {ui.area === 'homework' && <AreaErrorBoundary area='homework'><HomeworkArea /></AreaErrorBoundary>}
+            {(ui.area === 'examsHw' || ui.area === 'homework' || ui.area === 'exams') && <AreaErrorBoundary area='examsHw'><ExamsHomeworkArea /></AreaErrorBoundary>}
             {ui.area === 'reports' && <AreaErrorBoundary area='reports'><ReportsArea /></AreaErrorBoundary>}
             {ui.area === 'calls' && <AreaErrorBoundary area='calls'><CallQueueArea /></AreaErrorBoundary>}
-            {ui.area === 'queue' && <AreaErrorBoundary area='queue'><QueueArea /></AreaErrorBoundary>}
-            {ui.area === 'sessionsList' && <AreaErrorBoundary area='sessionsList'><SessionsListArea /></AreaErrorBoundary>}
+            {/* Part 5: الرسائل live inside Reports — the standalone tab is
+                hidden, deep links land on Reports (data untouched). */}
+            {ui.area === 'queue' && <AreaErrorBoundary area='reports'><ReportsArea /></AreaErrorBoundary>}
+            {/* Part 5: sessions live inside each group (Settings) — the
+                standalone الحصص tab is hidden, deep links land on groups. */}
+            {ui.area === 'sessionsList' && <AreaErrorBoundary area='settings'><SettingsArea /></AreaErrorBoundary>}
             {ui.area === 'settings' && <AreaErrorBoundary area='settings'><SettingsArea /></AreaErrorBoundary>}
             {/* legacy 'insights'/'analytics' deep links land in Settings —
                 فريق التحليل lives there now (one infographic report). */}
@@ -485,11 +485,10 @@ export default function AppShell({ onOpenAdmin }) {
               key={item.key}
               className={`nka-tab ${activeNav === item.key ? 'nka-active' : ''}`}
               onClick={() => ui.setArea(item.key)}
-              data-tour={item.key === 'students' ? 'nav-students' : undefined}
+              data-tour={item.key === 'students' ? 'nav-students' : item.key === 'examsHw' ? 'nav-examshw' : undefined}
             >
               <AdminIcon name={item.icon} size={21} />
               <span>{isArabic ? item.label : item.labelEn}</span>
-              {item.key === 'queue' && queueBadge > 0 && <span className="nka-tabbadge">{queueBadge > 99 ? '99+' : queueBadge}</span>}
             </button>
           ))}
           <button
