@@ -1,74 +1,134 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import Icon from './icons'
-import { animate, prefersReducedMotion } from '../lib/animeMotion'
+import TeacherNotificationCenter from './TeacherNotificationCenter'
 
-export default function NotificationBell({ broadcasts, dismissedBroadcasts, onDismiss, updatesUnread = 0 }) {
+/**
+ * THE single notification surface (Part 3A of the handover).
+ * One bell — admin announcements and system alerts in the same list inside
+ * TeacherNotificationCenter. Desktop (≥640px): an opaque popover anchored
+ * under the bell. Phone: one opaque bottom sheet that sits ABOVE the bottom
+ * nav — nothing clipped, internal scroll. Closes on outside click, Escape,
+ * tapping the bell again, and the sheet's ✕. The badge shows the panel's
+ * true unread count (single source of truth), capped at 99+, and is cleared
+ * only by an explicit action (row tap / قراءة الكل) — never by merely
+ * opening the panel.
+ */
+export default function NotificationBell({ broadcasts, dismissedBroadcasts, onDismiss, onSelectStudent, onOpenInsights, onOpenUpdatePopup }) {
   const [open, setOpen] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 640px)').matches)
+  const [panelUnread, setPanelUnread] = useState(0)
   const ref = useRef(null)
-  const badgeRef = useRef(null)
-  const unreadCount = broadcasts.filter((b) => !dismissedBroadcasts.includes(b.id)).length + updatesUnread
-  useEffect(() => {
-    if (!badgeRef.current || unreadCount === 0 || prefersReducedMotion()) return
-    animate(badgeRef.current, { scale: [0.8, 1.18, 1], duration: 360, ease: 'out(4)' })
-  }, [unreadCount])
 
   useEffect(() => {
-    const onClickOutside = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
-    document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
+    const mq = window.matchMedia('(min-width: 640px)')
+    const onChange = (e) => setIsDesktop(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
   }, [])
+
+  useEffect(() => {
+    if (!open) return undefined
+    const onClickOutside = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onClickOutside)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const onUnreadChange = useCallback((n) => setPanelUnread(Number(n) || 0), [])
+
+  const unread = panelUnread
+
+  const panel = open ? (
+    <TeacherNotificationCenter
+      embedded
+      onSelectStudent={onSelectStudent}
+      onOpenInsights={onOpenInsights}
+      onOpenUpdatePopup={onOpenUpdatePopup}
+      broadcasts={broadcasts}
+      dismissedBroadcasts={dismissedBroadcasts}
+      onDismissBroadcast={onDismiss}
+      onUnreadChange={onUnreadChange}
+    />
+  ) : null
 
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} title="الإشعارات" className="relative text-fg-subtle hover:text-fg text-lg">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        title="الإشعارات"
+        aria-label={`الإشعارات${unread > 0 ? ` — ${unread} غير مقروء` : ''}`}
+        aria-expanded={open}
+        className="relative w-9 h-9 grid place-items-center rounded-xl border border-subtle text-fg-subtle hover:text-fg bg-transparent"
+        style={{ minWidth: 36, minHeight: 36 }}
+      >
         <Icon name="bell" size={18} />
-        {unreadCount > 0 && (
-          <span ref={badgeRef} className="absolute -top-1.5 -left-1.5 bg-rose-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-            {unreadCount > 9 ? '9+' : unreadCount}
+        {unread > 0 && (
+          <span
+            className="absolute -top-1.5 -left-1.5 bg-rose-500 text-white text-[9px] font-bold min-w-4 h-4 px-1 rounded-full flex items-center justify-center"
+            aria-hidden="true"
+          >
+            {unread > 99 ? '99+' : unread}
           </span>
         )}
       </button>
 
-      {open && (
+      {open && isDesktop && (
         <div
-          className="absolute mt-2 rounded-xl shadow-lg z-50 border border-subtle"
+          className="absolute mt-2 rounded-xl shadow-lg z-30 overflow-hidden"
           style={{
             insetInlineEnd: 0,
-            width: 'min(18rem, calc(100vw - 1.5rem))',
-            /* SOLID surface (owner live-review item 3): the popover used the
-               translucent --surface glass with backdrop-filter removed, so
-               the page underneath bled straight through it and read like a
-               clipped first line. Opaque card + the list scrolling UNDER the
-               pinned header keeps every line readable. */
-            background: 'var(--surface-solid)',
+            width: 'min(24rem, calc(100vw - 1.5rem))',
+            maxHeight: 'min(70vh, 560px)',
+            background: 'var(--surface-solid, #fff)',
+            border: '1px solid var(--surface-border, #E9DFC9)',
           }}
+          role="dialog"
+          aria-label="الإشعارات"
         >
-          <div className="px-3 py-2 border-b border-subtle text-xs font-bold text-fg">الإشعارات</div>
-          <div className="max-h-72 overflow-y-auto pb-1">
-            {updatesUnread > 0 && (
-              <p className="px-3 pt-2 mb-0 text-[10px] text-brand-gold-hover font-bold"><Icon name="sparkles" size={12} style={{ marginInlineEnd: 4, verticalAlign: '-0.2em' }} />{updatesUnread} تحديث من النخبة بانتظارك — افتح مركز الإشعارات</p>
-            )}
-            {broadcasts.length === 0 ? (
-              <p className="text-fg-subtle text-xs text-center py-6">مفيش إشعارات لسه</p>
-            ) : (
-              <div className="divide-y divide-[var(--surface-border)]">
-                {broadcasts.map((b) => {
-                  const isUnread = !dismissedBroadcasts.includes(b.id)
-                  return (
-                    <button key={b.id} onClick={() => onDismiss(b.id)}
-                      className={`w-full text-right px-3 py-2.5 text-xs hover:bg-black/5 ${isUnread ? 'text-fg' : 'text-fg-subtle'}`}>
-                      <div className="flex items-start gap-2">
-                        {isUnread && <span className="w-1.5 h-1.5 rounded-full bg-brand-gold mt-1 shrink-0" />}
-                        <div className="min-w-0">
-                          <p className="m-0 leading-6 break-words">{b.message}</p>
-                          <p className="text-[10px] text-fg-subtle mt-1">{new Date(b.created_at).toLocaleDateString('ar-EG')}</p>
-                        </div>
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
-            )}
+          <div style={{ maxHeight: 'min(70vh, 560px)', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+            {panel}
+          </div>
+        </div>
+      )}
+
+      {open && !isDesktop && (
+        <div
+          className="fixed inset-0 z-[56]"
+          style={{ background: 'rgba(14,33,72,.38)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
+          onClick={() => setOpen(false)}
+        >
+          <div
+            className="w-full"
+            style={{
+              maxWidth: 430,
+              background: 'var(--surface-solid, #fff)',
+              borderRadius: '18px 18px 0 0',
+              maxHeight: '82vh',
+              paddingBottom: 'calc(12px + env(safe-area-inset-bottom))',
+            }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="الإشعارات"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--surface-border, #E9DFC9)', margin: '8px auto 4px' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px 4px' }}>
+              <span style={{ flex: 1 }} />
+              <button
+                className="w-[30px] h-[30px] grid place-items-center rounded-lg border border-subtle text-fg-muted"
+                onClick={() => setOpen(false)}
+                aria-label="إغلاق"
+              >
+                <Icon name="x" size={14} />
+              </button>
+            </div>
+            <div style={{ maxHeight: 'calc(82vh - 60px)', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+              {panel}
+            </div>
           </div>
         </div>
       )}

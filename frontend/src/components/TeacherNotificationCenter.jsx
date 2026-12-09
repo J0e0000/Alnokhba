@@ -7,7 +7,7 @@
  * Reuses the existing NotificationBell pattern but extends it with
  * teacher-specific events from teacher_notification_events table.
  */
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import Icon from './icons'
 import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabaseClient'
@@ -66,7 +66,7 @@ function SwipeRow({ onRemove, children }) {
   )
 }
 
-export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsights, onOpenUpdatePopup }) {
+export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsights, onOpenUpdatePopup, broadcasts = [], dismissedBroadcasts = [], onDismissBroadcast, onUnreadChange }) {
   const { effectiveTeacherId, profile } = useAuth()
   const { isArabic } = useLanguage()
   const { showToast } = useToast()
@@ -346,11 +346,36 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
     return eventIcons[e.event_type] || eventIcons.other
   }
 
+  const visibleBroadcasts = (broadcasts || []).filter((b) => b && !dismissedBroadcasts.includes(b.id))
+
   const totalUnread = unreadCount
+
+  // PART 3 (handover): exactly ONE badge exists — on the shell bell. This
+  // panel is the single source of truth for the unread count and reports it
+  // upward; it never clears the count by merely being open.
+  useEffect(() => { onUnreadChange?.(totalUnread) }, [totalUnread, onUnreadChange])
 
   const filteredEvents = categoryFilter === 'all'
     ? events
     : events.filter((e) => categoryOfEvent(e) === categoryFilter)
+
+  // PART 3: repeated alerts (the portal→teacher bridge inserts one row per
+  // student notification) collapse into ONE row — the newest — with a ×N
+  // count. Read-state sweeps already handle the whole group.
+  const dedupedEvents = useMemo(() => {
+    const seen = new Map()
+    for (const e of filteredEvents) {
+      const key = `${e.title || ''}|${e.body || ''}`
+      const cur = seen.get(key)
+      if (!cur) seen.set(key, { ...e, dupCount: 1 })
+      else {
+        cur.dupCount += 1
+        // the group counts as unread if ANY copy is unread
+        if (!e.is_read) cur.is_read = false
+      }
+    }
+    return [...seen.values()]
+  }, [filteredEvents])
 
   const eventIcons = {
     student_submission: 'send',
@@ -361,38 +386,15 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
     other: 'bell',
   }
 
+  // The panel CONTENT — mounted by the shell bell (desktop popover / phone
+  // sheet). No bell of its own, no wrapper, no click-catcher: everything in
+  // here is tappable and the background never dims or blocks.
   return (
-    <div className="relative">
-      <button
-        onClick={() => setExpanded((e) => !e)}
-        className="relative p-1 rounded text-fg-subtle hover:text-fg hover:bg-white/5 transition-colors"
-        title={isArabic ? 'التنبيهات' : 'Notifications'}
-      >
-        {/* PERF: inline SVG bell — replaces the Material Symbols web font
-            that used to be loaded (full variable font) for this ONE icon. */}
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'block' }}>
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
-        {totalUnread > 0 && (
-          <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-            {totalUnread > 9 ? '9+' : totalUnread}
-          </span>
-        )}
-      </button>
-
-      {expanded && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setExpanded(false)} />
-          {/* Mobile: fixed bottom action-sheet (نفس نمط nk-menu-sheet) — full
-              width inside the viewport, escapes any parent overflow clip.
-              ≥640px: original anchored popover, unchanged. */}
-          {/* The center only ever mounts inside the AppShell modal — so on
-              desktop the panel is IN-FLOW (sm:static) and grows the modal
-              card, instead of an absolute popover that the modal's
-              overflow-y-auto used to clip to a sliver. Mobile keeps the
-              fixed bottom action-sheet (escapes any ancestor clip). */}
-          <div className="nk-notif-panel fixed inset-x-2 bottom-2 z-50 sm:static sm:w-full sm:mt-3 glass-card rounded-xl shadow-2xl border border-subtle max-h-[70vh] flex flex-col" dir={isArabic ? 'rtl' : 'ltr'}>
+    <div
+      className="nk-notif-content"
+      style={{ display: 'flex', flexDirection: 'column', maxHeight: 'inherit', background: 'var(--surface-solid, #fff)', borderRadius: 'inherit' }}
+      dir={isArabic ? 'rtl' : 'ltr'}
+    >
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-subtle">
               <h3 className="text-sm font-bold text-fg"><Icon name="bell" size={16} style={{ verticalAlign: '-0.25em', marginInlineEnd: 6 }} /> {isArabic ? 'التنبيهات' : 'Notifications'}</h3>
               <div className="flex flex-wrap items-center gap-2">
@@ -424,7 +426,7 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
               ))}
             </div>
             <div className="px-4 pt-1.5 pb-1 flex items-center justify-between gap-2">
-              <span className="text-fg-muted text-[10px]">{filteredEvents.length} {isArabic ? 'تنبيه' : 'notifications'}</span>
+              <span className="text-fg-muted text-[10px]">{dedupedEvents.length + visibleBroadcasts.length} {isArabic ? 'تنبيه' : 'notifications'}</span>
               {!showAll && hiddenUnread > 0 ? (
                 <button onClick={() => setShowAll(true)} className="text-brand-gold-hover text-[10px] font-bold">
                   {isArabic ? `فيه ${Math.min(hiddenUnread, 99)}${hiddenUnread > 99 ? '+' : ''} رسالة أقدم غير مقروءة — اعرضها` : `${Math.min(hiddenUnread, 99)}${hiddenUnread > 99 ? '+' : ''} older unread — show them`}
@@ -435,17 +437,41 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
             </div>
             {!showAll && since && (
               <p className="px-4 pb-1 text-fg-muted text-[10px] mt-0 mb-0">
-                {isArabic ? 'القايمة بتوريك اللي وصل بعد ما فتحت الموقع في الجلسة دي — «عرض الكل» للتاريخ كله.' : 'Showing what arrived after you opened the site this session — “Show all” for the full history.'}
+                {isArabic ? 'القايمة بتوريك اللي وصل بعد ما فتحت الموقع في الجلسة دي — «عرض الكل» للتاريخ كله.' : 'Showing what arrived after you opened the site this session — "Show all" for the full history.'}
               </p>
             )}
             <div className="overflow-y-auto flex-1">
-              {filteredEvents.length === 0 ? (
+              {/* Admin announcements (رسالة من إدارة النخبة) live in the SAME
+                  list, newest first — the in-page card is hidden ONLY by its
+                  own «إخفاء الرسالة» button, never by opening this panel. */}
+              {visibleBroadcasts.map((b) => (
+                <div key={b.id} className="w-full text-right px-4 py-3 border-b border-subtle bg-brand-gold/5">
+                  <div className="flex items-start gap-2">
+                    <span className="mt-0.5"><Icon name="megaphone" size={16} /></span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-fg font-bold">{b.title || (isArabic ? 'رسالة من إدارة النخبة' : 'Message from admin')}</p>
+                      {b.body && <p className="text-fg-subtle text-xs mt-0.5">{b.body}</p>}
+                      <p className="text-fg-muted text-[10px] mt-1">{b.created_at ? new Date(b.created_at).toLocaleString(isArabic ? 'ar-EG' : 'en', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) : ''}</p>
+                    </div>
+                    {onDismissBroadcast && (
+                      <button
+                        onClick={() => onDismissBroadcast(b.id)}
+                        className="text-fg-subtle hover:text-fg text-xs font-bold shrink-0"
+                        aria-label={isArabic ? 'إخفاء الرسالة' : 'Dismiss'}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {dedupedEvents.length === 0 && visibleBroadcasts.length === 0 ? (
                 <div className="text-center py-8 px-4">
                   <p className="text-fg-muted text-sm mt-0 mb-0">{isArabic ? (showAll ? 'لا توجد تنبيهات' : 'مفيش رسايل جديدة لسه') : (showAll ? 'No notifications' : 'No new messages yet')}</p>
-                  {!showAll && <p className="text-fg-muted text-xs mt-1 mb-0">{isArabic ? 'اللي بيوصل بعد ما تفتح الموقع بيظهر هنا على طول — والتاريخ كله في «عرض الكل».' : 'Messages arriving after you open the site appear here — full history lives in “Show all”.'}</p>}
+                  {!showAll && <p className="text-fg-muted text-xs mt-1 mb-0">{isArabic ? 'اللي بيوصل بعد ما تفتح الموقع بيظهر هنا على طول — والتاريخ كله في «عرض الكل».' : 'Messages arriving after you open the site appear here — full history lives in "Show all".'}</p>}
                 </div>
               ) : (
-                filteredEvents.map((event) => (
+                dedupedEvents.map((event) => (
                   <SwipeRow key={event.id} onRemove={() => removeEvent(event)}>
                   <button
                     onClick={() => {
@@ -454,12 +480,10 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
                       // insights TAB inside Settings — never a popup over it.
                       if ((event.title || '').startsWith('فريق التحليل') && onOpenInsights) {
                         onOpenInsights()
-                        setExpanded(false)
                         return
                       }
                       if (event.related_student_id && onSelectStudent) {
                         onSelectStudent(event.related_student_id, event.event_type)
-                        setExpanded(false)
                       }
                     }}
                     className={`w-full text-right px-4 py-3 border-b border-subtle hover:bg-white/5 transition-colors ${!event.is_read ? 'bg-brand-gold/5' : ''}`}
@@ -467,7 +491,10 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
                     <div className="flex items-start gap-2">
                       <span className="mt-0.5"><Icon name={eventIconOf(event)} size={16} /></span>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm ${!event.is_read ? 'text-fg font-bold' : 'text-fg-subtle'}`}>{event.title}</p>
+                        <p className={`text-sm ${!event.is_read ? 'text-fg font-bold' : 'text-fg-subtle'}`}>
+                          {event.title}
+                          {event.dupCount > 1 && <span className="text-fg-muted text-[10px] font-bold"> ×{event.dupCount}</span>}
+                        </p>
                         {event.body && <p className="text-fg-subtle text-xs mt-0.5 truncate">{event.body}</p>}
                         <p className="text-fg-muted text-[10px] mt-1">
                           {new Date(event.created_at).toLocaleString(isArabic ? 'ar-EG' : 'en', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}
@@ -480,9 +507,6 @@ export default function TeacherNotificationCenter({ onSelectStudent, onOpenInsig
                 ))
               )}
             </div>
-          </div>
-        </>
-      )}
     </div>
   )
 }
