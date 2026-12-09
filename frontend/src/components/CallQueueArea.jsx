@@ -4,7 +4,7 @@ import { useWorkspace } from '../store/WorkspaceStore'
 import { useUI } from '../shell/UIContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
-import { contactKindLabel, formatWhatsAppPhone, buildWhatsAppUrl } from '../lib/helpers'
+import { contactKindLabel, formatWhatsAppPhone, buildWhatsAppUrl, studentInGroup, resolveContactPhone } from '../lib/helpers'
 import { normalizeArabicSearch } from '../store/WorkspaceStore'
 import { CK, saveCheckpoint, loadCheckpoint, clearCheckpoint } from '../lib/checkpoints'
 import { allowedCallActions, groupQueueRows } from '../lib/callQueue'
@@ -22,6 +22,13 @@ import { allowedCallActions, groupQueueRows } from '../lib/callQueue'
 //  • نقطة حفظ (operation_checkpoints / call_queue): لو اتقطعت في نص مكالمة،
 //    لما ترجع تلاقي «اتصال جارٍ» وبتكمل من نفس المكان — والحالة تتطابق مع
 //    قاعدة البيانات الفعلية قبل الاستئناف (reconcile).
+//
+//  • PENDING ACTIONS (owner live-review item 2): شاشة الاتصالات كانت بترجع
+//    قايمه فاضية بالرغم من أن الرئيسية بتعداد «إجراءات معلقة» — القايمتين
+//    بيتغذوا من مصدرين مختلفين. القسم المشتق تحت بيحسب نفس إجراءات الرئيسية
+//    بالظبط (طلاب حضورهم مش مترصد في حصة مفتوحة + طلاب مجموعات يومها لسه
+//    مبدأتش) وبيعرضهم هنا كصفوف قابلة للتنفيذ: الطالب، رقمه (اتصال/واتساب)،
+//    وسبب المكالمة.
 // ═══════════════════════════════════════════════════════════════════════════
 
 const REFRESH_MS = 20000
@@ -233,6 +240,67 @@ export default function CallQueueArea() {
   const pendingCount = pending.length
   const liveCount = pendingCount + inProgress.length
 
+  // ── PENDING ACTIONS (owner live-review item 2) ────────────────────────────
+  // Same computation as the Home dashboard's «إجراءات معلقة» stat, exploded
+  // into actionable per-student rows: an open session contributes its
+  // UNRECORDED students, a scheduled-but-not-started session contributes ALL
+  // its students, a completed session contributes nothing. This is what makes
+  // the Calls page and the dashboard count agree — an empty list next to a
+  // non-zero pending count was the reported bug.
+  const pendingActions = useMemo(() => {
+    const d = new Date()
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const weekday = d.getDay()
+    const coversToday = (l) => l?.session_date === today || (Array.isArray(l?.extra_dates) && l.extra_dates.includes(today))
+    // Groups scheduled today — same three sources the Home pipeline uses.
+    const names = []
+    const pushName = (n) => { if (n && !names.includes(n)) names.push(n) }
+    ;(ws.groupSchedule || []).forEach((r) => { if (Number(r.weekday) === weekday) pushName(r.group_name) })
+    Object.entries(ws.groupMeta || {}).forEach(([g, m]) => { if (m && m.day !== undefined && m.day !== '' && Number(m.day) === weekday) pushName(g) })
+    ;(ws.lessonSessions || []).forEach((l) => { if (coversToday(l)) pushName(l.group_name) })
+    // Attendance rows per today's lesson (latest wins) — same cache the
+    // dashboard reads, so both counts move together in realtime.
+    const out = []
+    for (const groupName of names) {
+      const lesson = (ws.lessonSessions || []).find((l) => l.group_name === groupName && coversToday(l))
+      if (lesson?.status === 'completed') continue
+      const groupStudents = (ws.students || []).filter((s) => studentInGroup(s, groupName))
+      if (!groupStudents.length) continue
+      const byStudent = {}
+      if (lesson) {
+        ;(ws.allAttendance || []).forEach((r) => { if (r.lesson_session_id === lesson.id && !byStudent[r.student_id]) byStudent[r.student_id] = r })
+      }
+      const scheduledRow = (ws.groupSchedule || []).find((g) => g.group_name === groupName && Number(g.weekday) === weekday)
+      const time = scheduledRow?.lesson_time || ws.groupMeta?.[groupName]?.time || ''
+      for (const s of groupStudents) {
+        const att = byStudent[s.id]?.status || 'لم يرصد'
+        if (att === 'حاضر' || att === 'غائب') continue
+        out.push({
+          student: s,
+          groupName,
+          lessonId: lesson?.id || null,
+          phone: resolveContactPhone(s)?.phone || '',
+          contactKind: resolveContactPhone(s)?.kind || 'auto',
+          reason: lesson
+            ? (isArabic ? 'حضوره لم يُرصد في حصة اليوم — سجل حضوره أو اتصل للاستئناس' : 'Attendance not recorded in today’s session — mark it or call')
+            : (isArabic ? `حصة ${groupName} لسه متبدأتش${time ? ` — موعدها ${String(time).slice(0, 5)}` : ''} — الحضور لسه مترصدش` : `Today’s ${groupName} session hasn’t started yet — attendance still unrecorded`),
+        })
+      }
+    }
+    return out
+  }, [ws.groupSchedule, ws.groupMeta, ws.lessonSessions, ws.allAttendance, ws.students, isArabic])
+
+  const enqueuePending = async (row) => {
+    setBusy('pending-' + row.student.id)
+    try {
+      // enqueueCalls reports duplicates/no-phone with its own toast — here we
+      // only refresh the queue view so the new row appears immediately.
+      const res = await ws.enqueueCalls([row.student], { prefer: 'auto' })
+      if (res?.ok) refresh()
+    } finally { setBusy('') }
+  }
+
+
   const nameOf = (uid) => {
     if (!uid) return ''
     if (uid === myUid) return isArabic ? 'أنت' : 'You'
@@ -283,15 +351,93 @@ export default function CallQueueArea() {
     )
   }
 
+  // PENDING ACTIONS section — computed from workspace state only (no
+  // call_queue dependency), so it renders even when the migration probe
+  // failed. Rows: student, phone (اتصال + واتساب), reason, and the two
+  // follow-up actions: open the session, or add to the server queue.
+  const pendingSection = (
+    <div className="glass-card mb-4 p-4" data-tour="pending-actions">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h2 className="m-0 text-[.9rem] font-black">
+          {isArabic ? `إجراءات معلقة (${pendingActions.length}) — نفس عدّ الرئيسية` : `Pending actions (${pendingActions.length}) — matches Home`}
+        </h2>
+        {pendingActions.length > 0 && (
+          <button
+            className="btn-gold !min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold"
+            disabled={Boolean(busy)}
+            onClick={async () => { setBusy('pending-all'); try { const res = await ws.enqueueCalls(pendingActions.filter((r) => r.phone).map((r) => r.student), { prefer: 'auto' }); if (res?.ok) refresh() } finally { setBusy('') } }}
+            title={isArabic ? 'إضافة كل الإجراءات دي لقائمة الاتصال بالترتيب' : 'Add all of these to the calling queue in order'}
+          >
+            <Icon name="user-plus" size={13} style={{ marginInlineEnd: 4, verticalAlign: '-0.15em' }} />{isArabic ? 'إضافة الكل للقائمة' : 'Add all to queue'}
+          </button>
+        )}
+      </div>
+      <p className="text-[.72rem] text-fg-muted mt-0 mb-3">
+        {isArabic
+          ? 'اللي بتعدادهم الرئيسية كإجراءات معلقة — نفس القايمة هنا بإجراءات: اتصال، واتساب، فتح الحصة، أو إضافتهم لقائمة الاتصال.'
+          : 'The same actions Home counts as pending — here each one is callable, messageable, or addable to the queue.'}
+      </p>
+      {pendingActions.length === 0 ? (
+        <p className="m-0 text-[.8rem] text-fg-muted">{isArabic ? 'مفيش إجراءات معلقة النهارده ✓' : 'No pending actions today ✓'}</p>
+      ) : (
+        <div className="grid gap-2">
+          {pendingActions.map((row) => (
+            <div key={row.student.id} className="nk-row !flex-wrap items-start">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <b className="truncate" style={{ color: 'var(--fg)' }}>{row.student.name}</b>
+                  <span className="nk-pill nk-pill-neutral">{row.groupName}</span>
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[.72rem] text-fg-muted">
+                  {row.phone
+                    ? <a href={`tel:+${row.phone}`} dir="ltr" className="font-bold text-fg underline-offset-4 hover:underline">{formatWhatsAppPhone(row.phone)}</a>
+                    : <span>{isArabic ? 'بلا رقم متاح' : 'no phone'}</span>}
+                  {row.contactKind && row.contactKind !== 'auto' && <span className="nk-pill nk-pill-neutral">{contactKindLabel(row.contactKind, isArabic)}</span>}
+                  <span className="truncate max-w-[320px]" title={row.reason}>· {row.reason}</span>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {row.phone && (
+                  <>
+                    <a href={`tel:+${row.phone}`} className="btn-navy !min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold">
+                      <Icon name="phone" size={13} style={{ marginInlineEnd: 4, verticalAlign: '-0.15em' }} />{isArabic ? 'اتصال' : 'Call'}
+                    </a>
+                    <a href={buildWhatsAppUrl(row.phone, '')} target="_blank" rel="noreferrer" className="btn-ghost !min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold">
+                      <Icon name="message-circle" size={13} />{isArabic ? 'واتساب' : 'WhatsApp'}
+                    </a>
+                  </>
+                )}
+                {row.lessonId && (
+                  <button className="btn-ghost !min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold" onClick={() => ui.openSession({ groupId: row.groupName })}>
+                    {isArabic ? 'افتح الحصة' : 'Open session'}
+                  </button>
+                )}
+                <button
+                  className="btn-gold !min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold"
+                  disabled={Boolean(busy)}
+                  onClick={() => enqueuePending(row)}
+                  title={isArabic ? 'إضافته لقائمة الاتصال المحفوظة على السيرفر' : 'Add to the server-side calling queue'}
+                >
+                  {busy === 'pending-' + row.student.id ? '⏳' : <><Icon name="plus" size={13} style={{ marginInlineEnd: 4, verticalAlign: '-0.15em' }} />{isArabic ? 'للقائمة' : 'Queue'}</>}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+
   if (!ws.callQueueEnabled) {
     return (
-      <div className="p-4">
+      <div className="p-4 pb-24 lg:pb-8">
+        {pendingSection}
         <div className="nk-notice" style={{ background: 'var(--warn-bg, rgba(245,158,11,.12))', borderColor: 'var(--warn-border, rgba(245,158,11,.35))', color: 'var(--warn-strong, #b45309)' }}>
-          <b>{isArabic ? 'قائمة الاتصال مش متاحة بعد' : 'Calling queue is not available yet'}</b>
+          <b>{isArabic ? 'قائمة الاتصال المحفوظة مش متاحة بعد' : 'Server-side calling queue is not available yet'}</b>
           <p className="m-0 mt-1 text-[.8rem] leading-6">
             {isArabic
-              ? 'لازم تشغيل migration 068 في Supabase (SQL Editor) الأول — بعدها الصفحة تشتغل تلقائيًا من غير أي خطوة تانية.'
-              : 'Run migration 068 in the Supabase SQL Editor first — this page lights up automatically afterwards.'}
+              ? 'لازم تشغيل migration 068 في Supabase (SQL Editor) الأول — بعدها القايمة المحفوظة تشتغل تلقائيًا من غير أي خطوة تانية. الإجراءات المعلقة فوق شغالة عادي.'
+              : 'Run migration 068 in the Supabase SQL Editor first — the saved queue lights up automatically afterwards. The pending actions above work regardless.'}
           </p>
         </div>
       </div>
@@ -317,6 +463,9 @@ export default function CallQueueArea() {
           {resumedNotice}
         </div>
       )}
+
+      {/* PENDING ACTIONS — the dashboard's «إجراءات معلقة» as actionable rows */}
+      {pendingSection}
 
       {/* Active call panel — the ONLY place a call can be marked completed */}
       {active && (
