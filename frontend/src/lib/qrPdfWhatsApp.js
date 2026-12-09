@@ -321,6 +321,38 @@ export async function getStudentPortalLink(studentId) {
 }
 
 /**
+ * OWNER LIVE-REVIEW (item 8) — EVERY parent WhatsApp message carries the
+ * portal link, built from THAT student's own record:
+ *   • each recipient gets their own token → a link that is never reused
+ *     across recipients (tokens are per-student, created/read per student id);
+ *   • the link is OMITTED entirely when the recipient-to-student mapping is
+ *     unresolved — a queue item without a student row (admin receipts) or a
+ *     student whose token could not be resolved sends without a link, and
+ *     never with someone else's;
+ *   • items that already embed a secure /qr/ link (the QR-link queue,
+ *     pre-composed messages) pass through untouched.
+ * Token failures are per-item: one bad token never blocks the batch.
+ */
+export async function attachPortalLinksToQueueItems(items) {
+  const list = Array.isArray(items) ? items : []
+  const needsLink = (it) => Boolean(
+    it && it.student?.id && !it.qrUrl
+    && !(typeof it.message === 'string' && it.message.includes('/qr/')),
+  )
+  const targets = list.filter(needsLink)
+  if (!targets.length) return list
+  const tokens = await Promise.all(targets.map((it) => getOrCreateStudentToken(it.student.id).catch(() => null)))
+  let i = 0
+  return list.map((it) => {
+    if (!needsLink(it)) return it
+    const token = tokens[i++] || null
+    if (!token) return it // mapping unresolved → sends WITHOUT any portal link
+    const link = buildStudentQRLink(token)
+    return { ...it, message: `${String(it.message || '').trimEnd()}\nبوابة متابعة الطالب: ${link}` }
+  })
+}
+
+/**
  * Generate a QR code data URL encoding the student's unique QR page URL.
  * @param {string} qrUrl - The full URL to encode (e.g. https://.../qr/TOKEN)
  */

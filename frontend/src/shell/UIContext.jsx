@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { CK, saveCheckpoint, loadCheckpoint, clearCheckpoint, reconcileQueueState } from '../lib/checkpoints'
+import { attachPortalLinksToQueueItems } from '../lib/qrPdfWhatsApp'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // UIContext — pure UI state of the new shell (rule 35: UI state ≠ server state).
@@ -296,8 +297,21 @@ export function UIProvider({ teacherId, children }) {
     setConfirmState({ message, ...opts, resolve })
   }), [])
 
-  const startQueue = useCallback((items) => {
-    const next = { open: true, items, index: 0, status: items.map(() => 'pending') }
+  // OWNER LIVE-REVIEW (item 8): every parent WhatsApp message carries that
+  // student's OWN portal link. startQueue is the single choke point every
+  // batch send flows through (session reports, weekly/exam studio, welcome,
+  // custom messages, bulk flows), so the per-student link attachment lives
+  // here: each recipient gets a link built from their own record, links are
+  // never reused across recipients, and messages whose recipient mapping is
+  // unresolved (no student row / token unavailable) send WITHOUT a link.
+  // QR-link items already embed the secure link and pass through untouched.
+  // The queue stays fully manual — nothing sends by itself (item 10).
+  const startQueue = useCallback(async (items) => {
+    let enriched = Array.isArray(items) ? items : []
+    try {
+      enriched = await attachPortalLinksToQueueItems(enriched)
+    } catch { /* offline/token hiccup → send the messages as they were built */ }
+    const next = { open: true, items: enriched, index: 0, status: enriched.map(() => 'pending') }
     persistQueue(next)
   }, [persistQueue])
 
