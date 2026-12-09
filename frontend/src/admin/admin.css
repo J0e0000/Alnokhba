@@ -39,6 +39,42 @@
   --nka-session-shadow: 0 10px 24px rgba(20, 45, 98, .16);
 }
 
+/* ── Part 6 — dark mode ────────────────────────────────────────────────────
+   The .nka system shipped light-only; with html.dark on (ThemeContext →
+   index.css tokens) the rail/topbar/bottom-nav kept white surfaces next to
+   a dark app. These token overrides recolor the whole system — every rule
+   consumes var(), so no component rules change. Palette mirrors index.css
+   html.dark (#12213C surfaces / #e9eef8 ink; gold stays C9A24B — 7.25:1).
+   --nka-cream stays light ON PURPOSE: it backs the navy logo-mark tile. */
+html.dark {
+  --nka-navy: #24406E;
+  --nka-navy-deep: #12213C;
+  --nka-ink: #e9eef8;
+  --nka-muted: #aab6cd;
+  --nka-faint: #7f8db0;
+  --nka-gold: #C9A24B;
+  --nka-gold-ink: #E3C379;
+  --nka-gold-soft: rgba(201, 162, 75, 0.13);
+  --nka-card: #12213C;
+  --nka-line: #2C3B58;
+  --nka-line-soft: #22304C;
+  --nka-notice-bg: rgba(201, 162, 75, 0.12);
+  --nka-notice-line: rgba(201, 162, 75, 0.35);
+  --nka-notice-text: #E3C379;
+  --nka-ok: #4CC49A;
+  --nka-ok-bg: rgba(15, 127, 95, 0.22);
+  --nka-warn: #E5B45C;
+  --nka-warn-bg: rgba(138, 90, 16, 0.22);
+  --nka-danger: #F08A96;
+  --nka-danger-bg: rgba(168, 50, 63, 0.24);
+  --nka-soon: #9FB4DD;
+  --nka-soon-bg: rgba(59, 79, 122, 0.35);
+  --nka-session-shadow: 0 10px 24px rgba(2, 6, 16, 0.5);
+}
+html.dark .nka-topbar { background: linear-gradient(#12213C 72%, rgba(18, 33, 60, 0)); }
+html.dark .nka-table tbody tr:hover { background: rgba(201, 162, 75, 0.08); }
+html.dark .nka-skel { background: #22304C; }
+
 .nka {
   color: var(--nka-ink);
   font-size: 14px;

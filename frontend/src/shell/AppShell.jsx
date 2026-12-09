@@ -510,7 +510,7 @@ export default function AppShell({ onOpenAdmin }) {
         >
           <div
             className="nka"
-            style={{ background: '#fff', borderRadius: '18px 18px 0 0', width: '100%', maxWidth: 430, padding: '10px 18px 26px' }}
+            style={{ background: 'var(--nka-card)', borderRadius: '18px 18px 0 0', width: '100%', maxWidth: 430, padding: '10px 18px 26px' }}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
