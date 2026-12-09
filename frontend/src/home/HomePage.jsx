@@ -5,6 +5,7 @@ import { useUI } from '../shell/UIContext'
 import { useLanguage } from '../context/LanguageContext'
 import { SkeletonList } from '../components/Skeleton'
 import { studentInGroup } from '../lib/helpers'
+import { sessionDisplayState } from '../lib/sessionWindow'
 import DayTimeline from '../components/DayTimeline'
 import useContextMenu from '../hooks/useContextMenu'
 
@@ -100,6 +101,18 @@ export default function HomePage() {
       let status = 'not_started'
       if (lesson?.status === 'open') status = 'in_progress'
       else if (lesson?.status === 'completed') status = 'completed'
+      // OWNER RULE (live-review A1): the DISPLAY state comes from the
+      // scheduled window — «جارية الآن» only inside it, «قادمة» before it,
+      // «انتهت» after it. The DB `status` keeps driving sorting, the CTA and
+      // the pending stats; this `displayState` drives only what the teacher
+      // reads on the card.
+      const displayState = sessionDisplayState({
+        lesson,
+        sessionDate: selectedDay,
+        groupName,
+        scheduledTime: scheduled?.lesson_time || meta.time || null,
+        now: new Date(),
+      })
       const time = scheduled?.lesson_time || meta.time || lesson?.started_at?.slice(11, 16)
       const marked = counts.present + counts.absent
       return {
@@ -108,6 +121,7 @@ export default function HomePage() {
         time,
         studentCount: groupStudents.length,
         status,
+        displayState,
         counts,
         marked,
         lessonId: lesson?.id || null,
@@ -155,9 +169,14 @@ export default function HomePage() {
     return { exam, graded, pool }
   }), [standaloneExams, standaloneScores, students])
 
-  const statusPill = (status) => {
-    if (status === 'in_progress') return <span className="nk-pill nk-pill-live">● {ar ? 'جارية الآن' : 'In progress'}</span>
-    if (status === 'completed') return <span className="nk-pill nk-pill-done">✓ {ar ? 'منتهية' : 'Completed'}</span>
+  // Pill text follows the SCHEDULED-window display state (owner rule A1),
+  // not the raw DB status: a pre-opened 06:00 card reads «قادمة», not
+  // «جارية الآن». Colors mirror the same three visual states as before.
+  const statusPill = (displayState) => {
+    if (displayState === 'live') return <span className="nk-pill nk-pill-live">● {ar ? 'جارية الآن' : 'In progress'}</span>
+    if (displayState === 'ended') return <span className="nk-pill nk-pill-done">✓ {ar ? 'انتهت' : 'Ended'}</span>
+    if (displayState === 'completed') return <span className="nk-pill nk-pill-done">✓ {ar ? 'منتهية' : 'Completed'}</span>
+    if (displayState === 'upcoming') return <span className="nk-pill nk-pill-pending">○ {ar ? 'قادمة' : 'Upcoming'}</span>
     return <span className="nk-pill nk-pill-pending">○ {ar ? 'لم تبدأ' : 'Not started'}</span>
   }
 
@@ -184,7 +203,7 @@ export default function HomePage() {
   const sessionMenuItems = (s) => {
     const items = [{
       icon: '▶',
-      label: ar ? (s.status === 'in_progress' ? 'متابعة الحصة' : 'فتح الحصة') : 'Open session',
+      label: ar ? (s.displayState === 'live' ? 'متابعة الحصة' : 'فتح الحصة') : 'Open session',
       disabled: !(dayIsToday || s.lessonId),
       onClick: () => openDaySession(s),
     }]
@@ -319,7 +338,7 @@ export default function HomePage() {
                   <span className="min-w-0">
                     {isNext && (
                       <span className="nk-next-badge mb-1.5">
-                        {s.status === 'in_progress'
+                        {s.displayState === 'live'
                           ? (ar ? '▶ أكمل هذه الحصة الآن' : '▶ Continue this session now')
                           : (ar ? 'الحصة القادمة' : 'Next session')}
                       </span>
@@ -342,15 +361,15 @@ export default function HomePage() {
                       <Icon name="calendar" size={15} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em' }} />{ar ? 'مواعيد' : 'Dates'}: {s.lesson.extra_dates.length + 1}
                     </span>
                   )}
-                  {statusPill(s.status)}
+                  {statusPill(s.displayState)}
                   <span className="text-[.66rem] font-extrabold" style={{ color: 'var(--brand-gold)' }}>
                     {noLessonPast
                       ? (ar ? 'لا حصة' : 'No session')
-                      : s.status === 'not_started'
-                        ? (ar ? 'فتح الحصة ←' : 'Open →')
-                        : s.status === 'in_progress'
+                      : s.displayState === 'completed'
+                        ? (ar ? (dayIsToday ? 'عرض ←' : 'مراجعة ←') : (dayIsToday ? 'View →' : 'Review →'))
+                        : s.displayState === 'live'
                           ? (ar ? 'متابعة ←' : 'Resume →')
-                          : (ar ? (dayIsToday ? 'عرض ←' : 'مراجعة ←') : (dayIsToday ? 'View →' : 'Review →'))}
+                          : (ar ? 'فتح الحصة ←' : 'Open →')}
                   </span>
                 </span>
               </button>

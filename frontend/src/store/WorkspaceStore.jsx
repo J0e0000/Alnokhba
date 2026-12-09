@@ -9,6 +9,7 @@ import { pushAction, undoLast, redoLast, undoById, getRedoCount } from '../lib/u
 import { addToQueue, syncQueue } from '../lib/offlineQueue'
 import { pingPortalRefresh, disposeOtherPortalRefreshSenders } from '../lib/portalRealtime'
 import { generateStudentCode, checkAcademicWarning, normalizeGradeScale, studentAllGroups, studentInGroup, resolveContactPhone } from '../lib/helpers'
+import { autoCloseDeadlineFor } from '../lib/sessionWindow'
 import { markRender } from '../lib/devPerf'
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -135,6 +136,7 @@ export function WorkspaceProvider({ children }) {
   // render-scoped variable (refs are synced during every render).
   const studentsRef = useRef(students); studentsRef.current = students
   const lessonSessionsRef = useRef(lessonSessions); lessonSessionsRef.current = lessonSessions
+  const groupScheduleRef = useRef(groupSchedule); groupScheduleRef.current = groupSchedule
   const allAttendanceRef = useRef(allAttendance); allAttendanceRef.current = allAttendance
   const lessonAttendanceRef = useRef(lessonAttendanceByStudent); lessonAttendanceRef.current = lessonAttendanceByStudent
   const savingIdsRef = useRef(savingIds); savingIdsRef.current = savingIds
@@ -490,6 +492,55 @@ export function WorkspaceProvider({ children }) {
   }, [showToast, effectiveTeacherId, runAutoArchiveCheck])
 
   useEffect(() => { loadAll() }, [loadAll])
+
+  // ═══ AUTO-CLOSE FORGOTTEN SESSIONS (owner live-review item 17) ═══
+  // A session left running closes ITSELF AUTO_CLOSE_GRACE_HOURS after its
+  // SCHEDULED end, so a forgotten session can never stay «جارية الآن»
+  // forever. The close is QUIET BY DESIGN: status flips to 'completed' and
+  // attendance is kept exactly as it was — it never runs finishLesson's
+  // notify path, so nothing is sent to parents. Per-lesson idempotence is
+  // guaranteed by the `.eq('status', 'open')` guard (whoever closes first
+  // wins; the loser updates 0 rows).
+  const sweepAutoCloseRef = useRef(false)
+  const sweepAutoCloseLessons = useCallback(async () => {
+    if (sweepAutoCloseRef.current) return
+    const sessions = lessonSessionsRef.current || []
+    const open = sessions.filter((l) => l?.status === 'open')
+    if (!open.length) return
+    sweepAutoCloseRef.current = true
+    try {
+      const now = Date.now()
+      for (const lesson of open) {
+        const deadline = autoCloseDeadlineFor(lesson, groupScheduleRef.current, settingsRef.current?.group_meta || {})
+        if (!deadline || now < deadline.getTime()) continue
+        const endedAt = new Date().toISOString()
+        const { error, count } = await supabase
+          .from('lesson_sessions')
+          .update({ status: 'completed', ended_at: endedAt, updated_at: endedAt })
+          .eq('id', lesson.id)
+          .eq('status', 'open')
+          .select('id', { count: 'exact' })
+        if (error) { console.warn('[auto-close] failed for', lesson.id, error.message); continue }
+        if ((count || 0) > 0) {
+          setLessonSessions((prev) => prev.map((l) => (l.id === lesson.id && l.status === 'open' ? { ...l, status: 'completed', ended_at: endedAt, updated_at: endedAt } : l)))
+        }
+      }
+    } finally { sweepAutoCloseRef.current = false }
+  }, [])
+
+  // Sweep on data arrival, on a slow interval, and on tab return — no
+  // background churn while hidden (same visibility rule as the rest of the
+  // low-wake surfaces).
+  useEffect(() => {
+    if (!effectiveTeacherId) return
+    sweepAutoCloseLessons()
+    const tick = () => { if (document.visibilityState === 'visible') sweepAutoCloseLessons() }
+    const onVis = () => { if (document.visibilityState === 'visible') sweepAutoCloseLessons() }
+    const timer = window.setInterval(tick, 10 * 60 * 1000)
+    document.addEventListener('visibilitychange', onVis)
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVis) }
+  }, [effectiveTeacherId, lessonSessions, sweepAutoCloseLessons])
+
 
   // PERF (performance round): exam writes used to trigger loadAll() — a full
   // 6-table refetch (students + ALL exam scores + 5,000 attendance + 500

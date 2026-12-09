@@ -10,6 +10,7 @@ import ExamsTab from './tabs/ExamsTab'
 import ReviewTab from './tabs/ReviewTab'
 import ReportTab from './tabs/ReportTab'
 import { gradeLabel } from '../lib/helpers'
+import { sessionDisplayState } from '../lib/sessionWindow'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SESSION WORKSPACE — the core experience (rules 5–14).
@@ -103,6 +104,17 @@ export default function SessionWorkspace({ params }) {
   const lesson = ws.activeLesson
   const lessonOpen = lesson?.status === 'open'
   const lessonCompleted = lesson?.status === 'completed'
+  // OWNER RULE (live-review A1): the header labels follow the SCHEDULED
+  // window — «جارية الآن» only inside it, «قادمة» before it, «انتهت» after
+  // it. Editing behavior still keys off `lessonOpen` (the DB status), so a
+  // session displaying «انتهت» stays editable until the quiet auto-close.
+  const displayState = sessionDisplayState({
+    lesson,
+    sessionDate: lesson?.session_date || params?.date || null,
+    groupName: groupId,
+    scheduleRows: ws.groupSchedule,
+    groupMeta: ws.groupMeta,
+  })
 
   const counts = ws.countsForLesson(groupId)
   const groupStudents = ws.sessionStudentsFor(groupId)
@@ -233,8 +245,8 @@ export default function SessionWorkspace({ params }) {
           <span className="nk-focus-head__status">
             {savingNow && <small className="nk-focus-head__save">… {isArabic ? 'جاري الحفظ' : 'Saving'}</small>}
             {!savingNow && <small className="nk-focus-head__save nk-focus-head__save--ok">✓ {isArabic ? 'محفوظ' : 'Saved'}</small>}
-            <span className={`nk-pill ${lessonOpen ? 'nk-pill-live' : lessonCompleted ? 'nk-pill-done' : 'nk-pill-pending'}`}>
-              {lessonOpen ? '●' : lessonCompleted ? '✓' : '○'}
+            <span className={`nk-pill ${displayState === 'live' ? 'nk-pill-live' : (displayState === 'ended' || displayState === 'completed') ? 'nk-pill-done' : 'nk-pill-pending'}`}>
+              {displayState === 'live' ? '●' : (displayState === 'ended' || lessonCompleted) ? '✓' : '○'}
             </span>
           </span>
         </div>
@@ -257,11 +269,19 @@ export default function SessionWorkspace({ params }) {
             <h2 className="text-[1.15rem] sm:text-[1.3rem] font-black m-0 leading-snug break-words">{groupId}</h2>
             <p className="nk-ws-muted text-[.72rem] mt-1 mb-0">
               {lesson?.stage ? `${gradeLabel(lesson.stage, isArabic)} · ` : ''}{timeLabel ? `${timeLabel} · ` : ''}
-              {lessonOpen ? (isArabic ? 'جارية الآن · الحصة الحالية' : 'In progress') : lessonCompleted ? (isArabic ? 'منتهية · محفوظة في السجل' : 'Completed & logged') : (isArabic ? 'لم تبدأ' : 'Not started')}
+              {displayState === 'live' ? (isArabic ? 'جارية الآن · الحصة الحالية' : 'In progress')
+                : displayState === 'upcoming' ? (isArabic ? `قادمة · موعدها ${timeLabel || ''}` : `Upcoming · ${timeLabel || ''}`)
+                  : displayState === 'ended' ? (isArabic ? 'انتهت' : 'Ended')
+                    : lessonCompleted ? (isArabic ? 'منتهية · محفوظة في السجل' : 'Completed & logged')
+                      : (isArabic ? 'لم تبدأ' : 'Not started')}
             </p>
           </div>
-          <span className={`nk-pill ${lessonOpen ? 'nk-pill-live' : lessonCompleted ? 'nk-pill-done' : 'nk-pill-pending'}`}>
-            {lessonOpen ? `● ${isArabic ? 'جارية الآن' : 'In progress'}` : lessonCompleted ? `✓ ${isArabic ? 'منتهية' : 'Completed'}` : `○ ${isArabic ? 'لم تبدأ' : 'Not started'}`}
+          <span className={`nk-pill ${displayState === 'live' ? 'nk-pill-live' : (displayState === 'ended' || displayState === 'completed') ? 'nk-pill-done' : 'nk-pill-pending'}`}>
+            {displayState === 'live' ? `● ${isArabic ? 'جارية الآن' : 'In progress'}`
+              : displayState === 'upcoming' ? `○ ${isArabic ? 'قادمة' : 'Upcoming'}`
+                : displayState === 'ended' ? `✓ ${isArabic ? 'انتهت' : 'Ended'}`
+                  : lessonCompleted ? `✓ ${isArabic ? 'منتهية' : 'Completed'}`
+                    : `○ ${isArabic ? 'لم تبدأ' : 'Not started'}`}
           </span>
         </div>
         {lessonCompleted && (
