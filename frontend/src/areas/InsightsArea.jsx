@@ -62,9 +62,9 @@ function formatWhen(isoStr) {
   if (!isoStr) return ''
   const d = new Date(isoStr)
   if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })
+  return d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })
     + ' — '
-    + d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })
+    + d.toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
 }
 
 function openShape(list) {

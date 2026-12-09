@@ -4,6 +4,7 @@ import { useUI } from '../shell/UIContext'
 import { useLanguage } from '../context/LanguageContext'
 import { ACalendar, AChevronL } from '../admin/icons'
 import { sessionDisplayState } from '../lib/sessionWindow'
+import { formatLessonTime } from '../lib/helpers'
 import '../admin/admin.css'
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -15,7 +16,8 @@ import '../admin/admin.css'
 
 const WEEKDAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
 
-const fmtTime = (t) => {
+const fmtTime = (t) => formatLessonTime(t, true) || ''
+const _oldFmtTime = (t) => {
   if (!t) return ''
   const [h, m] = String(t).split(':').map(Number)
   if (Number.isNaN(h)) return String(t)

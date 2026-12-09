@@ -282,7 +282,7 @@ export default function CallQueueArea() {
           phone: resolveContactPhone(s)?.phone || '',
           contactKind: resolveContactPhone(s)?.kind || 'auto',
           reason: lesson
-            ? (isArabic ? 'حضوره لم يُرصد في حصة اليوم — سجل حضوره أو اتصل للاستئناس' : 'Attendance not recorded in today’s session — mark it or call')
+            ? (isArabic ? 'لم يُسجَّل حضوره في حصة اليوم — سجّل حضوره أو اتصل للاطمئنان' : 'Attendance not recorded in today’s session — mark it or call')
             : (isArabic ? `حصة ${groupName} لسه متبدأتش${time ? ` — موعدها ${String(time).slice(0, 5)}` : ''} — الحضور لسه مترصدش` : `Today’s ${groupName} session hasn’t started yet — attendance still unrecorded`),
         })
       }
@@ -359,7 +359,7 @@ export default function CallQueueArea() {
     <div className="glass-card mb-4 p-4" data-tour="pending-actions">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <h2 className="m-0 text-[.9rem] font-black">
-          {isArabic ? `إجراءات معلقة (${pendingActions.length}) — نفس عدّ الرئيسية` : `Pending actions (${pendingActions.length}) — matches Home`}
+          {isArabic ? `الإجراءات المعلقة (${pendingActions.length}) — نفس العدد الظاهر في «نظرة عامة».` : `Pending actions (${pendingActions.length}) — the same number shown in Overview.`}
         </h2>
         {pendingActions.length > 0 && (
           <button
@@ -374,8 +374,8 @@ export default function CallQueueArea() {
       </div>
       <p className="text-[.72rem] text-fg-muted mt-0 mb-3">
         {isArabic
-          ? 'اللي بتعدادهم الرئيسية كإجراءات معلقة — نفس القايمة هنا بإجراءات: اتصال، واتساب، فتح الحصة، أو إضافتهم لقائمة الاتصال.'
-          : 'The same actions Home counts as pending — here each one is callable, messageable, or addable to the queue.'}
+          ? 'هي نفس الإجراءات المعلقة. من هنا تقدر تتصل أو تبعت واتساب أو تفتح الحصة.'
+          : 'The same actions Overview counts as pending — here each one is callable, messageable, or addable to the queue.'}
       </p>
       {pendingActions.length === 0 ? (
         <p className="m-0 text-[.8rem] text-fg-muted">{isArabic ? 'مفيش إجراءات معلقة النهارده ✓' : 'No pending actions today ✓'}</p>
@@ -391,7 +391,7 @@ export default function CallQueueArea() {
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[.72rem] text-fg-muted">
                   {row.phone
                     ? <a href={`tel:+${row.phone}`} dir="ltr" className="font-bold text-fg underline-offset-4 hover:underline">{formatWhatsAppPhone(row.phone)}</a>
-                    : <span>{isArabic ? 'بلا رقم متاح' : 'no phone'}</span>}
+                    : <span>{isArabic ? 'لا يوجد رقم' : 'no phone'}</span>}
                   {row.contactKind && row.contactKind !== 'auto' && <span className="nk-pill nk-pill-neutral">{contactKindLabel(row.contactKind, isArabic)}</span>}
                   <span className="truncate max-w-[320px]" title={row.reason}>· {row.reason}</span>
                 </div>
@@ -447,7 +447,7 @@ export default function CallQueueArea() {
   return (
     <div className="p-4 pb-24 lg:pb-8">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h1 className="text-lg font-black m-0">{isArabic ? 'قائمة الاتصال' : 'Calling queue'}</h1>
+        <h1 className="text-lg font-black m-0">{isArabic ? 'المكالمات' : 'Calls'}</h1>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost rounded-xl px-3 py-2 text-[.75rem] font-extrabold" onClick={refresh} title={isArabic ? 'تحديث' : 'Refresh'}>
             <Icon name="refresh-cw" size={14} style={{ verticalAlign: '-0.15em' }} /> {isArabic ? 'تحديث' : 'Refresh'}
@@ -551,7 +551,7 @@ export default function CallQueueArea() {
                   })}
                 />
                 <span className="min-w-0 flex-1 truncate text-[.8rem] font-bold">{s.name}</span>
-                <span className="text-[.68rem] text-fg-muted" dir="ltr">{formatWhatsAppPhone(s.phone || s.parent_phone) || (isArabic ? 'بلا رقم' : 'no phone')}</span>
+                <span className="text-[.68rem] text-fg-muted" dir="ltr">{formatWhatsAppPhone(s.phone || s.parent_phone) || (isArabic ? 'لا يوجد رقم' : 'no phone')}</span>
               </label>
             ))}
             {!pickerCandidates.length && <p className="m-0 text-[.75rem] text-fg-muted">{isArabic ? 'مفيش نتايج' : 'No matches'}</p>}
@@ -567,7 +567,7 @@ export default function CallQueueArea() {
 
       {/* Filters */}
       <div className="nk-att-chips mb-3">
-        {[['live', isArabic ? `القائمة الحية (${liveCount})` : `Live (${liveCount})`], ['done', isArabic ? `المكتمل (${done.length})` : `Finished (${done.length})`]].map(([key, label]) => (
+        {[['live', isArabic ? `القائمة الحالية (${liveCount})` : `Current (${liveCount})`], ['done', isArabic ? `المكتمل (${done.length})` : `Finished (${done.length})`]].map(([key, label]) => (
           <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key} className={filter === key ? 'nk-att-chip nk-att-chip--on' : 'nk-att-chip'}>
             {label}
           </button>
@@ -587,7 +587,7 @@ export default function CallQueueArea() {
           <h2 className="mb-2 mt-4 text-[.78rem] font-black text-fg-muted">{isArabic ? `في الانتظار (${pendingCount}) — بالترتيب` : `Pending (${pendingCount}) — in order`}</h2>
           {pending.length
             ? <div className="grid gap-2">{pending.map((r) => <RowCard key={r.id} row={r} />)}</div>
-            : <p className="text-[.8rem] text-fg-muted">{isArabic ? 'القائمة فاضية — ضيف طلاب وابدأ.' : 'Queue is empty — add students and start.'}</p>}
+            : <p className="text-[.8rem] text-fg-muted">{isArabic ? 'القائمة فاضية. أضف طلاب وابدأ.' : 'The list is empty. Add students and start.'}</p>}
         </>
       ) : (
         <>

@@ -83,7 +83,7 @@ export function printExamReport({ exam, rows, stats, isArabic = true }) {
   if (!exam) return
   const graded = (rows || []).filter((r) => r.score != null)
   const scale = Array.isArray(exam.grade_scale) ? exam.grade_scale : []
-  const today = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  const today = new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
 
   const roster = (rows || []).map((r, i) => [
     String(i + 1),

@@ -40,14 +40,14 @@ const HW_APPLICABLE = new Set(['مكتمل', 'تم', 'ناقص', 'لم يتم'])
 /** الأحد 22 سبتمبر (session-report style date). */
 export function arabicDay(d) {
   try {
-    return new Date(d).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })
+    return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })
   } catch { return String(d || '') }
 }
 
 /** 22 سبتمبر 2026 (admin/record style date). */
 export function arabicDate(d) {
   try {
-    return new Date(d).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+    return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
   } catch { return String(d || '') }
 }
 

@@ -97,7 +97,7 @@ export default function HomeworkArea() {
 
   const fmtWhen = (ts) => {
     if (!ts) return ''
-    try { return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts)) } catch { return '' }
+    try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts)) } catch { return '' }
   }
 
   return (
@@ -105,20 +105,20 @@ export default function HomeworkArea() {
       <section className="nk-ws-head">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="nk-ws-muted text-[.62rem] font-black tracking-widest mb-1">HOMEWORK HUB</div>
+            <div className="nk-ws-muted text-[.62rem] font-black tracking-widest mb-1">{isArabic ? 'مركز الواجبات' : 'HOMEWORK HUB'}</div>
             <h2 className="text-[1.15rem] sm:text-[1.3rem] font-black m-0 leading-snug">
               {isArabic ? 'الواجبات التفاعلية' : 'Interactive Homework'}
             </h2>
             <p className="nk-ws-muted text-[.72rem] mt-1 mb-0">
               {isArabic
-                ? 'واجبات اختيار الإجابة تتحصح لوحدها على السيرفر — الطالب يحل من صفحة الواجبات المخصصة، التسليم مرة واحدة، والدرجة تتسجل في الحصة الجاية.'
+                ? 'واجبات اختيار الإجابة تتصحّح لوحدها على السيرفر — الطالب يحل من صفحة الواجبات المخصصة، التسليم مرة واحدة، والدرجة تتسجل في الحصة الجاية.'
                 : 'Auto-graded MCQ homework — students answer on the dedicated page, one submission each, grades flow into the next session.'}
             </p>
           </div>
           <div className="flex items-center gap-1.5">
-            <button className="btn-ghost rounded-lg px-2.5 py-1.5 text-[.68rem] font-extrabold" onClick={() => setTourOpen(true)} title={isArabic ? 'شرح سريع' : 'Quick tutorial'}>؟ {isArabic ? 'شرح' : 'Tour'}</button>
+            <button className="btn-ghost rounded-lg px-2.5 py-1.5 text-[.68rem] font-extrabold" onClick={() => setTourOpen(true)} title={isArabic ? 'شرح الصفحة' : 'Tour'}>{isArabic ? 'شرح الصفحة' : 'Tour'}</button>
             <button className="btn-navy rounded-xl px-4 py-2.5 text-[.78rem] font-extrabold cursor-pointer border-0" onClick={() => ui.openTask({ taskId: 'new' })} data-tour="hw-new">
-              ＋ {isArabic ? 'واجب جديد' : 'New homework'}
+              + {isArabic ? 'واجب جديد' : 'New homework'}
             </button>
           </div>
         </div>
@@ -128,7 +128,7 @@ export default function HomeworkArea() {
           <div className="nk-mini"><small>{isArabic ? 'الواجبات' : 'Homework'}</small><b>{stats.total}</b></div>
           <div className="nk-mini nk-mini--gold"><small>{isArabic ? 'منشورة الآن' : 'Published'}</small><b>{stats.published}</b></div>
           <div className="nk-mini nk-mini--ok"><small>{isArabic ? 'إجمالي التسليمات' : 'Submissions'}</small><b>{stats.subs}</b></div>
-          <div className="nk-mini nk-mini--info"><small>{isArabic ? 'المتوسط العام %' : 'Overall avg %'}</small><b>{stats.avg != null ? stats.avg : '—'}</b></div>
+          <div className="nk-mini nk-mini--info"><small>{isArabic ? 'المتوسط العام' : 'Overall average'}</small><b>{stats.avg != null ? `${stats.avg}%` : '—'}</b></div>
         </div>
 
         {/* ذكاء: تنبيهات قبل الحصة الجاية */}
@@ -136,8 +136,8 @@ export default function HomeworkArea() {
           <div className="nk-notice mt-3" role="status">
             <span className="text-[.72rem] font-bold">
               {isArabic
-                ? `أعلى واجب صعوبة: «${hardest.t.title}» — متوسط ${hardest.m.avg}% بس من ${hardest.m.solved} حلّوه. حطه في فريق التحليل قبل الحصة الجاية.`
-                : `Hardest homework: "${hardest.t.title}" — only ${hardest.m.avg}% average. Review it before the next session.`}
+                ? `أصعب واجب: «${hardest.t.title}». المتوسط ${hardest.m.avg}% (${hardest.m.solved === 1 ? 'طالب واحد فقط حلّه' : `${hardest.m.solved} طلاب حلّوه`}). راجعه في فريق التحليل قبل الحصة الجاية.`
+                : `Hardest homework: "${hardest.t.title}": ${hardest.m.avg}% average (${hardest.m.solved === 1 ? '1 student' : `${hardest.m.solved} students`}). Review it in Insights before the next session.`}
             </span>
           </div>
         )}
@@ -157,7 +157,7 @@ export default function HomeworkArea() {
         <div className="flex flex-wrap gap-2">
           {HOMEWORK_PRESETS.map((p) => (
             <button key={p.key} className="btn-ghost rounded-xl px-3.5 py-2 text-[.72rem] font-extrabold" onClick={() => newWithPreset(p)}>
-              {p.label}
+              {isArabic ? p.label : p.labelEn}
             </button>
           ))}
         </div>

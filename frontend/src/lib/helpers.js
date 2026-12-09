@@ -489,3 +489,23 @@ export function stageCategoryLabel(category, isArabic = true) {
   if (isArabic) return category
   return STAGE_CATEGORY_EN[category] || category
 }
+
+/**
+ * Part 4 (language audit): lesson times as «4:30 م» (AR) / "4:30 PM" (EN) —
+ * 12-hour, no seconds, Latin digits. Accepts "HH:MM", "HH:MM:SS" or an ISO
+ * stamp; returns '' for anything unparsable so callers can drop the segment.
+ */
+export function formatLessonTime(value, isArabic = true) {
+  if (!value) return ''
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)/.exec(String(value).trim())
+  let h, min
+  if (m) { h = Number(m[1]); min = Number(m[2]) }
+  else {
+    const d = new Date(value)
+    if (Number.isNaN(d.getTime())) return ''
+    h = d.getHours(); min = d.getMinutes()
+  }
+  const period = isArabic ? (h < 12 ? 'ص' : 'م') : (h < 12 ? 'AM' : 'PM')
+  const h12 = h % 12 === 0 ? 12 : h % 12
+  return `${h12}:${String(min).padStart(2, '0')} ${period}`
+}

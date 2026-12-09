@@ -22,7 +22,7 @@ const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-const AR_DATE_FMT = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })
+const AR_DATE_FMT = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })
 
 // ألوان التقديرات — بحُسب الدلالة (ممتاز أخضر، جيد أزرق، مقبول دهبي، ضعيف أحمر)
 const gradeColor = (name) => {
@@ -128,7 +128,7 @@ function ExamSetup({ onCreated, onCancel }) {
           → {isArabic ? 'الرئيسية' : 'Home'}
         </button>
         <div className="nk-ws-muted text-[.62rem] font-black tracking-widest mb-1">EXAM WORKSPACE</div>
-        <h2 className="text-[1.15rem] sm:text-[1.3rem] font-black m-0 leading-snug">{isArabic ? 'إنشاء امتحان منفصل' : 'Create standalone exam'}</h2>
+        <h2 className="text-[1.15rem] sm:text-[1.3rem] font-black m-0 leading-snug">{isArabic ? 'امتحان جديد' : 'New standalone exam'}</h2>
         <p className="nk-ws-muted text-[.72rem] mt-1 mb-0">
           {isArabic ? 'امتحان مستقل عن الحصص — اللي امتحن هو اللي حضر، والدرجات بتتحفظ فورًا.' : 'Independent from sessions — whoever took the exam is present; scores save instantly.'}
         </p>
@@ -190,7 +190,7 @@ function ExamSetup({ onCreated, onCancel }) {
                 ))}
                 <div className="flex items-center justify-between gap-2">
                   <button className="btn-ghost rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold" onClick={() => setSections([...sections, { name: '', max: '10' }])}>
-                    ＋ {isArabic ? 'قسم' : 'Add section'}
+                    + {isArabic ? 'قسم' : 'Add section'}
                   </button>
                   {sectionsTotal > 0 && <span className="nk-pill nk-pill-gold !text-[.66rem]">{isArabic ? 'النهائي' : 'Total'}: {sectionsTotal}</span>}
                 </div>
@@ -243,7 +243,7 @@ function GradeScaleEditor({ scale, setScale, maxScore, isArabic, compact }) {
           {isArabic ? 'سلم التقديرات' : 'Grade scale'}
         </span>
         <button className="btn-ghost rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold" onClick={addRow}>
-          ＋ {isArabic ? 'تقدير' : 'Add grade'}
+          + {isArabic ? 'تقدير' : 'Add grade'}
         </button>
       </div>
       {!compact && (
@@ -538,7 +538,7 @@ function ExamGrading({ exam }) {
             → {isArabic ? 'الرئيسية' : 'Home'}
           </button>
           <span className="nk-focus-head__task">
-            <b className="truncate">{isArabic ? 'امتحان منفصل' : 'Standalone exam'}</b>
+            <b className="truncate">{isArabic ? 'امتحان مستقل' : 'Standalone exam'}</b>
             <small className="truncate">{exam.title}</small>
           </span>
           <span className="nk-focus-head__status">
@@ -829,7 +829,7 @@ function AuditPanel({ exam, open, setOpen, isArabic }) {
     [ws.standaloneExamAudit, exam.id],
   )
   const fmtTs = (ts) => {
-    try { return new Intl.DateTimeFormat(isArabic ? 'ar-EG' : 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts)) } catch { return ts }
+    try { return new Intl.DateTimeFormat(isArabic ? 'ar-EG-u-nu-latn' : 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts)) } catch { return ts }
   }
   return (
     <section className="nk-content !py-3">

@@ -542,7 +542,7 @@ export default function PublicQRPage() {
         // the student had real exams. The narrative now averages them and
         // names the latest exam with its grade.
         examScores: portal.examResults,
-        today: new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }),
+        today: new Date().toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }),
         download: true,
       })
     } catch (err) {

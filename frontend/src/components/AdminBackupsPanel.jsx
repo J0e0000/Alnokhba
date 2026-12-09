@@ -240,7 +240,7 @@ export default function AdminBackupsPanel({ showToast }) {
     next.setDate(next.getDate() + diffDays)
     next.setHours(hour, 0, 0, 0)
     const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
-    return `${days[day]} ${String(hour).padStart(2, '0')}:00 بتوقيت القاهرة — القادمة: ${next.toLocaleDateString('ar-EG')}`
+    return `${days[day]} ${String(hour).padStart(2, '0')}:00 بتوقيت القاهرة — القادمة: ${next.toLocaleDateString('ar-EG-u-nu-latn')}`
   }, [settings])
 
   const latest = backups.find((b) => b.status === 'SUCCESS' || b.status === 'PARTIAL')

@@ -13,7 +13,7 @@ import { normalizeEgyptianPhone } from './helpers.js'
 export const SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://al-nokhbba.vercel.app'
 
 const fmtDay = (iso) => (iso
-  ? new Date(iso).toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  ? new Date(iso).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
   : null)
 
 const fmtNum = (n) => Number(n).toLocaleString('ar-EG')

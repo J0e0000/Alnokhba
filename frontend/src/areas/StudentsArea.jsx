@@ -73,7 +73,7 @@ export default function StudentsArea() {
     })
   }, [sourcePool, ws.examScoresByStudent, search, stageFilter, groupFilter, statusFilter])
 
-  // Pool for the leaderboard (لائحة المتصدرين): stage + group filters apply
+  // Pool for the leaderboard (قائمة المتصدرين): stage + group filters apply
   // so the top list is contextual, but the text search and the status filter
   // deliberately do NOT — typing or filtering "غائب" must never empty the
   // leaderboard. Ranking itself (ties, podium, rank titles) lives in the
@@ -324,7 +324,7 @@ export default function StudentsArea() {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h1 className="text-lg font-black m-0">{isArabic ? 'الطلاب' : 'Students'}</h1>
         {/* OWNER LIVE-REVIEW (item 4, phone 390px): the three actions used to
-            keep their natural width, so «كروت QR» dropped to its own row as a
+            keep their natural width, so «بطاقات QR» dropped to its own row as a
             lonely left-aligned orphan. max-lg:flex-1 + a 45% basis makes the
             first two share row one and the wrapped one stretch evenly; the
             desktop layout (natural widths, right-aligned) is untouched. */}
@@ -333,15 +333,15 @@ export default function StudentsArea() {
             <Icon name="user-plus" size={16} /> {isArabic ? 'طالب جديد' : 'Add student'}
           </button>
           <button className="btn-gold rounded-xl px-4 py-2.5 text-[.78rem] font-extrabold max-lg:flex-1 max-lg:basis-[45%]" onClick={() => setBulkAddOpen(true)}>
-            <Icon name="users" size={16} /> {isArabic ? 'إضافة عدة طلاب' : 'Bulk add'}
+            <Icon name="users" size={16} /> {isArabic ? 'إضافة طلاب دفعة واحدة' : 'Bulk add'}
           </button>
           <button className="btn-ghost rounded-xl px-4 py-2.5 text-[.78rem] font-extrabold max-lg:flex-1 max-lg:basis-[45%]" onClick={() => setCardsPrintOpen(true)} title={isArabic ? 'كرت QR مطبوع لكل طالب — أو كروت فارغة قبل التسجيل' : 'Printable QR card per student — or blank stock before enrollment'}>
-            <Icon name="credit-card" size={16} /> {isArabic ? 'كروت QR' : 'QR cards'}
+            <Icon name="credit-card" size={16} /> {isArabic ? 'بطاقات QR' : 'QR cards'}
           </button>
         </div>
       </div>
 
-      {/* Leaderboard (لائحة المتصدرين) — ranked by the points balance the
+      {/* Leaderboard (قائمة المتصدرين) — ranked by the points balance the
           sessions award; hidden entirely for a brand-new empty account. */}
       {ws.students.length > 0 && (
         <LeaderboardPanel
@@ -904,7 +904,7 @@ function BulkAddModal({ onClose }) {
             {[
               ['all', isArabic ? `الكل (${created.length})` : `All (${created.length})`],
               ['ready', isArabic ? `جاهزة للإرسال (${readyCount})` : `Ready (${readyCount})`],
-              ['nophone', isArabic ? `بلا رقم متاح (${created.filter((s) => !resolveContactPhone(s)).length})` : `No phone (${created.filter((s) => !resolveContactPhone(s)).length})`],
+              ['nophone', isArabic ? `لا يوجد رقم (${created.filter((s) => !resolveContactPhone(s)).length})` : `No phone (${created.filter((s) => !resolveContactPhone(s)).length})`],
             ].map(([key, label]) => (
               <button key={key} onClick={() => setLinkFilter(key)} aria-pressed={linkFilter === key} className={linkFilter === key ? 'nk-att-chip nk-att-chip--on' : 'nk-att-chip'}>
                 {label}
@@ -991,7 +991,7 @@ function BulkAddModal({ onClose }) {
     <div className="fixed inset-0 z-[85] flex items-start justify-center bg-black/50 p-3 sm:p-6 overflow-y-auto" onClick={onClose} role="dialog" aria-modal="true">
       <div className="glass-card w-full max-w-2xl p-5 my-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2 mb-1">
-          <h3 className="text-base font-extrabold m-0">{isArabic ? 'إضافة عدة طلاب' : 'Bulk add students'}</h3>
+          <h3 className="text-base font-extrabold m-0">{isArabic ? 'إضافة طلاب دفعة واحدة' : 'Bulk add students'}</h3>
           <button className="btn-ghost rounded-lg px-3 py-1.5 text-[.72rem] font-extrabold" onClick={onClose} aria-label={isArabic ? 'إغلاق' : 'Close'}><Icon name="x" size={15} /></button>
         </div>
         <p className="text-[.7rem] text-fg-muted mt-0 mb-4">

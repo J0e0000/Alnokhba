@@ -24,7 +24,7 @@ const CATEGORIES = [
   {
     title: 'الحضور والغياب',
     value: 'قائمة سريعة بالبحث: علامة حاضر أو غائب بلمسة واحدة، أو امسح QR الطالب — والأسبوع بيتلخص تلقائي من الجمعة للخميس.',
-    points: ['حضور مجموعة كاملة في ثوانٍ', 'قراءة QR الطالب لتسجيل الحضور', 'قاعدة أسبوع واحد للكل: الجمعة ← الخميس', 'حدود إنذار غياب قابلة للضبط مع تنبيهات'],
+    points: ['حضور مجموعة كاملة في ثوانٍ', 'قراءة QR الطالب لتسجيل الحضور', 'قاعدة أسبوع واحد للكل: من الجمعة إلى الخميس', 'حدود إنذار غياب قابلة للضبط مع تنبيهات'],
   },
   {
     title: 'الواجبات',
@@ -57,7 +57,7 @@ const CATEGORIES = [
   },
   {
     title: 'بوابة الطالب وولي الأمر',
-    value: 'رابط QR واحد يفتح صفحة واضحة للطالب أو ولي الأمر: حضوره، واجبه، نتايجه، والإشعارات — من غير لوحة ولا كلمة سر.',
+    value: 'رابط QR واحد يفتح صفحة واضحة للطالب أو ولي الأمر: حضوره، واجبه، نتائجه، والإشعارات — من غير لوحة ولا كلمة سر.',
     points: ['رابط دائم يشتغل مع الـ QR الحالي', 'صفحة عربية بسيطة مناسبة للموبايل', 'إشعارات وإعلانات توصل في مكانها'],
   },
   {
@@ -118,8 +118,9 @@ export default function FeaturesPage() {
             ) : (
               <div className="grid gap-3 sm:grid-cols-2" aria-hidden="true">
                 {c.points.slice(0, 4).map((p, j) => (
-                  <div key={p} className={`rounded-2xl border border-white/10 bg-[#0B1F3A]/70 p-4 text-xs font-bold leading-6 text-slate-300 ${j === 0 ? 'sm:col-span-2' : ''}`}>
-                    {p}
+                  <div key={j} className={`rounded-2xl border border-white/10 bg-[#0B1F3A]/70 p-4 ${j === 0 ? 'sm:col-span-2' : ''}`}>
+                    <div className="h-2.5 w-2/3 rounded-full bg-white/15" />
+                    <div className="mt-2 h-2.5 w-1/2 rounded-full bg-white/10" />
                   </div>
                 ))}
               </div>

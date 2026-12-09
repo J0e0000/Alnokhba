@@ -39,11 +39,11 @@ export function presetQuestions({ type = 'mcq', count = 10 } = {}) {
 }
 
 export const HOMEWORK_PRESETS = [
-  { key: 'quick5',  label: 'مراجعة سريعة (5)',   type: 'mcq', count: 5 },
-  { key: 'mcq10',   label: 'واجب 10 اختيارات',   type: 'mcq', count: 10 },
-  { key: 'mcq15',   label: 'واجب 15 اختيارات',   type: 'mcq', count: 15 },
-  { key: 'mcq20',   label: 'اختبار قصير (20)',   type: 'mcq', count: 20 },
-  { key: 'tf10',    label: 'واجب صح وغلط (10)',  type: 'tf',  count: 10 },
+  { key: 'quick5',  label: 'مراجعة سريعة (5)',   labelEn: 'Quick review (5)',  type: 'mcq', count: 5 },
+  { key: 'mcq10',   label: 'واجب 10 اختيارات',   labelEn: '10-MCQ homework',   type: 'mcq', count: 10 },
+  { key: 'mcq15',   label: 'واجب 15 اختيارات',   labelEn: '15-MCQ homework',   type: 'mcq', count: 15 },
+  { key: 'mcq20',   label: 'اختبار قصير (20)',   labelEn: 'Short quiz (20)',   type: 'mcq', count: 20 },
+  { key: 'tf10',    label: 'واجب صح وغلط (10)',  labelEn: 'True/False (10)',   type: 'tf',  count: 10 },
 ]
 
 // ── محاولة فهم نص الأسئلة (لصق أو ملف نصي) ──────────────────────────────────

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { getStudentRank } from '../lib/helpers'
+import { translateRankTitle } from '../lib/i18n'
 import Icon from './icons'
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -45,7 +46,7 @@ export default function LeaderboardPanel({ students, ranks, isArabic, onOpenStud
   const rest = visible.slice(3)
 
   const t = {
-    title: isArabic ? 'لائحة المتصدرين' : 'Leaderboard',
+    title: isArabic ? 'قائمة المتصدرين' : 'Leaderboard',
     by: isArabic ? 'حسب النقاط' : 'by points',
     showAll: (n) => isArabic ? `عرض الكل (${n})` : `Show all (${n})`,
     showLess: isArabic ? 'عرض أقل' : 'Show less',
@@ -94,7 +95,7 @@ export default function LeaderboardPanel({ students, ranks, isArabic, onOpenStud
                     <span className="nk-lb-pod-name">{s.name}</span>
                     {s.group_name && <span className="nk-lb-pod-sub">{s.group_name}</span>}
                     {pointsPill(s.points || 0)}
-                    <span className="nk-lb-pod-sub">{getStudentRank(s.points || 0, ranks)}</span>
+                    <span className="nk-lb-pod-sub">{translateRankTitle(getStudentRank(s.points || 0, ranks), isArabic)}</span>
                   </button>
                 ))}
               </div>
@@ -114,7 +115,7 @@ export default function LeaderboardPanel({ students, ranks, isArabic, onOpenStud
                         <span className="nk-lb-row-name">{s.name}</span>
                         {s.group_name && <span className="nk-lb-row-sub">{s.group_name}</span>}
                       </span>
-                      <span className="nk-lb-row-rank shrink-0">{getStudentRank(s.points || 0, ranks)}</span>
+                      <span className="nk-lb-row-rank shrink-0">{translateRankTitle(getStudentRank(s.points || 0, ranks), isArabic)}</span>
                       {pointsPill(s.points || 0)}
                     </button>
                   ))}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import Icon from './icons'
 import { useUI } from '../shell/UIContext'
+import { useLanguage } from '../context/LanguageContext'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // FEATURE NUDGE + TUTORIAL (owner live-review item 14 + Part 3B handover) —
@@ -32,10 +33,10 @@ const NUDGES = [
     area: 'reports',
     usedFlag: 'nokhba_used_notify_parents',
     steps: [
-      ['file-text', 'افتح تبويب «التقارير» من القايمة أو الشريط الجانبي.'],
-      ['edit', 'اختار التقرير اللي عايزه واضغط زر «إرسال».'],
-      ['users', 'حدد أولياء الأمور من قايمة المستلمين (تقدر تحدد الكل).'],
-      ['message', 'اضغط «بدء الإرسال» — الرسايل هتتجمع في «الرسائل» وتبعت واحدة واحدة.'],
+      ['file-text', 'افتح تبويب «التقارير» من القايمة أو الشريط الجانبي.', 'Open the Reports tab from the menu or the sidebar.'],
+      ['edit', 'اختار التقرير اللي عايزه واضغط زر «إرسال».', 'Pick the report you want and press Send.'],
+      ['users', 'حدد أولياء الأمور من قايمة المستلمين (تقدر تحدد الكل).', 'Select the parents from the recipient list (you can select all).'],
+      ['message', 'اضغط «بدء الإرسال» — الرسايل هتتجمع في «الرسائل» وتبعت واحدة واحدة.', 'Press Start sending — messages queue up in Messages and go out one by one.'],
     ],
   },
   {
@@ -45,22 +46,22 @@ const NUDGES = [
     area: 'sessionsList',
     usedFlag: 'nokhba_used_attendance',
     steps: [
-      ['calendar', 'من «الحصص» افتح حصة النهاردة.'],
-      ['users', 'تبويب «الحضور» بيفتح على طول — لستة الطلاب قدامك.'],
-      ['check', 'اضغط «حاضر» أو «غائب» جنب كل طالب — الحفظ فوري مفيش زر حفظ.'],
-      ['check', 'خلصت؟ اضغط «إتمام الحضور والمتابعة» فوق وتكمّل باقي التبويبات.'],
+      ['calendar', 'من «الحصص» افتح حصة النهاردة.', 'From Sessions, open today\'s session.'],
+      ['users', 'تبويب «الحضور» بيفتح على طول — لستة الطلاب قدامك.', 'The Attendance tab opens right away — your student list is there.'],
+      ['check', 'اضغط «حاضر» أو «غائب» جنب كل طالب — الحفظ فوري مفيش زر حفظ.', 'Tap Present or Absent next to each student — it saves instantly, no save button.'],
+      ['check', 'خلصت؟ اضغط «إتمام الحضور والمتابعة» فوق وتكمّل باقي التبويبات.', 'Done? Press Complete attendance above and continue through the tabs.'],
     ],
   },
   {
     key: 'qr-cards',
-    text: 'جربت تجهز كروت QR جاهزة للطباعة لطلابك؟',
+    text: 'جربت تجهز بطاقات QR جاهزة للطباعة لطلابك؟',
     cta: 'كروت QR',
     area: 'students',
     usedFlag: 'nokhba_used_qr_cards',
     steps: [
-      ['users', 'افتح تبويب «الطلاب».'],
-      ['qr', 'اضغط «كروت QR» فوق.'],
-      ['download', 'اختار الستايل والطلاب — الملف بيتجهز ويُحمّل PDF جاهز للطباعة.'],
+      ['users', 'افتح تبويب «الطلاب».', 'Open the Students tab.'],
+      ['qr', 'اضغط «بطاقات QR» فوق.', 'Press QR cards at the top.'],
+      ['download', 'اختار الستايل والطلاب — الملف بيتجهز ويُحمّل PDF جاهز للطباعة.', 'Pick the style and students — the file builds and downloads as a print-ready PDF.'],
     ],
   },
   {
@@ -70,9 +71,9 @@ const NUDGES = [
     area: 'calls',
     usedFlag: 'nokhba_used_calls',
     steps: [
-      ['layers', 'افتح «الاتصالات» من «المزيد».'],
-      ['plus', 'اضغط «إضافة اتصالات» واختار الطلاب المطلوب كلامهم.'],
-      ['message', 'كل مكالمة ليها حالة: انتظار / جارٍ / تم — واضغط الرقم يفتح ساعة الهاتف.'],
+      ['layers', 'افتح «المكالمات» من «المزيد».', 'Open Calls from More.'],
+      ['plus', 'اضغط «إضافة اتصالات» واختار الطلاب المطلوب كلامهم.', 'Press Add calls and pick the students you need to call.'],
+      ['message', 'كل مكالمة ليها حالة: انتظار / جارٍ / تم — واضغط الرقم يفتح ساعة الهاتف.', 'Each call has a state: waiting / in progress / done — tap the number to open the phone dialer.'],
     ],
   },
   {
@@ -82,9 +83,9 @@ const NUDGES = [
     area: 'reports',
     usedFlag: 'nokhba_used_portal_links',
     steps: [
-      ['file-text', 'افتح تبويب «التقارير».'],
-      ['qr', 'اختار «روابط البوابة (QR)».'],
-      ['message', 'حدد المستلمين — كل رسالة بتحمل رابط الطالب نفسه فقط.'],
+      ['file-text', 'افتح تبويب «التقارير».', 'Open the Reports tab.'],
+      ['qr', 'اختار «روابط البوابة (QR)».', 'Choose Portal links (QR).'],
+      ['message', 'حدد المستلمين — كل رسالة بتحمل رابط الطالب نفسه فقط.', 'Select the recipients — every message carries only that student\'s own link.'],
     ],
   },
 ]
@@ -109,6 +110,7 @@ function featureUsed(flag) {
 
 export default function FeatureNudgeBanner() {
   const ui = useUI()
+  const { isArabic } = useLanguage()
   const [state, setState] = useState(readState)
   // Dismissal hides the banner for the REST OF THE SESSION — one suggestion
   // per open; the recorded dismissal drives the rotation on the next open.
@@ -157,7 +159,7 @@ export default function FeatureNudgeBanner() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="m-0 text-[.78rem] leading-6 text-fg">
             <Icon name="sparkles" size={14} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em', color: 'var(--brand-gold)' }} />
-            {current.text}
+            {isArabic ? current.text : current.textEn}
           </p>
           <span className="flex items-center gap-2 shrink-0 flex-wrap">
             {!expanded && (
@@ -165,14 +167,14 @@ export default function FeatureNudgeBanner() {
                 className="btn-ghost !min-h-0 rounded-lg px-3 py-1.5 text-[.7rem] font-extrabold"
                 onClick={() => setExpanded(true)}
               >
-                وريني إزاي
+                {isArabic ? 'وريني إزاي' : 'Show me how'}
               </button>
             )}
             <button
               className="text-fg-subtle hover:text-fg leading-none p-1"
               onClick={dismissLater}
-              aria-label="إخفاء الاقتراح"
-              title="لاحقاً — الاقتراح الجاي يظهر في جلسة لاحقة"
+              aria-label={isArabic ? 'إخفاء الاقتراح' : 'Dismiss suggestion'}
+              title={isArabic ? 'لاحقاً — الاقتراح الجاي يظهر في جلسة لاحقة' : 'Later — the suggestion returns in a later session'}
             >
               <Icon name="x" size={14} />
             </button>
@@ -185,7 +187,7 @@ export default function FeatureNudgeBanner() {
         {expanded && (
           <div style={{ borderTop: '1px dashed var(--brand-gold)', marginTop: 10, paddingTop: 10 }} className="nk-fadein">
             <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
-              {current.steps.map(([icon, text], i) => (
+              {current.steps.map(([icon, text, textEn], i) => (
                 <li key={i} className="flex items-start gap-2.5">
                   <span
                     className="grid place-items-center rounded-lg shrink-0"
@@ -196,7 +198,7 @@ export default function FeatureNudgeBanner() {
                   </span>
                   <span className="text-[.76rem] leading-6 text-fg" style={{ minWidth: 0 }}>
                     <Icon name={icon} size={14} style={{ marginInlineEnd: 6, verticalAlign: '-0.2em', color: 'var(--brand-gold)' }} />
-                    {text}
+                    {isArabic ? text : textEn}
                   </span>
                 </li>
               ))}
@@ -206,20 +208,20 @@ export default function FeatureNudgeBanner() {
                 className="btn-navy !min-h-0 rounded-lg px-3.5 py-2 text-[.72rem] font-extrabold"
                 onClick={() => { dismissLater(); ui.setArea(current.area) }}
               >
-                جربها الآن
+                {isArabic ? 'جربها الآن' : 'Try it now'}
               </button>
               <button
                 className="btn-ghost !min-h-0 rounded-lg px-3 py-2 text-[.7rem] font-extrabold"
                 onClick={() => setExpanded(false)}
               >
-                فهمت — اقفل الشرح
+                {isArabic ? 'فهمت — اقفل الشرح' : 'Got it — close'}
               </button>
               <button
                 className="text-fg-subtle hover:text-fg text-[.7rem] font-bold underline p-1"
                 onClick={dismissForever}
-                title="مش هيقترح الميزة دي تاني على الجهاز ده"
+                title={isArabic ? 'مش هيقترح الميزة دي تاني على الجهاز ده' : 'Won\'t suggest this feature again on this device'}
               >
-                مش محتاجها
+                {isArabic ? 'مش محتاجها' : 'Not for me'}
               </button>
             </div>
           </div>

@@ -953,6 +953,21 @@ const dictionary = {
 export default dictionary
 
 /** Weekday index → i18n key mapping */
+// Part 4 item 1: rank tiers are teacher-configurable data (Settings); EN
+// mode translates the known default titles and falls back to the raw value.
+const RANK_TITLES_EN = {
+  'مبتدئ': 'Beginner',
+  'مجتهد': 'Diligent',
+  'متفوق': 'Outstanding',
+  'متميز': 'Distinguished',
+  'نشيط': 'Active',
+  'ممتاز': 'Excellent',
+}
+export function translateRankTitle(title, isArabic = true) {
+  if (isArabic || !title) return title
+  return RANK_TITLES_EN[String(title).trim()] || title
+}
+
 export const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
 /** Report field keys in order */

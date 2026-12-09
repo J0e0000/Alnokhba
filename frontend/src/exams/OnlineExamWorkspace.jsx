@@ -18,7 +18,7 @@ import QuizQuestionsEditor from '../components/QuizQuestionsEditor'
 // ═══════════════════════════════════════════════════════════════════════════
 
 const fmtTime = (ts) => {
-  try { return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts)) } catch { return '' }
+  try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts)) } catch { return '' }
 }
 
 const dtLocalValue = (ts) => {

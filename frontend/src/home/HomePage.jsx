@@ -6,10 +6,11 @@ import { useLanguage } from '../context/LanguageContext'
 import { SkeletonList } from '../components/Skeleton'
 import { studentInGroup } from '../lib/helpers'
 import { sessionDisplayState } from '../lib/sessionWindow'
+import { formatLessonTime, gradeLabel } from '../lib/helpers'
 import DayTimeline from '../components/DayTimeline'
 import useContextMenu from '../hooks/useContextMenu'
 import { useAuth } from '../context/AuthContext'
-const AR_DATE_SHORT = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })
+const AR_DATE_SHORT = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })
 const EN_DATE_SHORT = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
 const AR_TIME = (t) => {
@@ -21,7 +22,7 @@ const AR_TIME = (t) => {
   return `${h12}:${String(m || 0).padStart(2, '0')} ${period}`
 }
 
-const AR_WD_FULL = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+const AR_WD_FULL = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
 const EN_WD_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -236,7 +237,7 @@ export default function HomePage() {
     )
   }
 
-  const heading = dayIsToday ? (ar ? 'حصص اليوم' : "Today's sessions") : (ar ? `حصص يوم ${AR_WD_FULL[selectedWeekday]}` : `Sessions · ${AR_WD_FULL[selectedWeekday]}`)
+  const heading = dayIsToday ? (ar ? 'حصص اليوم' : "Today's sessions") : (ar ? `حصص يوم ${AR_WD_FULL[selectedWeekday]}` : `Sessions · ${EN_WD_FULL[selectedWeekday]}`)
 
   // ── Part 1 §3.1 derived numbers (all from data the store already holds) ──
   const activeStudents = students.filter((st) => !st.archived)
@@ -273,7 +274,7 @@ export default function HomePage() {
         </div>
         {students.length === 0 && (
           <button className="nka-btn nka-primary" onClick={() => ui.setArea('students')}>
-            ＋ {ar ? 'أضف أول طالب' : 'Add your first student'}
+            + {ar ? 'أضف أول طالب' : 'Add your first student'}
           </button>
         )}
       </div>
@@ -365,12 +366,12 @@ export default function HomePage() {
                     )}
                     <b className="block text-[.88rem] truncate">{s.groupName}</b>
                     <small className="block text-[.7rem] text-fg-muted mt-1 truncate">
-                      {s.stage ? `${s.stage} · ` : ''}{s.time ? AR_TIME(s.time) : ''}{s.studentCount ? ` · ${s.studentCount} ${ar ? 'طالب' : 'students'}` : ''}
+                      {s.stage ? `${gradeLabel(s.stage, ar)} · ` : ''}{s.time ? <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{formatLessonTime(s.time, ar)}</span> : ''}{s.studentCount ? ` · ${s.studentCount} ${ar ? 'طالب' : 'students'}` : ''}
                     </small>
                     {(s.status === 'in_progress' || (s.lessonId && !dayIsToday)) && (
                       <span className="flex items-center gap-2 mt-1.5">
                         <span className="nk-bar nk-bar--ok w-24"><span style={{ width: `${s.studentCount ? Math.round((s.marked / s.studentCount) * 100) : 0}%` }} /></span>
-                        <span className="text-[.64rem] text-fg-muted">{s.marked}/{s.studentCount} {ar ? 'مرصد' : 'marked'}</span>
+                        <span className="text-[.64rem] text-fg-muted"><span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{s.marked}/{s.studentCount}</span> {ar ? 'تم تسجيل حضورهم' : 'recorded'}</span>
                       </span>
                     )}
                   </span>
@@ -431,7 +432,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 mb-3">
             <h2 className="text-[.98rem] font-extrabold m-0">{ar ? 'الامتحانات المنفصلة' : 'Standalone exams'}</h2>
             <button className="text-[.7rem] font-extrabold cursor-pointer bg-transparent border-0 p-0" style={{ color: 'var(--brand-gold)' }} onClick={() => ui.openExam({ examId: 'new' })}>
-              ＋ {ar ? 'إنشاء امتحان منفصل' : 'New exam'}
+              + {ar ? 'امتحان جديد' : 'New exam'}
             </button>
           </div>
           {examCards.length === 0 ? (
@@ -506,7 +507,7 @@ export default function HomePage() {
                       </small>
                       <span className="flex items-center gap-2 mt-1.5">
                         <span className="nk-bar nk-bar--ok w-24"><span style={{ width: `${pool ? Math.round((solved / pool) * 100) : 0}%` }} /></span>
-                        <span className="text-[.64rem] text-fg-muted">{solved}/{pool} {ar ? 'حلّوا' : 'solved'}</span>
+                        <span className="text-[.64rem] text-fg-muted">{solved}/{pool} {ar ? 'سلّموا' : 'solved'}</span>
                       </span>
                     </span>
                   </span>
@@ -531,7 +532,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 mb-3">
             <h2 className="text-[.98rem] font-extrabold m-0">{ar ? 'الامتحانات الأونلاين' : 'Online exams'}</h2>
             <button className="text-[.7rem] font-extrabold cursor-pointer bg-transparent border-0 p-0" style={{ color: 'var(--brand-gold)' }} onClick={() => ui.openOnlineExam({ examId: 'new' })}>
-              ＋ {ar ? 'إنشاء امتحان' : 'New exam'}
+              + {ar ? 'امتحان جديد' : 'New exam'}
             </button>
           </div>
           {oeCards.length === 0 ? (

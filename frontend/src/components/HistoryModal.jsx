@@ -29,14 +29,14 @@ export default function HistoryModal({ open, onClose, onRestore, onRedo, canRedo
   const formatTime = (iso) => {
     try {
       const d = new Date(iso)
-      return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+      return d.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' })
     } catch { return '' }
   }
 
   const formatDate = (iso) => {
     try {
       const d = new Date(iso)
-      return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })
+      return d.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' })
     } catch { return '' }
   }
 

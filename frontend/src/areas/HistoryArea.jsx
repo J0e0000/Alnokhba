@@ -196,8 +196,8 @@ export default function HistoryArea() {
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {attendanceHistory.map((r, i) => (
-                <span key={`${r.id || 'r'}-${r.lesson_session_id || ''}-${i}`} className={`nk-pill ${r.status === 'حاضر' ? 'nk-pill-live' : r.status === 'غائب' ? 'nk-pill-danger' : 'nk-pill-neutral'}`} title={r.recorded_at ? new Date(r.recorded_at).toLocaleDateString('ar-EG') : ''}>
-                  {r.status === 'حاضر' ? '✓' : r.status === 'غائب' ? '✗' : '○'} {r.recorded_at ? new Date(r.recorded_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) : ''}
+                <span key={`${r.id || 'r'}-${r.lesson_session_id || ''}-${i}`} className={`nk-pill ${r.status === 'حاضر' ? 'nk-pill-live' : r.status === 'غائب' ? 'nk-pill-danger' : 'nk-pill-neutral'}`} title={r.recorded_at ? new Date(r.recorded_at).toLocaleDateString('ar-EG-u-nu-latn') : ''}>
+                  {r.status === 'حاضر' ? '✓' : r.status === 'غائب' ? '✗' : '○'} {r.recorded_at ? new Date(r.recorded_at).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }) : ''}
                 </span>
               ))}
             </div>
@@ -236,7 +236,7 @@ export default function HistoryArea() {
                 <div key={`${log.id || 'log'}-${i}`} className="flex items-center justify-between gap-2 text-[.74rem] border-b border-subtle pb-1.5">
                   <span className="truncate">{log.note}</span>
                   <span className="flex items-center gap-2 shrink-0">
-                    <small className="text-fg-subtle">{log.created_at ? new Date(log.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) : ''}</small>
+                    <small className="text-fg-subtle">{log.created_at ? new Date(log.created_at).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }) : ''}</small>
                     <span className={`nk-pill ${(log.points_delta || 0) > 0 ? 'nk-pill-live' : (log.points_delta || 0) < 0 ? 'nk-pill-danger' : 'nk-pill-neutral'}`}>
                       {(log.points_delta || 0) > 0 ? `+${log.points_delta}` : log.points_delta || 0}
                     </span>

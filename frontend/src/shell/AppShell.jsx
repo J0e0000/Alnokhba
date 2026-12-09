@@ -61,7 +61,7 @@ import useIsMobile from './useIsMobile'
 
 const IS_DEMO = Boolean(typeof window !== 'undefined' && window.__NOKHBA_DEMO__)
 
-const AR_DATE = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const AR_DATE = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 const EN_DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
 // IA simplification (spec 8): "Student History" is NO LONGER a main nav
@@ -93,7 +93,7 @@ const MORE_SHEET_ITEMS = [
   { key: 'homework', label: 'الواجبات', labelEn: 'Homework', icon: 'book' },
   { key: 'exams', label: 'الامتحانات', labelEn: 'Exams', icon: 'filetext' },
   { key: 'reports', label: 'التقارير', labelEn: 'Reports', icon: 'chart' },
-  { key: 'calls', label: 'الاتصالات', labelEn: 'Calls', icon: 'layers' },
+  { key: 'calls', label: 'المكالمات', labelEn: 'Calls', icon: 'layers' },
   { key: 'settings', label: 'الإعدادات', labelEn: 'Settings', icon: 'settings' },
 ]
 
@@ -328,8 +328,8 @@ export default function AppShell({ onOpenAdmin }) {
             <button
               className="grid w-9 h-9 place-items-center rounded-xl border border-subtle text-fg-muted hover:text-fg"
               onClick={toggleTheme}
-              title={isDark ? 'الوضع الفاتح' : 'الوضع الليلي'}
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isArabic ? (isDark ? 'الوضع الفاتح' : 'الوضع الليلي') : (isDark ? 'Light mode' : 'Dark mode')}
+              aria-label={isArabic ? (isDark ? 'الوضع الفاتح' : 'الوضع الليلي') : (isDark ? 'Switch to light mode' : 'Switch to dark mode')}
             >
               <Icon name={isDark ? 'sun' : 'moon'} size={18} />
             </button>
@@ -416,7 +416,7 @@ export default function AppShell({ onOpenAdmin }) {
                 </span>
                 <b>{isArabic ? 'النخبة Edu' : 'ALNOKHBA Edu'}</b>
               </div>
-              <small>{isArabic ? 'لوحة المدرس' : 'Teacher panel'}</small>
+              <small>{isArabic ? 'لوحة المدرّس' : 'Teacher panel'}</small>
             </div>
             <nav className="nka-railnav" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {NAV.map((item) => {

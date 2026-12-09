@@ -49,7 +49,7 @@ export function Greeting({ name, subtitle }) {
   const long = String(name || '').length > 24
   return (
     <div className="nk-greeting">
-      <h1 style={long ? { fontSize: 19 } : undefined}>أهلاً {short}</h1>
+      <h1 style={long ? { fontSize: 19 } : undefined}>أهلًا {short}</h1>
       {subtitle && <div className="nk-sub">{subtitle}</div>}
     </div>
   )

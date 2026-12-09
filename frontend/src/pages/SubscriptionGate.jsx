@@ -9,7 +9,7 @@ export default function SubscriptionGate() {
   const { profile, signOut } = useAuth()
 
   const expired = profile?.subscription_expires_at
-    ? new Date(profile.subscription_expires_at).toLocaleDateString('ar-EG')
+    ? new Date(profile.subscription_expires_at).toLocaleDateString('ar-EG-u-nu-latn')
     : ''
 
   return (

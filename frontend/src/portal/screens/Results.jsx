@@ -55,7 +55,7 @@ export default function Results({ portal, actions }) {
 
         {standalone.length > 0 && (
           <>
-            <SectionHead title="امتحانات منفصلة" count={standalone.length} />
+            <SectionHead title="امتحانات مستقلة" count={standalone.length} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {standalone.map((e) => (
                 <ResultCard

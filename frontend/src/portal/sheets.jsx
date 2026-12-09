@@ -35,7 +35,7 @@ export function SessionSheet({ session, onClose }) {
         {known ? (
           <Tag kind={status === 'حاضر' || status === 'متأخر' ? 'done' : 'late'}>{status}</Tag>
         ) : (
-          <span className="nk-v" style={{ fontWeight: 400, color: 'var(--nk-muted)' }}>لم يُرصد بعد</span>
+          <span className="nk-v" style={{ fontWeight: 400, color: 'var(--nk-muted)' }}>لم يُسجَّل بعد</span>
         )}
       </div>
       {session?.homework_text && (

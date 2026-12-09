@@ -293,7 +293,7 @@ export default function AdminDashboard({ onBack }) {
           }).eq('id', t.id)
           if (error) throw error
           await logActivity(t.id, 'extend', details)
-          showToast(`تم الحفظ — تاريخ الانتهاء الجديد: ${base.toLocaleDateString('ar-EG')}`, 'success')
+          showToast(`تم الحفظ — تاريخ الانتهاء الجديد: ${base.toLocaleDateString('ar-EG-u-nu-latn')}`, 'success')
           showToast('ملاحظة: حدّث Edge Function ‏admin-account-actions (RENEWAL-DEPLOYMENT.md) لتسجيل سجل التجديدات وإرسال الإيميل تلقائيًا', 'info', 7000)
           setEditingId(null)
           load()
@@ -302,7 +302,7 @@ export default function AdminDashboard({ onBack }) {
         throw fnError
       }
 
-      const newDateStr = new Date(data?.renewal?.new_expires_at || base.toISOString()).toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+      const newDateStr = new Date(data?.renewal?.new_expires_at || base.toISOString()).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
       if (data?.partial) {
         showToast(data.warning || 'تم تحديث الاشتراك مع ملاحظة', 'error', 7000)
       } else if (isRenewal) {
@@ -400,7 +400,7 @@ export default function AdminDashboard({ onBack }) {
     for (const t of teachers) {
       if (t.is_admin) continue
       if (t.created_at && now - new Date(t.created_at).getTime() <= 7 * dayMs) {
-        newAccounts.push({ t, when: new Date(t.created_at).toLocaleDateString('ar-EG') })
+        newAccounts.push({ t, when: new Date(t.created_at).toLocaleDateString('ar-EG-u-nu-latn') })
       }
       const exp = t.subscription_expires_at ? new Date(t.subscription_expires_at).getTime() : null
       if (!exp) continue
@@ -436,11 +436,11 @@ export default function AdminDashboard({ onBack }) {
         t.is_admin ? 'نعم' : 'لا',
         t.is_verified ? 'نعم' : 'لا',
         STATUS_LABEL[effectiveStatus] || effectiveStatus || '',
-        t.subscription_expires_at ? new Date(t.subscription_expires_at).toLocaleDateString('ar-EG') : '',
+        t.subscription_expires_at ? new Date(t.subscription_expires_at).toLocaleDateString('ar-EG-u-nu-latn') : '',
         stats?.student_count ?? 0,
         teams,
-        t.created_at ? new Date(t.created_at).toLocaleDateString('ar-EG') : '',
-        stats?.last_activity ? new Date(stats.last_activity).toLocaleDateString('ar-EG') : '',
+        t.created_at ? new Date(t.created_at).toLocaleDateString('ar-EG-u-nu-latn') : '',
+        stats?.last_activity ? new Date(stats.last_activity).toLocaleDateString('ar-EG-u-nu-latn') : '',
       ]
     })
     downloadCSV(`nokhba_users_${localDateStr()}.csv`, headers, rows)
@@ -581,11 +581,11 @@ export default function AdminDashboard({ onBack }) {
                         ) : (
                           <span className="text-[var(--warn-strong)] mr-2">· ⏳ بانتظار التفعيل</span>
                         )}
-                        · ينتهي {t.subscription_expires_at ? new Date(t.subscription_expires_at).toLocaleDateString('ar-EG') : '—'}
+                        · ينتهي {t.subscription_expires_at ? new Date(t.subscription_expires_at).toLocaleDateString('ar-EG-u-nu-latn') : '—'}
                       </p>
                       {stats && (
                         <p className="text-fg-muted text-xs mt-1">
-                          <Icon name="users" size={14} style={{ marginInlineEnd: 4, verticalAlign: '-0.2em' }} />{stats.student_count ?? 0} طالب · آخر نشاط: {stats.last_activity ? new Date(stats.last_activity).toLocaleDateString('ar-EG') : 'مفيش نشاط بعد'}
+                          <Icon name="users" size={14} style={{ marginInlineEnd: 4, verticalAlign: '-0.2em' }} />{stats.student_count ?? 0} طالب · آخر نشاط: {stats.last_activity ? new Date(stats.last_activity).toLocaleDateString('ar-EG-u-nu-latn') : 'مفيش نشاط بعد'}
                         </p>
                       )}
                     </div>
@@ -618,7 +618,7 @@ export default function AdminDashboard({ onBack }) {
 
                         {previewExpiry(t) && (
                           <p className="text-[11px] text-fg-muted">
-                            النتيجة: ينتهي <span className="font-bold text-fg">{previewExpiry(t).toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                            النتيجة: ينتهي <span className="font-bold text-fg">{previewExpiry(t).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
                             {previewExpiry(t).getTime() <= Date.now() && <span className="text-[var(--danger-strong)] font-bold"> — هيبقى منتهي</span>}
                           </p>
                         )}
@@ -725,11 +725,11 @@ export default function AdminDashboard({ onBack }) {
                         <span className="text-fg-muted text-xs font-normal mr-1" dir="ltr">{r.teacher?.email ? `· ${r.teacher.email}` : ''}</span>
                       </p>
                       <p className="text-fg-muted text-xs mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span><Icon name="calendar" size={13} style={{ marginInlineEnd: 4, verticalAlign: '-0.2em' }} />تجديد في {new Date(r.created_at).toLocaleDateString('ar-EG')}</span>
+                        <span><Icon name="calendar" size={13} style={{ marginInlineEnd: 4, verticalAlign: '-0.2em' }} />تجديد في {new Date(r.created_at).toLocaleDateString('ar-EG-u-nu-latn')}</span>
                         <span>·</span>
-                        <span>من {r.previous_expires_at ? new Date(r.previous_expires_at).toLocaleDateString('ar-EG') : '—'}</span>
+                        <span>من {r.previous_expires_at ? new Date(r.previous_expires_at).toLocaleDateString('ar-EG-u-nu-latn') : '—'}</span>
                         <span>←</span>
-                        <b className="text-fg">ينتهي {new Date(r.new_expires_at).toLocaleDateString('ar-EG')}</b>
+                        <b className="text-fg">ينتهي {new Date(r.new_expires_at).toLocaleDateString('ar-EG-u-nu-latn')}</b>
                         <span>·</span>
                         <span>{r.new_status === 'active' ? 'الحالة: مشترك فعّال' : `الحالة: ${STATUS_LABEL[r.new_status] || r.new_status}`}</span>
                         {r.plan_name && <><span>·</span><span>الباقة: {r.plan_name}</span></>}

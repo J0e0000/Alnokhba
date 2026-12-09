@@ -60,7 +60,7 @@ const CSS = `
 `
 
 function pageShell(title, subtitle, bodyHtml) {
-  const today = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  const today = new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
   return `
   <div class="nk-page" style="font-family:Cairo,Tahoma,sans-serif;color:${BRAND.ink};direction:rtl;">
     <div style="background:linear-gradient(135deg,${BRAND.navy},${BRAND.navy2});border-radius:12px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">

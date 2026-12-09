@@ -15,7 +15,7 @@ import { friendlySaveErrorText } from '../lib/friendlyError'
 import { track } from '../lib/posthog'
 import { GRADES_BY_STAGE } from '../lib/helpers'
 
-import { gradeLabel, stageCategoryLabel } from '../lib/helpers'
+import { formatLessonTime, gradeLabel, stageCategoryLabel } from '../lib/helpers'
 import useContextMenu from '../hooks/useContextMenu'
 
 // PERF: the insights report stays its own lazy chunk — it loads only when
@@ -27,7 +27,8 @@ const InsightsReport = lazySafe(() => import('../components/InsightsReport'))
 // points/ranks/thresholds (SettingsModal), message templates, branding,
 // assistant linking. No settings here are required for the daily pipeline.
 // ═══════════════════════════════════════════════════════════════════════════
-const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+const WEEKDAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 export default function SettingsArea() {
   const ws = useWorkspace()
@@ -36,6 +37,7 @@ export default function SettingsArea() {
   const { isDark, toggleTheme } = useTheme()
   const { lang, toggleLang } = useLanguage()
   const { isArabic } = ws
+  const WEEKDAYS = isArabic ? WEEKDAYS_AR : WEEKDAYS_EN
   // TABS (owner request): فريق التحليل is a real TAB — opening Settings shows
   // the regular settings first, never the report, and nothing auto-runs on
   // open. The insights tab renders lazily (its chunk + its weekly window) only
@@ -282,8 +284,8 @@ export default function SettingsArea() {
                   <small>
                     {meta.stage || '—'} · {(ws.groupSchedule || []).filter((r) => r.group_name === g)
                       .sort((a, b) => Number(a.weekday) - Number(b.weekday))
-                      .map((r) => `${WEEKDAYS[Number(r.weekday)]} ${r.lesson_time || ''}`.trim()).join(' · ')
-                      || (meta.day !== undefined && meta.day !== '' ? `${WEEKDAYS[Number(meta.day)]} ${meta.time || ''}` : '—')}
+                      .map((r) => `${WEEKDAYS[Number(r.weekday)]} ${r.lesson_time ? formatLessonTime(r.lesson_time, isArabic) : ''}`.trim()).join(' · ')
+                      || (meta.day !== undefined && meta.day !== '' ? `${WEEKDAYS[Number(meta.day)]} ${meta.time ? formatLessonTime(meta.time, isArabic) : ''}` : '—')}
                   </small>
                 </span>
                 <span className="flex gap-1.5">
@@ -632,7 +634,7 @@ function MergeGroupModal({ source, onClose }) {
             <input type="radio" name="schedmode" className="mt-1 accent-[var(--brand-gold)]" checked={scheduleMode === 'separate_times'} onChange={() => setScheduleMode('separate_times')} />
             <span className="text-[.72rem] leading-5">
               <b className="block">{isArabic ? 'كل مجموعة بموعدها — المواعيد تتجميع مع بعض' : 'Each keeps its slot — slots combine'}</b>
-              <small className="text-fg-muted">{isArabic ? 'مواعيد المصدر تنضم لمواعيد الهدف: المجموعة الموحدة بمعادين (أو أكثر).' : 'Source slots join the target’s: the merged group has two (or more) weekly slots.'}</small>
+              <small className="text-fg-muted">{isArabic ? 'مواعيد المصدر تنضم لمواعيد الهدف: المجموعة الموحدة بموعدين (أو أكثر).' : 'Source slots join the target’s: the merged group has two (or more) weekly slots.'}</small>
             </span>
           </label>
         </div>
@@ -661,13 +663,14 @@ function MergeGroupModal({ source, onClose }) {
 // كل يوم مرة واحدة للمجموعة الواحدة (فهرس فريد على teacher+group+weekday).
 // ─────────────────────────────────────────────────────────────────────────────
 function SlotEditor({ slots, setSlots, isArabic }) {
+  const WEEKDAYS = isArabic ? WEEKDAYS_AR : WEEKDAYS_EN
   const used = new Set(slots.map((s) => Number(s.day)))
   return (
     <div className="grid gap-2">
       {slots.map((s, i) => (
         <div key={i} className="flex items-center gap-2">
           <span className="text-[.64rem] text-fg-muted w-16 shrink-0 font-extrabold">
-            {isArabic ? `معاد ${i + 1}` : `Slot ${i + 1}`}
+            {isArabic ? `الموعد ${i + 1}${i === 0 ? ' (الأساسي)' : ''}` : `Slot ${i + 1}${i === 0 ? ' (primary)' : ''}`}
             {i === 0 && <span className="block text-[.58rem] opacity-70">{isArabic ? '(الأساسي)' : '(primary)'}</span>}
           </span>
           <select
@@ -705,7 +708,7 @@ function SlotEditor({ slots, setSlots, isArabic }) {
             const free = WEEKDAYS.map((_, di) => di).find((di) => !used.has(di))
             setSlots([...slots, { day: String(free ?? 0), time: '16:30' }])
           }}
-        ><Icon name="plus" size={13} style={{ marginInlineEnd: 5, verticalAlign: '-0.15em' }} />{isArabic ? 'معاد إضافي للمجموعة' : 'Extra weekly slot'}</button>
+        ><Icon name="plus" size={13} style={{ marginInlineEnd: 5, verticalAlign: '-0.15em' }} />{isArabic ? 'موعد إضافي للمجموعة' : 'Extra weekly slot'}</button>
       )}
       <small className="text-fg-muted">
         {isArabic

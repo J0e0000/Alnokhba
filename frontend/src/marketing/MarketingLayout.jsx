@@ -32,7 +32,7 @@ export function WaCta({ className = '', label = 'تواصل معنا عبر وا
       onClick={() => track('whatsapp_click', { source })}
       className={`inline-flex items-center justify-center gap-2 rounded-2xl border border-[#25D366]/30 bg-[#25D366]/10 font-black text-[#4be08a] transition hover:bg-[#25D366]/20 ${big ? 'min-h-14 px-7 text-sm' : 'min-h-11 px-5 text-sm'} ${className}`}
     >
-      <span aria-hidden="true">◉</span> {label}
+      {label}
     </a>
   )
 }
@@ -216,7 +216,7 @@ export default function MarketingLayout({ active, children }) {
         aria-label="التواصل عبر WhatsApp"
         className="fixed bottom-5 left-5 z-50 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[#25D366] px-4 text-sm font-black text-[#06231a] shadow-xl shadow-emerald-900/30 transition hover:-translate-y-0.5 hover:bg-[#20bd5a]"
       >
-        <span aria-hidden="true" className="text-lg leading-none">◉</span>
+        
         <span className="hidden sm:inline">واتساب</span>
       </a>
     </div>

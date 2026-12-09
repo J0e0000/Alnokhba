@@ -207,7 +207,7 @@ export default function AdminTeamsPanel({ teachers = [], showToast, onViewAccoun
                   {team.status === 'disabled' && <span className="text-[10px] bg-surface-container-high text-fg-muted px-1.5 py-0.5 rounded-full">معطّل</span>}
                 </span>
                 {team.description && <span className="block text-xs text-fg-muted mt-1 truncate">{team.description}</span>}
-                <span className="block text-xs text-fg-muted mt-1">{team.member_count} عضو · أُنشئ {new Date(team.created_at).toLocaleDateString('ar-EG')}</span>
+                <span className="block text-xs text-fg-muted mt-1">{team.member_count} عضو · أُنشئ {new Date(team.created_at).toLocaleDateString('ar-EG-u-nu-latn')}</span>
               </button>
             ))}
           </div>
@@ -225,7 +225,7 @@ export default function AdminTeamsPanel({ teachers = [], showToast, onViewAccoun
                         {selectedTeam.status === 'active' ? 'نشط' : 'معطّل'}
                       </span>
                     </h3>
-                    <p className="text-xs text-fg-muted mt-1">{selectedMembers.length} عضو · أُنشئ {new Date(selectedTeam.created_at).toLocaleDateString('ar-EG', { dateStyle: 'medium' })}</p>
+                    <p className="text-xs text-fg-muted mt-1">{selectedMembers.length} عضو · أُنشئ {new Date(selectedTeam.created_at).toLocaleDateString('ar-EG-u-nu-latn', { dateStyle: 'medium' })}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button onClick={() => setRenewTarget(selectedTeam)} disabled={saving || !selectedMembers.length} className="bg-brand-gold text-brand-navy font-black px-3 py-1.5 rounded-lg text-xs disabled:opacity-50" title="تجديد اشتراك كل أعضاء الفريق دفعة واحدة">تجديد الفريق بالكامل</button>
@@ -293,9 +293,9 @@ export default function AdminTeamsPanel({ teachers = [], showToast, onViewAccoun
                             </span>
                           </td>
                           <td className="px-3 py-2 text-fg-muted text-xs whitespace-nowrap">
-                            {expiryByProfile[m.profile_id] ? new Date(expiryByProfile[m.profile_id]).toLocaleDateString('ar-EG') : '—'}
+                            {expiryByProfile[m.profile_id] ? new Date(expiryByProfile[m.profile_id]).toLocaleDateString('ar-EG-u-nu-latn') : '—'}
                           </td>
-                          <td className="px-3 py-2 text-fg-muted text-xs whitespace-nowrap">{m.last_activity ? new Date(m.last_activity).toLocaleDateString('ar-EG') : 'مفيش نشاط'}</td>
+                          <td className="px-3 py-2 text-fg-muted text-xs whitespace-nowrap">{m.last_activity ? new Date(m.last_activity).toLocaleDateString('ar-EG-u-nu-latn') : 'مفيش نشاط'}</td>
                           <td className="px-3 py-2">
                             <div className="flex gap-1.5">
                               <button onClick={() => onViewAccount?.(m.profile_id)} className="text-[var(--info-strong)] hover:opacity-75 text-xs font-bold">عرض الحساب</button>

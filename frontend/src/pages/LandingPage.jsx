@@ -46,7 +46,7 @@ const FEATURES = [
 ]
 
 const OWNER_POINTS = [
-  ['صورة لحظية', 'الحضور والواجبات والنتايج محدثة أول بأول — من غير ما تستدعي حد.'],
+  ['صورة لحظية', 'الحضور والواجبات والنتائج محدثة أول بأول — من غير ما تستدعي حد.'],
   ['متابعة بلا لاحقة', 'كل مدرّس شغال في مساحته، والبيانات بتتجمع عندك تلقائيًا.'],
   ['تقارير جاهزة', 'تقرير أي طالب أو مجموعة بضغطة — للمعاينة أو لأولياء الأمور.'],
   ['تحليل أسبوعي', 'ملخص بيقولك الوضع عامل إزاي وأنهي نقاط تستاهل تدخلك.'],
@@ -259,7 +259,7 @@ export default function LandingPage({ onLogin, onSignup }) {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a href={signup()} onClick={() => track('trial_cta_click', { source: 'hero' })} className="inline-flex min-h-14 min-w-[190px] items-center justify-center rounded-2xl bg-[#C9A24B] hover:bg-[#977529] px-6 text-sm font-bold text-[#1D1503] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5 active:scale-[0.98]">ابدأ التجربة المجانية</a>
               <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { source: 'hero' })} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-[#25D366]/30 bg-[#25D366]/10 px-6 text-sm font-bold text-[#4be08a] transition hover:bg-[#25D366]/20">
-                <span aria-hidden="true">◉</span> تواصل معنا عبر واتساب
+                تواصل معنا عبر واتساب
               </a>
             </div>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs font-bold text-slate-400">
@@ -297,7 +297,7 @@ export default function LandingPage({ onLogin, onSignup }) {
             </div>
           ))}
         </div>
-        <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-5 text-slate-500">أرقام تقديرية من فريق النخبة لتوضيح حجم التوفير المتوقع — مش نتايج عملاء موثّقة. المؤشر الوحيد اللي تقدر تتحقق منه بنفسك: الحضور الكامل لمجموعة في حوالي 60 ثانية.</p>
+        <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-5 text-slate-500">أرقام تقديرية من فريق النخبة لتوضيح حجم التوفير المتوقع — مش نتائج عملاء موثّقة. المؤشر الوحيد اللي تقدر تتحقق منه بنفسك: الحضور الكامل لمجموعة في حوالي 60 ثانية.</p>
       </section>
 
       {/* ── TAGLINE REVEAL (B11) ── */}
@@ -308,7 +308,7 @@ export default function LandingPage({ onLogin, onSignup }) {
         <div className="mx-auto max-w-7xl">
           <SectionHead
             center
-            eyebrow="تحديث 26 نوفمبر 2026"
+            eyebrow="تحديث 9 ديسمبر 2026"
             title="إيه الجديد في النخبة؟"
             sub="تحديث الشهر ده بيخليك تسيطر على جدول مجموعاتك وأسرع في شغل اليوم — وكل الميزات دي متاحة دلوقتي في حسابك من غير أي إعداد."
           />
@@ -341,7 +341,7 @@ export default function LandingPage({ onLogin, onSignup }) {
           {[
             [SCREENS.dashboard, 'لوحة اليوم', 'حصصك ومجموعاتك وما يحتاج انتباهك — من أول شاشة كل ما تفتح.', 'لوحة اليوم في منصة النخبة تعرض حصص اليوم ونظرة عامة'],
             [SCREENS.students, 'إدارة الطلاب', 'ملف كامل لكل طالب، بحث فوري، وإضافة دفعة كاملة دفعة واحدة.', 'قائمة الطلاب في منصة النخبة مع البحث وأزرار QR'],
-            [SCREENS.reports, 'التقارير', 'بتتبنى تلقائيًا من حضور الطالب وواجبه ونتايجه — تراجعها وتبعتها.', 'شاشة التقارير في منصة النخبة مع قوالب الرسائل'],
+            [SCREENS.reports, 'التقارير', 'بتتبنى تلقائيًا من حضور الطالب وواجبه ونتائجه — تراجعها وتبعتها.', 'شاشة التقارير في منصة النخبة مع قوالب الرسائل'],
             [SCREENS.insights, 'فريق التحليل', 'ملخص أسبوعي بيقولك الوضع عامل إزاي — ويسيبك للنقاط المهمة بس.', 'تقرير فريق التحليل الأسبوعي في منصة النخبة'],
           ].map(([s, t, d, alt]) => (
             <figure key={t} className="lp-reveal">
@@ -620,7 +620,7 @@ export default function LandingPage({ onLogin, onSignup }) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a href={signup()} onClick={() => track('trial_cta_click', { source: 'final' })} className="inline-flex min-h-14 min-w-[190px] items-center justify-center rounded-2xl bg-[#C9A24B] hover:bg-[#977529] px-6 text-sm font-bold text-[#1D1503] shadow-xl shadow-nk-500/25 transition hover:-translate-y-0.5 active:scale-[0.98]">ابدأ تجربتك المجانية</a>
             <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { source: 'final' })} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-[#25D366]/30 bg-[#25D366]/10 px-6 text-sm font-bold text-[#4be08a] transition hover:bg-[#25D366]/20">
-              <span aria-hidden="true">◉</span> تواصل معنا عبر واتساب
+              تواصل معنا عبر واتساب
             </a>
           </div>
         </div>
@@ -670,7 +670,7 @@ export default function LandingPage({ onLogin, onSignup }) {
         aria-label="التواصل عبر WhatsApp على رقم 01288311778"
         className="fixed bottom-5 left-5 z-50 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[#25D366] px-4 text-sm font-bold text-[#06231a] shadow-xl shadow-emerald-900/30 transition hover:-translate-y-0.5 hover:bg-[#20bd5a]"
       >
-        <span aria-hidden="true" className="text-lg leading-none">◉</span>
+        
         <span className="hidden sm:inline">واتساب</span>
       </a>
     </main>

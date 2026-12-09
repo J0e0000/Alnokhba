@@ -98,7 +98,7 @@ export default function AdminTeamRenewModal({ open, team, members, onClose, show
     }
   }
 
-  const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) : '—')
+  const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }) : '—')
 
   // 44l: receipt materials stay available after the renewal so the admin can
   // (re)open the WhatsApp queue or copy the receipts without re-renewing.
@@ -233,7 +233,7 @@ export default function AdminTeamRenewModal({ open, team, members, onClose, show
             {mode === 'date' && computed instanceof Date && (
               <p className="text-xs text-fg-muted">
                 النتيجة: اشتراك <b className="text-fg">{rows.length}</b> عضو هيبقى فعال حتى{' '}
-                <b className="text-fg">{computed.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</b>
+                <b className="text-fg">{computed.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</b>
                 {computed.getTime() <= Date.now() && <span className="text-[var(--danger-strong)] font-bold"> — تاريخ سابق (هيتسجل كمنتهي)</span>}
               </p>
             )}

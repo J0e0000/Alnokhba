@@ -386,7 +386,7 @@ export async function generateStudentQRImage(student, qrUrl) {
   if (!qrDataUrl) return { dataUrl: null }
 
   const html2canvas = (await import('html2canvas-pro')).default
-  const today = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })
+  const today = new Date().toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })
 
   const container = document.createElement('div')
   container.setAttribute('dir', 'rtl')
@@ -635,7 +635,7 @@ export async function generateStudentQRPDF(student, qrDataUrl) {
   // Footer
   doc.setFontSize(8)
   doc.setTextColor(150, 150, 150)
-  const dateStr = new Date().toLocaleDateString('ar-EG', {
+  const dateStr = new Date().toLocaleDateString('ar-EG-u-nu-latn', {
     year: 'numeric', month: 'long', day: 'numeric',
   })
   doc.text(`تم الإنشاء من نظام النخبة — ${dateStr}`, pageW / 2, pageH - 15, { align: 'center' })
@@ -842,7 +842,7 @@ export function buildTextReport(student, { ranks, allStudents, session, examScor
   const s = student
   const rank = _getRank(s.points, ranks)
   const position = _getPosition(s.id, allStudents)
-  const todayStr = today || new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })
+  const todayStr = today || new Date().toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })
   const attendance = _attendanceNarrative(s.attendance_status, session)
   const performance = _performanceNarrative(examScores)
   // Concrete latest-exam line (owner: "اتأكد إن الامتحانات والدرجات موجودة
@@ -966,8 +966,8 @@ export function buildAttendanceMessage(student, { status, lesson, settings, grou
   const lessonLineRaw = lesson?.lesson_topic ? `موضوع الحصة: ${lesson.lesson_topic}` : ''
   const sessionDetails = [examLine, homeworkLine, lessonLineRaw].filter(Boolean).join('\n')
   const dateStr = today || (lesson?.session_date
-    ? new Date(lesson.session_date).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })
-    : new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }))
+    ? new Date(lesson.session_date).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })
+    : new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }))
   const vars = {
     studentName: s.name || '',
     group: groupName || s.group_name || '',
@@ -1033,7 +1033,7 @@ export async function generateStudentReportPDF(student, { isDark = false, ranks,
     const s = student
     const rank = _getRank(s.points, ranks)
     const position = _getPosition(s.id, allStudents)
-    const todayStr = today || new Date().toLocaleDateString('ar-EG', {
+    const todayStr = today || new Date().toLocaleDateString('ar-EG-u-nu-latn', {
       year: 'numeric', month: 'long', day: 'numeric',
     })
 
@@ -1376,7 +1376,7 @@ export async function generateTextReportPDF({ title, bodyText, metaLine, fileNam
   try {
     if (!bodyText || !String(bodyText).trim()) return { success: false }
     const t = _pdfShellStyles({})
-    const todayStr = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })
+    const todayStr = new Date().toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })
     const container = document.createElement('div')
     container.setAttribute('dir', 'rtl')
     container.style.cssText = `
@@ -1413,7 +1413,7 @@ export async function generateLessonSummaryPDF(lesson, rows = [], students = [],
   try {
     if (!lesson) return { success: false }
     const t = _pdfShellStyles({})
-    const todayStr = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })
+    const todayStr = new Date().toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })
     const nameOf = (id) => students.find((s) => s.id === id)?.name || 'طالب'
     const present = rows.filter((r) => r.status === 'حاضر')
     const absent = rows.filter((r) => r.status === 'غائب')

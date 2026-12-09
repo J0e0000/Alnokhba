@@ -29,7 +29,7 @@ const PLACEHOLDERS = [
 export const interpolateCustomMessage = (text, student) => String(text || '')
   .replaceAll('{studentName}', student?.name || '')
   .replaceAll('{group}', student?.group_name || '')
-  .replaceAll('{date}', new Date().toLocaleDateString('ar-EG'))
+  .replaceAll('{date}', new Date().toLocaleDateString('ar-EG-u-nu-latn'))
 
 export default function CustomMessageModal({ open, onClose, students = [], settings, onSend, title }) {
   const { isArabic } = useLanguage()
