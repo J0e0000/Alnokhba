@@ -290,11 +290,13 @@ export default function AppShell({ onOpenAdmin }) {
 
           <div className="flex items-center gap-1.5 ms-auto">
             <OfflineBanner isOnline={ws.isOnline} pending={wsMeta.queuePending ?? 0} syncing={Boolean(wsMeta.queueSyncing)} onManualSync={ws.syncPendingSaves} />
-            {/* FREQUENCY-BASED UI: theme / language / undo / history are
-                low-frequency controls — the desktop header keeps them, mobile
-                reaches them from Settings → Appearance & tools (spec 5, 34). */}
+            {/* OWNER LIVE-REVIEW (item 4): the EN toggle and the dark-mode
+                button exist on desktop only («hidden lg:grid») — at 390px
+                phone width they vanished from the header entirely. They are
+                header controls now on every width; undo/history stay
+                desktop-only (both remain reachable on mobile from Settings). */}
             <button
-              className="hidden lg:grid w-9 h-9 place-items-center rounded-xl border border-subtle text-fg-muted hover:text-fg"
+              className="grid w-9 h-9 place-items-center rounded-xl border border-subtle text-fg-muted hover:text-fg"
               onClick={toggleTheme}
               title={isDark ? 'الوضع الفاتح' : 'الوضع الليلي'}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -302,7 +304,7 @@ export default function AppShell({ onOpenAdmin }) {
               <Icon name={isDark ? 'sun' : 'moon'} size={18} />
             </button>
             <button
-              className="hidden lg:grid w-9 h-9 place-items-center rounded-xl border border-subtle text-fg-muted hover:text-fg text-[.7rem] font-black"
+              className="grid w-9 h-9 place-items-center rounded-xl border border-subtle text-fg-muted hover:text-fg text-[.7rem] font-black"
               onClick={toggleLang}
               title="العربية / English"
             >
