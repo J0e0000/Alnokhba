@@ -1,5 +1,5 @@
 import Icon, { hasIcon } from '../components/icons'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { useWorkspace } from '../store/WorkspaceStore'
 import { useUI } from '../shell/UIContext'
 import TemplatesModal from '../components/TemplatesModal'
@@ -29,6 +29,35 @@ export default function ReportsArea() {
   const [busy, setBusy] = useState('')
   const [picker, setPicker] = useState(null) // { candidates, title, subtitle, preselect, custom? }
   const [composer, setComposer] = useState(null) // CustomMessageModal students
+
+  // OWNER LIVE-REVIEW (item 11 + 15): teacher-side count of the teacher's
+  // OWN students who activated portal notifications. The opt-in card in the
+  // portal works; this is the teacher's mirror of it. Scoped twice (C15):
+  // by teacher_id on the subscription row AND intersected with this
+  // account's own roster ids — a stale/foreign student_id can never inflate
+  // the count. Missing push_subscriptions table → count stays 0, page fine.
+  const [pushCounts, setPushCounts] = useState({ on: 0, total: 0 })
+  useEffect(() => {
+    let alive = true
+    ;(async () => {
+      try {
+        const roster = (ws.students || []).filter((s) => !s.archived)
+        if (!roster.length || !ws.effectiveTeacherId) { if (alive) setPushCounts({ on: 0, total: 0 }); return }
+        const { supabase } = await import('../lib/supabaseClient')
+        const { data, error } = await supabase
+          .from('push_subscriptions')
+          .select('student_id')
+          .eq('teacher_id', ws.effectiveTeacherId)
+        if (error) throw error
+        const own = new Set(roster.map((s) => s.id))
+        const distinct = new Set((data || []).map((r) => r?.student_id).filter((sid) => own.has(String(sid))))
+        if (alive) setPushCounts({ on: distinct.size, total: roster.length })
+      } catch {
+        if (alive) setPushCounts({ on: 0, total: 0 })
+      }
+    })()
+    return () => { alive = false }
+  }, [ws.students, ws.effectiveTeacherId])
 
   const completedLessons = useMemo(
     () => ws.lessonSessions.filter((l) => l.group_name === group && l.status === 'completed')
@@ -268,6 +297,14 @@ export default function ReportsArea() {
           )}
         </div>
         {!lesson && <p className="text-[.68rem] text-fg-muted mt-2 mb-0">{isArabic ? 'التقارير متاحة للحصص المنتهية فقط (نفس قاعدة النظام).' : 'Reports are available for completed sessions only (existing rule).'}</p>}
+        {pushCounts.total > 0 && (
+          <p className="text-[.7rem] text-fg-muted mt-2 mb-0" role="status">
+            <Icon name="bell" size={13} style={{ marginInlineEnd: 5, verticalAlign: '-0.2em', color: 'var(--brand-gold)' }} />
+            {isArabic
+              ? `${pushCounts.on} من ${pushCounts.total} طالب فعّلوا إشعارات البوابة على أجهزتهم — الإشعارات بتوصلهم حتى والموقع مقفول.`
+              : `${pushCounts.on} of ${pushCounts.total} students enabled portal notifications — they receive alerts even with the site closed.`}
+          </p>
+        )}
       </div>
 
       <div className="grid sm:grid-cols-2 gap-3">
