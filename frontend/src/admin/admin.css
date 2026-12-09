@@ -6,7 +6,7 @@
    until each screen migrates.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-.nka {
+:root {
   --nka-navy: #142D62;
   --nka-navy-deep: #0E2148;
   --nka-ink: #1C2740;
@@ -37,7 +37,9 @@
   --nka-chip-line: rgba(201, 162, 75, .5);
   --nka-chip-text: #F3DDB0;
   --nka-session-shadow: 0 10px 24px rgba(20, 45, 98, .16);
+}
 
+.nka {
   color: var(--nka-ink);
   font-size: 14px;
   line-height: 1.55;

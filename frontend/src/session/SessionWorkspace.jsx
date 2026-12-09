@@ -10,6 +10,7 @@ import ExamsTab from './tabs/ExamsTab'
 import ReviewTab from './tabs/ReviewTab'
 import ReportTab from './tabs/ReportTab'
 import { gradeLabel } from '../lib/helpers'
+import NkaSessionCard from './NkaSessionCard'
 import { sessionDisplayState } from '../lib/sessionWindow'
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -265,16 +266,16 @@ export default function SessionWorkspace({ params }) {
                 → {isArabic ? 'الرئيسية' : 'Home'}
               </button>
             )}
-            <div className="nk-ws-muted text-[.62rem] font-black tracking-widest mb-1">SESSION WORKSPACE</div>
-            <h2 className="text-[1.15rem] sm:text-[1.3rem] font-black m-0 leading-snug break-words">{groupId}</h2>
-            <p className="nk-ws-muted text-[.72rem] mt-1 mb-0">
-              {lesson?.stage ? `${gradeLabel(lesson.stage, isArabic)} · ` : ''}{timeLabel ? `${timeLabel} · ` : ''}
-              {displayState === 'live' ? (isArabic ? 'جارية الآن · الحصة الحالية' : 'In progress')
-                : displayState === 'upcoming' ? (isArabic ? 'قادمة' : 'Upcoming')
-                  : displayState === 'ended' ? (isArabic ? 'انتهت' : 'Ended')
-                    : lessonCompleted ? (isArabic ? 'منتهية · محفوظة في السجل' : 'Completed & logged')
-                      : (isArabic ? 'لم تبدأ' : 'Not started')}
-            </p>
+            {/* §3.4 navy session card — component boundary (OPEN QUESTION 1:
+                inline today, aside is one prop away on NkaSessionCard). */}
+            <NkaSessionCard
+              kicker={`${isArabic ? 'الحصة' : 'Session'} · ${new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+              title={lesson?.lesson_topic || groupId}
+              meta={[timeLabel, lesson?.stage ? gradeLabel(lesson.stage, isArabic) : null].filter(Boolean).join(' · ')}
+              presentCount={counts.present}
+              totalCount={counts.total}
+              onDetails={() => { try { setStageTab?.('attendance') } catch { /* stage state owns the tabs */ } }}
+            />
           </div>
           <span className={`nk-pill ${displayState === 'live' ? 'nk-pill-live' : (displayState === 'ended' || displayState === 'completed') ? 'nk-pill-done' : 'nk-pill-pending'}`}>
             {displayState === 'live' ? `● ${isArabic ? 'جارية الآن' : 'In progress'}`
