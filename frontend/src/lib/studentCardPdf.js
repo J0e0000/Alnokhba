@@ -16,10 +16,12 @@
  * per device; getSavedCardStyle() drives every print path that doesn't pass
  * an explicit style (note #31-2: the choice must drive EVERY path).
  *
- * PDF PAGE FIX (note #31-1): the backs section previously overprinted the
- * fronts on page 1 (no addPage between the two sections). Pages are now
- * started unconditionally: page 1 = fronts, page 2 = backs (verified with
- * pdfinfo: exactly 2 pages for one 8-card batch).
+ * PDF PAGE ORDER (owner request 2026-12-10 — duplex sheets): the PDF is
+ * composed SHEET BY SHEET — page 1 = the FRONTS of batch 1, page 2 = the
+ * BACKS OF THOSE SAME CARDS, page 3 = fronts of batch 2, page 4 = their
+ * backs, and so on. Printed double-sided (flip on the long edge) every back
+ * lands exactly behind its front — fronts and backs never mix on one sheet.
+ * (pdfinfo verified: 16 cards → 4 pages, fronts/backs interleaved per sheet.)
  *
  * CORNERS (note #25-2): JPEG has no alpha — transparent canvas corners
  * rasterize BLACK. The canvas is filled WHITE first → paper-white corners.
@@ -647,11 +649,10 @@ const loadJsPDF = async () => (await import('jspdf')).default
 
 /**
  * Compose the A4 sheet: 2 × 4 cards per page with dashed cut guides.
- * PAGE LAYOUT (note #31-1 bug fix): page 1..n = FRONTS, then n+1.. = BACKS —
- * a new page is started UNCONDITIONALLY whenever a section (or a full page)
- * begins, so backs never overprint fronts (pdfinfo: exactly 2 pages for one
- * 8-card batch).
- * `pairs` = array of { front, back } image data URLs.
+ * PAGE ORDER (owner request 2026-12-10 — duplex sheets): each batch of 8
+ * pairs composes as [fronts page, THEN the backs page OF THOSE SAME cards]
+ * before the next batch starts — so printing double-sided (long-edge flip)
+ * puts every back exactly behind its front. `pairs` = [{ front, back }].
  */
 async function composeCardsPdf({ pairs = [], fileName = 'nokhba-student-cards.pdf', download = true, label = 'student QR cards' } = {}) {
   if (!pairs.length) return { success: false, skipped: true }
@@ -717,8 +718,15 @@ async function composeCardsPdf({ pairs = [], fileName = 'nokhba-student-cards.pd
     }
   }
 
-  placeFaces(pairs.map((p) => p.front), 'FRONT')
-  placeFaces(pairs.map((p) => p.back), 'BACK')
+  // SHEET-BY-SHEET composition (owner request 2026-12-10): every batch of 8
+  // pairs prints its fronts page immediately followed by the backs page of
+  // THE SAME cards — duplex (long-edge flip) then aligns each back behind
+  // its front. A single pair still gives page 1 = front, page 2 = back.
+  for (let base = 0; base < pairs.length; base += PER_PAGE) {
+    const batch = pairs.slice(base, base + PER_PAGE)
+    placeFaces(batch.map((p) => p.front), 'FRONT')
+    placeFaces(batch.map((p) => p.back), 'BACK')
+  }
 
   if (download) {
     doc.save(fileName)
