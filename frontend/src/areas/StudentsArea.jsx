@@ -1091,7 +1091,7 @@ function CardsPrintModal({ isArabic, studentCount, placeholderCount, setPlacehol
         </p>
         <div className="rounded-xl p-3 mb-3" style={{ background: 'var(--surface-container, rgba(20,45,98,.06))', border: '1px solid var(--surface-border)' }}>
           <p className="text-[.78rem] font-extrabold m-0 mb-2">{isArabic ? 'شكل الكرت' : 'Card style'}</p>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-5 gap-2">
             {styles.map((s) => {
               const active = s.id === cardStyle
               return (

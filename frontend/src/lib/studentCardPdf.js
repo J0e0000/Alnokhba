@@ -11,10 +11,11 @@
  *           «النخبة · إدارة الحصص الذكية», the block centered vertically.
  *   BLANK STOCK = same balance: lockup + three dashed write-in rows, and a
  *           centered dashed QR tile on the back.
- * Four selectable gradient styles — A Midnight Blue, B Ivory Gold (DEFAULT),
- * C Emerald Night, D Sunset Violet — chosen in the cards modal and persisted
- * per device; getSavedCardStyle() drives every print path that doesn't pass
- * an explicit style (note #31-2: the choice must drive EVERY path).
+ * Five selectable styles — درع النخبة (owner choice 2026-12-10, DEFAULT) plus
+ * the four gradients A Midnight Blue, B Ivory Gold, C Emerald Night,
+ * D Sunset Violet — chosen in the cards modal and persisted per device;
+ * getSavedCardStyle() drives every print path that doesn't pass an explicit
+ * style (note #31-2: the choice must drive EVERY path).
  *
  * PDF PAGE ORDER (owner request 2026-12-10 — duplex sheets): the PDF is
  * composed SHEET BY SHEET — page 1 = the FRONTS of batch 1, page 2 = the
@@ -94,11 +95,32 @@ export const CARD_STYLES = {
     border: 'rgba(255,255,255,.28)',
     sub: 'rgba(255,255,255,.62)',
   },
+  // درع النخبة (owner choice 2026-12-10 — showcase v6, Canva Crest/Shield):
+  // flat cream face, navy shield with gold rim carrying the diamond +
+  // wordmark, white data chips under the name, QR in a shield-cut tile with
+  // a gold base. kind:'shield' routes the four painters to the dedicated
+  // shield layout below — the gradient painters stay untouched.
+  'nokhba-shield': {
+    id: 'nokhba-shield',
+    label: 'درع النخبة — التصميم الجديد',
+    kind: 'shield',
+    swatch: ['#0B1F3A', '#C9A24B'],
+    flat: '#F6F1E4',
+    accent: '#C9A24B',
+    nameColor: '#0B1F3A',
+    codeColor: '#7A5B16',
+    chipline: '#E4DCC6',
+    border: 'rgba(201,162,75,.55)',
+    sub: '#8A8471',
+  },
 }
 
-export const DEFAULT_CARD_STYLE = 'ivory-gold' // notes #30/#32: B is the default
+export const DEFAULT_CARD_STYLE = 'nokhba-shield' // owner choice 2026-12-10
 
-const STYLE_LS_KEY = 'alnokhba_card_style'
+// v2 storage key: the owner picked درع النخبة as THE design, so any old
+// saved choice under the v1 key is intentionally re-baselined to the new
+// default instead of silently keeping a pre-shield style on old devices.
+const STYLE_LS_KEY = 'alnokhba_card_style_v2'
 
 export function normalizeCardStyle(style) {
   return CARD_STYLES[style] ? style : DEFAULT_CARD_STYLE
@@ -132,8 +154,9 @@ const loadFonts = (() => {
   return () => {
     if (!done) {
       const faces = [
-        '300 22px Cairo', '400 20px Cairo', '700 18px Cairo', '700 19px Cairo',
-        '800 30px Cairo', '900 44px Cairo', '900 60px Cairo', '900 66px Cairo',
+        '300 22px Cairo', '400 20px Cairo', '600 22px Cairo', '700 18px Cairo', '700 19px Cairo',
+        '700 22px Cairo', '700 27px Cairo', '800 30px Cairo', '800 46px Cairo', '800 58px Cairo',
+        '900 32px Cairo', '900 44px Cairo', '900 60px Cairo', '900 66px Cairo',
       ]
       done = Promise.all(faces.map((f) => document.fonts.load(f, 'النخبة').catch(() => undefined)))
     }
@@ -161,13 +184,14 @@ function setLetterSpacing(ctx, spacing) {
 }
 
 /** Shrink-to-fit one line: returns the font size (≤ startSize) that renders
- * `text` within `maxWidth`, never falling below `minSize`. */
-function fitFontSize(ctx, text, startSize, minSize, maxWidth) {
+ * `text` within `maxWidth`, never falling below `minSize`. Weight is 900 by
+ * default; the shield fronts call it with 800 (the chosen design's weight). */
+function fitFontSize(ctx, text, startSize, minSize, maxWidth, weight = 900) {
   let size = startSize
-  ctx.font = `900 ${size}px ${FONT}`
+  ctx.font = `${weight} ${size}px ${FONT}`
   while (size > minSize && ctx.measureText(text).width > maxWidth) {
     size -= 2
-    ctx.font = `900 ${size}px ${FONT}`
+    ctx.font = `${weight} ${size}px ${FONT}`
   }
   return size
 }
@@ -365,6 +389,150 @@ function drawLogoLockup(ctx, style, cx, cy) {
   ctx.restore()
 }
 
+/* ═══ درع النخبة (nokhba-shield) — dedicated layout ═══════════════════════
+   Owner choice 2026-12-10 (showcase v6, Canva Crest/Shield). Flat cream
+   face; navy shield with a gold rim carrying the diamond + wordmark (the
+   new logo's bowl+diamond); name below; white data chips; QR on the back
+   inside a shield-cut tile with a gold base. The QR itself is drawn by the
+   UNCHANGED drawDotQR (EC 'H', touching dots — the geometry already verified
+   scannable), only the frame around it is new. */
+
+const SHIELD_SRC_W = 74 // SVG viewBox width the path coords below are written in
+const SHIELD_PATH_OUTER = 'M37 2 L70 12 V44 C70 62 55 74 37 80 C19 74 4 62 4 44 V12 Z'
+const SHIELD_PATH_INNER = 'M37 10 L63 18 V44 C63 58 51 68 37 73 C23 68 11 58 11 44 V18 Z'
+const shieldPaths = (() => {
+  let cache = null
+  return () => {
+    if (!cache) cache = { outer: new Path2D(SHIELD_PATH_OUTER), inner: new Path2D(SHIELD_PATH_INNER) }
+    return cache
+  }
+})()
+
+function paintShieldFace(ctx, W, H, style) {
+  roundRectPath(ctx, 0, 0, W, H, 44)
+  ctx.fillStyle = style.flat
+  ctx.fill()
+}
+
+/** The shield emblem scaled to (w × h) px with its top-left at
+ * (cx − w/2, top): navy body, gold rim (2.5 SVG units) + faint inner
+ * outline, gold diamond and النخبة wordmark inside the body. */
+function drawShieldEmblem(ctx, cx, top, w, h, style) {
+  const { outer, inner } = shieldPaths()
+  const s = w / SHIELD_SRC_W
+  ctx.save()
+  ctx.translate(cx - w / 2, top)
+  ctx.scale(s, s)
+  ctx.fillStyle = '#0B1F3A'
+  ctx.fill(outer)
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = style.accent
+  ctx.lineWidth = 2.5
+  ctx.stroke(outer)
+  ctx.save()
+  ctx.globalAlpha = 0.55
+  ctx.lineWidth = 1
+  ctx.stroke(inner)
+  ctx.restore()
+  ctx.restore()
+  // Diamond + wordmark centered inside the body (upper part of the shield)
+  const bodyCx = cx
+  const bodyCy = top + h * 0.44
+  const dm = w * 0.13
+  ctx.save()
+  ctx.fillStyle = style.accent
+  ctx.translate(bodyCx, bodyCy - w * 0.09)
+  ctx.rotate(Math.PI / 4)
+  roundRectPath(ctx, -dm / 2, -dm / 2, dm, dm, dm * 0.22)
+  ctx.fill()
+  ctx.restore()
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillStyle = style.accent
+  ctx.font = `900 ${Math.round(w * 0.185)}px ${FONT}`
+  ctx.fillText('النخبة', bodyCx, bodyCy + w * 0.185)
+  ctx.textBaseline = 'top'
+}
+
+/** Measure the white data pills (showcase v6 .chip2): shrink the font until
+ * the row fits, return { size, ws, total, gap, h } — or null when empty. */
+function measureShieldChips(ctx, items, W) {
+  const list = (items || []).filter(Boolean)
+  if (!list.length) return null
+  let size = 27
+  const gap = 16
+  const PAD = 28
+  const MAXW = W - 170
+  const widths = (s) => {
+    ctx.font = `700 ${s}px ${FONT}`
+    return list.map((t) => ctx.measureText(t).width + PAD * 2)
+  }
+  let ws = widths(size)
+  let total = ws.reduce((a, b) => a + b, 0) + gap * (list.length - 1)
+  while (size > 19 && total > MAXW) {
+    size -= 2
+    ws = widths(size)
+    total = ws.reduce((a, b) => a + b, 0) + gap * (list.length - 1)
+  }
+  return { size, ws, total, gap, h: Math.round(size * 1.9) }
+}
+
+/** Draw the measured pills as one centered row (RTL: first chip rightmost).
+ * x is the row's RIGHT edge and advances leftward — each pill is drawn
+ * right-edge anchored at [x−w, x] so consecutive pills never overlap. */
+function drawShieldChips(ctx, m, items, cy, W, style) {
+  const list = (items || []).filter(Boolean)
+  if (!m || !list.length) return
+  let x = W / 2 + m.total / 2
+  const r = Math.round(m.h * 0.36)
+  ctx.textAlign = 'center'
+  list.forEach((t, i) => {
+    const w = m.ws[i]
+    const cxp = x - w
+    roundRectPath(ctx, cxp, cy, w, m.h, r)
+    ctx.fillStyle = '#FFFFFF'
+    ctx.fill()
+    ctx.strokeStyle = style.chipline || '#E4DCC6'
+    ctx.lineWidth = 2.2
+    ctx.stroke()
+    ctx.fillStyle = style.nameColor
+    ctx.font = `700 ${m.size}px ${FONT}`
+    ctx.textBaseline = 'middle'
+    ctx.fillText(t, cxp + w / 2, cy + m.h / 2 + 1)
+    ctx.textBaseline = 'top'
+    x -= w + m.gap
+  })
+}
+
+/** Muted footer micro-line: the center's name AS STORED (note #13b), falling
+ * back to the academy tagline when branding has no name yet. */
+function drawShieldFooter(ctx, W, H, centerName, style) {
+  ctx.save()
+  ctx.textAlign = 'center'
+  ctx.fillStyle = style.sub
+  ctx.font = `600 22px ${FONT}`
+  setLetterSpacing(ctx, '1px')
+  ctx.fillText(String(centerName || 'النخبة · إدارة الحصص الذكية').slice(0, 48), W / 2, H - 52)
+  setLetterSpacing(ctx, '0px')
+  ctx.restore()
+}
+
+/** Rounded rect with independent top/bottom radii — the shield-cut QR tile
+ * (tight top corners, wide bottom corners, echoing the crest). */
+function shieldTilePath(ctx, x, y, w, h, rTop, rBottom) {
+  ctx.beginPath()
+  ctx.moveTo(x + rTop, y)
+  ctx.lineTo(x + w - rTop, y)
+  ctx.arcTo(x + w, y, x + w, y + rTop, rTop)
+  ctx.lineTo(x + w, y + h - rBottom)
+  ctx.arcTo(x + w, y + h, x + w - rBottom, y + h, rBottom)
+  ctx.lineTo(x + rBottom, y + h)
+  ctx.arcTo(x, y + h, x, y + h - rBottom, rBottom)
+  ctx.lineTo(x, y + rTop)
+  ctx.arcTo(x, y, x + rTop, y, rTop)
+  ctx.closePath()
+}
+
 /**
  * FRONT (note #32-2 + #8-2): logo + student NAME + F-code over a thin accent
  * line + stage/group — the student's own identity; their own QR on the back.
@@ -378,6 +546,59 @@ export async function paintCardFront({ student, style: styleId, centerName } = {
   const { canvas, ctx } = newCardCanvas()
   const W = CARD_W_PX
   const H = CARD_H_PX
+  // ── درع النخبة layout (owner choice): flat cream + shield emblem + name +
+  // white data chips; the whole block measured and centered vertically.
+  if (style.kind === 'shield') {
+    paintShieldFace(ctx, W, H, style)
+    const name = String(student?.name || '').trim()
+    const code = String(student?.code || '').trim()
+    const meta = [student?.group_name, student?.stage].filter(Boolean).join(' · ')
+    const SH_W = 173
+    const SH_H = 191
+    const GAP_EMBLEM_NAME = 20
+    const GAP_NAME_CHIPS = 18
+    const maxW = W - 170
+    let nameSize = 0
+    let nameLines = []
+    if (name) {
+      nameSize = fitFontSize(ctx, name, 58, 34, maxW, 800)
+      nameLines = [name]
+      if (nameSize <= 34 && name.includes(' ')) {
+        const words = name.split(/\s+/)
+        let best = null
+        ctx.font = `800 46px ${FONT}`
+        for (let k = 1; k < words.length; k += 1) {
+          const l1 = words.slice(0, k).join(' ')
+          const l2 = words.slice(k).join(' ')
+          const spread = Math.abs(ctx.measureText(l1).width - ctx.measureText(l2).width)
+          if (!best || spread < best.spread) best = { l1, l2, spread }
+        }
+        nameLines = [best.l1, best.l2]
+        nameSize = Math.min(fitFontSize(ctx, best.l1, 46, 28, maxW, 800), fitFontSize(ctx, best.l2, 46, 28, maxW, 800))
+      }
+    }
+    const nameH = name ? (nameLines.length === 1 ? nameSize : nameSize * 2 + 12) : 0
+    const chips = [`كود ${code}`.trim(), meta].filter((t) => t && t !== 'كود')
+    const m = measureShieldChips(ctx, chips, W)
+    const chipsH = m ? m.h : 0
+    const footerZone = 56
+    const blockH = SH_H + (name ? GAP_EMBLEM_NAME + nameH : 0) + (m ? GAP_NAME_CHIPS + chipsH : 0)
+    const y0 = 44 + ((H - 44 - footerZone) - blockH) / 2
+    let y = y0
+    drawShieldEmblem(ctx, W / 2, y, SH_W, SH_H, style)
+    y += SH_H + (name ? GAP_EMBLEM_NAME : 0)
+    if (name) {
+      ctx.textAlign = 'center'
+      ctx.font = `800 ${nameSize}px ${FONT}`
+      ctx.fillStyle = style.nameColor
+      ctx.fillText(nameLines[0], W / 2, y)
+      if (nameLines.length === 2) ctx.fillText(nameLines[1], W / 2, y + nameSize + 12)
+      y += nameH + (m ? GAP_NAME_CHIPS : 0)
+    }
+    if (m) drawShieldChips(ctx, m, chips, y, W, style)
+    drawShieldFooter(ctx, W, H, centerName, style)
+    return canvas
+  }
   paintFace(ctx, style)
   drawInnerFrame(ctx, style, W, H)
   drawCornerShapes(ctx, W, H)
@@ -481,6 +702,58 @@ export async function paintCardBack({ link, student, style: styleId, centerName 
   const { canvas, ctx } = newCardCanvas()
   const W = CARD_W_PX
   const H = CARD_H_PX
+  // ── درع النخبة back (owner choice): the QR in a shield-cut white tile with
+  // a gold base, then code → «امسح لتسجيل الحضور» → the center's name.
+  if (style.kind === 'shield') {
+    paintShieldFace(ctx, W, H, style)
+    const code = String(student?.code || '').trim()
+    const TILE = 368
+    const RT = 28
+    const RB = 62
+    const codeH = 28
+    const scanH = 30
+    const centerH = 22
+    const blockH = TILE + 22 + (code ? codeH + 12 : 0) + scanH + 10 + centerH
+    const y0 = 48 + ((H - 48 - 48) - blockH) / 2
+    const tx = W / 2 - TILE / 2
+    shieldTilePath(ctx, tx, y0, TILE, TILE, RT, RB)
+    ctx.fillStyle = QR_PANEL_BG
+    ctx.fill()
+    ctx.strokeStyle = '#0B1F3A'
+    ctx.lineWidth = 5
+    ctx.stroke()
+    // Gold base: paint over the navy stroke at the bottom edge, clipped to
+    // the tile shape so the wide bottom corners keep their rounding.
+    ctx.save()
+    shieldTilePath(ctx, tx, y0, TILE, TILE, RT, RB)
+    ctx.clip()
+    ctx.fillStyle = style.accent
+    ctx.fillRect(tx, y0 + TILE - 15, TILE, 15)
+    ctx.restore()
+    if (link) {
+      try {
+        await drawDotQR(ctx, link, W / 2, y0 + TILE / 2, TILE - 64, logoImg)
+      } catch { /* leave the empty well on failure */ }
+    }
+    let by = y0 + TILE + 22
+    ctx.textAlign = 'center'
+    if (code) {
+      ctx.font = `800 ${codeH}px ${MONO}`
+      setLetterSpacing(ctx, '4px')
+      ctx.fillStyle = style.codeColor
+      ctx.fillText(code, W / 2, by)
+      setLetterSpacing(ctx, '0px')
+      by += codeH + 12
+    }
+    ctx.font = `800 ${scanH}px ${FONT}`
+    ctx.fillStyle = '#0B1F3A'
+    ctx.fillText('امسح لتسجيل الحضور', W / 2, by)
+    by += scanH + 10
+    ctx.font = `700 ${centerH}px ${FONT}`
+    ctx.fillStyle = style.sub
+    ctx.fillText(String(centerName || 'مركز النخبة التعليمي').slice(0, 40), W / 2, by)
+    return canvas
+  }
   paintFace(ctx, style)
   drawInnerFrame(ctx, style, W, H)
   drawCornerShapes(ctx, W, H)
@@ -537,6 +810,38 @@ export async function paintBlankFront({ style: styleId, centerName } = {}) {
   const { canvas, ctx } = newCardCanvas()
   const W = CARD_W_PX
   const H = CARD_H_PX
+  // ── درع النخبة blank front (owner choice): shield emblem + three dashed
+  // write-in rows on the flat cream face — same balance as the student front.
+  if (style.kind === 'shield') {
+    paintShieldFace(ctx, W, H, style)
+    const SH_W = 150
+    const SH_H = 166
+    const GAP_EMBLEM_ROWS = 30
+    const ROW_STRIDE = 84
+    const rowsH = 2 * ROW_STRIDE + 28
+    const blockH = SH_H + GAP_EMBLEM_ROWS + rowsH
+    const y0 = 44 + ((H - 44 - 56) - blockH) / 2
+    drawShieldEmblem(ctx, W / 2, y0, SH_W, SH_H, style)
+    ctx.textAlign = 'center'
+    ctx.strokeStyle = style.sub
+    ctx.fillStyle = style.sub
+    ctx.lineWidth = 2.5
+    ctx.setLineDash([12, 10])
+    const labels = ['الاسم', 'كود الطالب', 'المجموعة / المرحلة']
+    const rowTop = (i) => y0 + SH_H + GAP_EMBLEM_ROWS + i * ROW_STRIDE
+    labels.forEach((label, i) => {
+      ctx.font = `600 22px ${FONT}`
+      ctx.fillText(label, W / 2 - 334, rowTop(i))
+      const ly = rowTop(i) + 28
+      ctx.beginPath()
+      ctx.moveTo(W / 2 - 300, ly)
+      ctx.lineTo(W / 2 + 300, ly)
+      ctx.stroke()
+    })
+    ctx.setLineDash([])
+    drawShieldFooter(ctx, W, H, centerName, style)
+    return canvas
+  }
   paintFace(ctx, style)
   drawInnerFrame(ctx, style, W, H)
   drawCornerShapes(ctx, W, H)
@@ -577,6 +882,33 @@ export async function paintBlankBack({ style: styleId, centerName } = {}) {
   const { canvas, ctx } = newCardCanvas()
   const W = CARD_W_PX
   const H = CARD_H_PX
+  // ── درع النخبة blank back (owner choice): dashed shield-cut tile + the
+  // center's name + tagline (no code — no student exists yet; note #13b).
+  if (style.kind === 'shield') {
+    paintShieldFace(ctx, W, H, style)
+    ctx.textAlign = 'center'
+    ctx.strokeStyle = style.sub
+    ctx.fillStyle = style.sub
+    ctx.lineWidth = 3
+    ctx.setLineDash([14, 11])
+    const TILE = 368
+    const centerH = 22
+    const taglineH = 18
+    const blockH = TILE + 22 + centerH + 8 + taglineH
+    const y0 = 48 + ((H - 48 - 48) - blockH) / 2
+    shieldTilePath(ctx, W / 2 - TILE / 2, y0, TILE, TILE, 28, 62)
+    ctx.stroke()
+    ctx.setLineDash([])
+    let by = y0 + TILE + 22
+    ctx.font = `700 ${centerH}px ${FONT}`
+    ctx.fillStyle = style.codeColor
+    ctx.fillText(String(centerName || 'مركز النخبة التعليمي').slice(0, 40), W / 2, by)
+    by += centerH + 8
+    ctx.font = `700 ${taglineH}px ${FONT}`
+    ctx.fillStyle = style.sub
+    ctx.fillText('النخبة · إدارة الحصص الذكية', W / 2, by)
+    return canvas
+  }
   paintFace(ctx, style)
   drawInnerFrame(ctx, style, W, H)
   drawCornerShapes(ctx, W, H)
