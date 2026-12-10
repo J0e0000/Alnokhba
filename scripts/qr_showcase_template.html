@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>تصاميم كروت QR الجديدة — النخبة Edu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#0B1F3A; --navy-2:#16365F; --gold:#C9A24B; --gold-deep:#7A5B16;
+    --cream:#F6F1E4; --paper:#FAF7EF; --line:#E4DCC6; --muted:#8A8471;
+    --green:#0E7A4F;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--navy);
+    font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:34px 20px 80px}
+
+  /* ── hero ─────────────────────────────────────────────── */
+  .hero{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+    border-radius:18px; padding:30px 30px 26px; color:#fff;
+    box-shadow:0 14px 40px rgba(11,31,58,.18); position:relative; overflow:hidden;
+  }
+  .hero::before{
+    content:''; position:absolute; inset:9px; border:1px solid rgba(201,162,75,.5);
+    border-radius:12px; pointer-events:none;
+  }
+  .hero .brand{font-size:30px;font-weight:900;color:var(--gold);line-height:1.2}
+  .hero .sub{font-size:13px;font-weight:600;color:rgba(255,255,255,.72);margin-top:2px}
+  .hero h1{font-size:22px;font-weight:800;margin:18px 0 6px;color:#fff}
+  .hero p{font-size:14px;font-weight:600;color:rgba(255,255,255,.8);margin:0;max-width:70ch;line-height:1.9}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .chip{background:rgba(201,162,75,.14);border:1px solid rgba(201,162,75,.45);color:var(--gold);
+    border-radius:999px;padding:6px 16px;font-size:12.5px;font-weight:700}
+
+  /* ── variant layout ───────────────────────────────────── */
+  .variant{margin-top:44px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 26px 30px;
+    box-shadow:0 8px 26px rgba(11,31,58,.06)}
+  .vhead{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .vnum{width:46px;height:46px;border-radius:12px;background:var(--navy);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;flex-shrink:0}
+  .vhead h2{font-size:19px;font-weight:800;margin:0}
+  .vhead .tag{font-size:11.5px;font-weight:700;color:var(--gold-deep);background:var(--cream);
+    border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+  .vdesc{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.9;margin:4px 0 18px;max-width:88ch}
+  .faces{display:flex;gap:26px;flex-wrap:wrap}
+  figure.face{margin:0}
+  figcaption{font-size:12.5px;font-weight:800;color:var(--gold-deep);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  figcaption::before{content:'';width:8px;height:8px;background:var(--gold);border-radius:2px;display:inline-block}
+  .card{
+    width:440px; aspect-ratio:85.6/53.98; border-radius:14px; position:relative; overflow:hidden;
+    box-shadow:0 12px 30px rgba(11,31,58,.16);
+  }
+  .card *{line-height:1.4}
+  .qrbox{display:flex;align-items:center;justify-content:center}
+  .qrbox svg{width:100%;height:100%;display:block}
+  .wordmark{font-weight:900;letter-spacing:.5px}
+
+  /* v1 الملكي المذهّب */
+  .v1f{background:linear-gradient(135deg,#0B1F3A 0%,#16365F 70%,#1D4478 100%);color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+  .v1f::before{content:'';position:absolute;inset:9px;border:1.5px solid rgba(201,162,75,.65);border-radius:9px}
+  .v1f::after{content:'';position:absolute;inset:14px;border:.5px solid rgba(201,162,75,.35);border-radius:7px}
+  .diamond{width:16px;height:16px;background:var(--gold);transform:rotate(45deg);border-radius:3px}
+  .v1f .wm{font-size:24px;color:var(--gold);margin-top:2px}
+  .v1f .nm{font-size:29px;font-weight:800;color:#fff}
+  .v1f .rule{width:70px;height:2px;background:var(--gold);opacity:.85;border-radius:2px}
+  .v1f .meta{font-size:13px;font-weight:700;color:rgba(255,255,255,.85)}
+  .v1f .meta b{color:var(--gold)}
+  .v1f .tag{font-size:11px;font-weight:600;color:rgba(255,255,255,.55);position:absolute;bottom:18px;left:0;right:0}
+  .v1b{background:linear-gradient(135deg,#0B1F3A 0%,#16365F 100%);color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+  .v1b::before{content:'';position:absolute;inset:9px;border:1.5px solid rgba(201,162,75,.65);border-radius:9px}
+  .v1b .tile{width:170px;height:170px;background:#fff;border:3px solid var(--gold);border-radius:14px;padding:12px}
+  .v1b .scan{font-size:14px;font-weight:800;color:var(--gold)}
+  .v1b .tg{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.6)}
+
+  /* v2 الشهادة */
+  .v2f{background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+  .v2f::before{content:'';position:absolute;inset:10px;border:2px solid var(--navy);border-radius:8px}
+  .v2f::after{content:'';position:absolute;inset:16px;border:1px solid var(--gold);border-radius:6px}
+  .v2f .corner{position:absolute;width:26px;height:26px;border-color:var(--navy);border-style:solid;border-width:0}
+  .v2f .c1{top:16px;right:16px;border-top-width:3px;border-right-width:3px}
+  .v2f .c2{top:16px;left:16px;border-top-width:3px;border-left-width:3px}
+  .v2f .c3{bottom:16px;right:16px;border-bottom-width:3px;border-right-width:3px}
+  .v2f .c4{bottom:16px;left:16px;border-bottom-width:3px;border-left-width:3px}
+  .v2f .wm{font-size:21px;color:var(--navy)}
+  .v2f .sub{font-size:10.5px;font-weight:600;color:var(--muted)}
+  .v2f .nm{font-size:28px;font-weight:800;color:var(--navy);margin-top:4px}
+  .v2f .rule{width:64px;height:2px;background:var(--gold)}
+  .v2f .meta{font-size:12.5px;font-weight:700;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 16px}
+  .v2b{background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  .v2b::before{content:'';position:absolute;inset:10px;border:2px solid var(--navy);border-radius:8px}
+  .v2b .tile{width:164px;height:164px;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:11px}
+  .v2b .scan{font-size:13px;font-weight:800;color:var(--navy)}
+  .v2b .tg{font-size:10.5px;font-weight:600;color:var(--gold-deep)}
+
+  /* v3 الشريط الذهبي */
+  .v3f{background:#fff;display:flex}
+  .v3f .band,.v3b .band{width:86px;background:linear-gradient(180deg,var(--gold) 0%,#B18C3B 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0}
+  .v3f .band .dm{width:14px;height:14px;background:var(--navy);transform:rotate(45deg);border-radius:3px}
+  .v3f .band .vline{width:1.5px;flex:1;background:rgba(11,31,58,.25);margin:10px 0}
+  .v3f .band .wm{writing-mode:vertical-rl;font-size:15px;color:var(--navy);letter-spacing:2px}
+  .v3f .body{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:0 26px}
+  .v3f .nm{font-size:27px;font-weight:800;color:var(--navy)}
+  .v3f .code{font-size:13px;font-weight:800;color:var(--gold-deep);background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-family:'DM Mono',ui-monospace,monospace;direction:ltr}
+  .v3f .meta{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .v3f .tag{font-size:10.5px;font-weight:600;color:var(--muted);position:absolute;bottom:14px;right:104px}
+  .v3b{background:#fff;display:flex;flex-direction:row-reverse}
+  .v3b .band .dm{width:14px;height:14px;background:var(--navy);transform:rotate(45deg);border-radius:3px}
+  .v3b .band .vline{width:1.5px;flex:1;background:rgba(11,31,58,.25);margin:10px 0}
+  .v3b .band .wm{writing-mode:vertical-rl;font-size:15px;color:var(--navy);letter-spacing:2px}
+  .v3b .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  .v3b .tile{width:160px;height:160px;border:2.5px solid var(--gold);border-radius:12px;padding:10px;background:#fff}
+  .v3b .scan{font-size:13px;font-weight:800;color:var(--navy)}
+  .v3b .tg{font-size:10.5px;font-weight:600;color:var(--muted)}
+
+  /* v4 الحد الأدنى */
+  .v4f{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+  .v4f::before{content:'';position:absolute;inset:10px;border:1px solid var(--navy);opacity:.85}
+  .v4f .mk{position:absolute;top:22px;right:24px;display:flex;align-items:center;gap:8px}
+  .v4f .mk .dm{width:11px;height:11px;background:var(--gold);transform:rotate(45deg);border-radius:2px}
+  .v4f .mk span{font-size:12px;font-weight:800;color:var(--navy)}
+  .v4f .nm{font-size:31px;font-weight:900;color:var(--navy)}
+  .v4f .rule{width:46px;height:2.5px;background:var(--gold)}
+  .v4f .code{font-size:13px;font-weight:700;color:var(--muted);font-family:'DM Mono',ui-monospace,monospace;direction:ltr}
+  .v4f .meta{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .v4b{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+  .v4b::before{content:'';position:absolute;inset:10px;border:1px solid var(--navy);opacity:.85}
+  .v4b .qrbox{width:178px;height:178px}
+  .v4b .scan{font-size:13px;font-weight:800;color:var(--navy)}
+  .v4b .tg{font-size:10.5px;font-weight:600;color:var(--muted)}
+
+  /* v5 الدائرة الذهبية */
+  .v5f{background:radial-gradient(120% 130% at 50% -10%,#1D4478 0%,var(--navy) 55%);color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+  .v5f .ring{width:112px;height:112px;border-radius:50%;border:2.5px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative}
+  .v5f .ring::before{content:'';position:absolute;inset:5px;border:.5px solid rgba(201,162,75,.5);border-radius:50%}
+  .v5f .ring .dm{width:13px;height:13px;background:var(--gold);transform:rotate(45deg);border-radius:3px}
+  .v5f .ring .wm{font-size:17px;color:var(--gold)}
+  .v5f .nm{font-size:25px;font-weight:800}
+  .v5f .meta{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.8)}
+  .v5f .meta b{color:var(--gold)}
+  .v5b{background:radial-gradient(120% 130% at 50% 110%,#1D4478 0%,var(--navy) 55%);color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+  .v5b .halo{padding:12px;border-radius:50%;background:conic-gradient(from 0deg,rgba(201,162,75,.28),rgba(201,162,75,.06),rgba(201,162,75,.28),rgba(201,162,75,.06),rgba(201,162,75,.28))}
+  .v5b .tile{width:158px;height:158px;background:#fff;border:2.5px solid var(--gold);border-radius:50%;padding:16px}
+  .v5b .scan{font-size:13.5px;font-weight:800;color:var(--gold)}
+  .v5b .tg{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.65)}
+
+  /* v6 الدرع */
+  .v6f{background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center}
+  .v6f .shield{width:74px;height:82px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .v6f .shield svg{position:absolute;inset:0;width:100%;height:100%}
+  .v6f .shield .in{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .v6f .shield .dm{width:9px;height:9px;background:var(--gold);transform:rotate(45deg);border-radius:2px}
+  .v6f .shield .wm{font-size:13px;color:var(--gold)}
+  .v6f .nm{font-size:25px;font-weight:800;color:var(--navy)}
+  .v6f .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .v6f .chip2{font-size:11.5px;font-weight:700;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 12px}
+  .v6f .tag{font-size:10.5px;font-weight:600;color:var(--muted)}
+  .v6b{background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  .v6b .tile{width:158px;height:158px;background:#fff;border:2px solid var(--navy);border-bottom:5px solid var(--gold);border-radius:12px 12px 26px 26px;padding:11px}
+  .v6b .scan{font-size:13px;font-weight:800;color:var(--navy)}
+  .v6b .tg{font-size:10.5px;font-weight:600;color:var(--gold-deep)}
+
+  /* footer */
+  .notes{margin-top:40px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 26px}
+  .notes h3{font-size:15px;font-weight:800;margin:0 0 10px;color:var(--navy)}
+  .notes li{font-size:13.5px;font-weight:600;color:var(--body,#3A4356);line-height:2}
+  .ok-badge{display:inline-block;background:rgba(14,122,79,.1);color:var(--green);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800}
+  @media (max-width:520px){ .card{width:100%} .wrap{padding:18px 12px 60px} .hero{padding:22px 18px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="brand wordmark">النخبة</div>
+    <div class="sub">إدارة الحصص الذكية</div>
+    <h1>اتجاهات تصميم جديدة لكروت QR — مستوحاة من قوالب Canva</h1>
+    <p>ستة اتجاهات تصميم مقترحة لكرت الطالب (الوجه الأمامي + الوجه الخلفي) بنفس المقاس الدولي ID-1 المستخدم حاليًا في ملفات الطباعة. الكود نفسه لا يتغير إطلاقًا — التصميم إطار حول رابط بوابة الطالب الحقيقي.</p>
+    <div class="chips">
+      <span class="chip">كحلي #0B1F3A</span>
+      <span class="chip">ذهبي #C9A24B</span>
+      <span class="chip">كريمي #F6F1E4</span>
+      <span class="chip">85.6 × 53.98 مم (ID-1)</span>
+      <span class="chip">QR قابل للمسح — نفس الرابط الحالي</span>
+    </div>
+  </header>
+
+  <!-- ═══ 1 الملكي المذهّب ═══ -->
+  <article class="variant" id="v1">
+    <div class="vhead"><span class="vnum">1</span><h2>الملكي المذهّب</h2><span class="tag">Canva: Badge Royale</span></div>
+    <p class="vdesc">أقرب اتجاه لهوية النخبة الحالية: كحلي ملكي بإطار ذهبي مزدوج، معيّن ذهبي فوق الاسم، والكود بارز بالذهبي. فخم ومتناسق مع الشعار الجديد، ويظل واضحًا في الطباعة الليلية أو الملونة.</p>
+    <div class="faces">
+      <figure class="face">
+        <figcaption>الوجه الأمامي</figcaption>
+        <div class="card v1f">
+          <span class="diamond"></span>
+          <div class="wm wordmark">النخبة</div>
+          <div class="nm">أحمد محمود عبد الله</div>
+          <div class="rule"></div>
+          <div class="meta">كود <b>F-1024</b> · الصف الثالث الثانوي</div>
+          <div class="tag">النخبة · إدارة الحصص الذكية</div>
+        </div>
+      </figure>
+      <figure class="face">
+        <figcaption>الوجه الخلفي</figcaption>
+        <div class="card v1b">
+          <div class="tile qrbox">{{QR_NAVY}}</div>
+          <div class="scan">امسح لتسجيل الحضور</div>
+          <div class="tg">النخبة · إدارة الحصص الذكية</div>
+        </div>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ═══ 2 الشهادة ═══ -->
+  <article class="variant" id="v2">
+    <div class="vhead"><span class="vnum">2</span><h2>الشهادة الكلاسيكية</h2><span class="tag">Canva: Certificate</span></div>
+    <p class="vdesc">روح شهادات التميز: ورقة كريمية، إطار كحلي مزدوج بخط ذهبي داخلي وزوايا مزخرفة، الاسم في المنتصف كسطر تكريم. يليق بمركز تعليمي يريد إحساس «الجائزة» في يد الطالب.</p>
+    <div class="faces">
+      <figure class="face">
+        <figcaption>الوجه الأمامي</figcaption>
+        <div class="card v2f">
+          <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+          <div class="wm wordmark">النخبة</div>
+          <div class="sub">إدارة الحصص الذكية</div>
+          <div class="nm">أحمد محمود عبد الله</div>
+          <div class="rule"></div>
+          <div class="meta">كود F-1024 · الصف الثالث الثانوي</div>
+        </div>
+      </figure>
+      <figure class="face">
+        <figcaption>الوجه الخلفي</figcaption>
+        <div class="card v2b">
+          <div class="tile qrbox">{{QR_NAVY}}</div>
+          <div class="scan">امسح لتسجيل الحضور</div>
+          <div class="tg">النخبة · إدارة الحصص الذكية</div>
+        </div>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ═══ 3 الشريط الذهبي ═══ -->
+  <article class="variant" id="v3">
+    <div class="vhead"><span class="vnum">3</span><h2>الشريط الذهبي</h2><span class="tag">Canva: Vertical Band Card</span></div>
+    <p class="vdesc">توقيع جانبي ذهبي بشريط رأسي يحمل شعار النخبة، والاسم يمين بمساحة واسعة. عصري ومختلف عن أي كروت تقليدية، والظهر يعكس الشريط ليتقابل الوجهان عند الطباعة على الوجهين.</p>
+    <div class="faces">
+      <figure class="face">
+        <figcaption>الوجه الأمامي</figcaption>
+        <div class="card v3f">
+          <div class="band"><span class="dm"></span><span class="vline"></span><span class="wm wordmark">النخبة</span></div>
+          <div class="body">
+            <div class="nm">أحمد محمود عبد الله</div>
+            <div class="code">F-1024</div>
+            <div class="meta">الصف الثالث الثانوي · مجموعة بمعادين</div>
+            <div class="tag">النخبة · إدارة الحصص الذكية</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="face">
+        <figcaption>الوجه الخلفي</figcaption>
+        <div class="card v3b">
+          <div class="band"><span class="dm"></span><span class="vline"></span><span class="wm wordmark">النخبة</span></div>
+          <div class="body">
+            <div class="tile qrbox">{{QR_NAVY}}</div>
+            <div class="scan">امسح لتسجيل الحضور</div>
+            <div class="tg">النخبة · إدارة الحصص الذكية</div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ═══ 4 الحد الأدنى ═══ -->
+  <article class="variant" id="v4">
+    <div class="vhead"><span class="vnum">4</span><h2>الحد الأدنى الأنيق</h2><span class="tag">Canva: Minimal White</span></div>
+    <p class="vdesc">أبيض ناصع بإطار كحلي رفيع جدًا، اسم ضخم بخط ثقيل ولمسة ذهبية واحدة. الطباعة بالأبيض والأسود تخرج ممتازة، والكود يبقى النجم المطلق على الظهر.</p>
+    <div class="faces">
+      <figure class="face">
+        <figcaption>الوجه الأمامي</figcaption>
+        <div class="card v4f">
+          <div class="mk"><span class="dm"></span><span class="wordmark">النخبة</span></div>
+          <div class="nm">أحمد محمود عبد الله</div>
+          <div class="rule"></div>
+          <div class="code">F-1024</div>
+          <div class="meta">الصف الثالث الثانوي · مجموعة بمعادين</div>
+        </div>
+      </figure>
+      <figure class="face">
+        <figcaption>الوجه الخلفي</figcaption>
+        <div class="card v4b">
+          <div class="qrbox">{{QR_NAVY}}</div>
+          <div class="scan">امسح لتسجيل الحضور</div>
+          <div class="tg">النخبة · إدارة الحصص الذكية</div>
+        </div>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ═══ 5 الدائرة الذهبية ═══ -->
+  <article class="variant" id="v5">
+    <div class="vhead"><span class="vnum">5</span><h2>الدائرة الذهبية</h2><span class="tag">Canva: Golden Emblem</span></div>
+    <p class="vdesc">شعار دائري مذهّب بإطار مزدوج على الكحلي، وعلى الظهر الكود داخل حلقة ذهبية مع هالة إشعاعية خفيفة. أنسب اتجاه لواجهة «البطاقة الرسمية» التي يشبهها الطالب بشارة عضوية.</p>
+    <div class="faces">
+      <figure class="face">
+        <figcaption>الوجه الأمامي</figcaption>
+        <div class="card v5f">
+          <div class="ring"><span class="dm"></span><span class="wm wordmark">النخبة</span></div>
+          <div class="nm">أحمد محمود عبد الله</div>
+          <div class="meta">كود <b>F-1024</b> · الصف الثالث الثانوي</div>
+        </div>
+      </figure>
+      <figure class="face">
+        <figcaption>الوجه الخلفي</figcaption>
+        <div class="card v5b">
+          <div class="halo"><div class="tile qrbox">{{QR_NAVY}}</div></div>
+          <div class="scan">امسح لتسجيل الحضور</div>
+          <div class="tg">النخبة · إدارة الحصص الذكية</div>
+        </div>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ═══ 6 الدرع ═══ -->
+  <article class="variant" id="v6">
+    <div class="vhead"><span class="vnum">6</span><h2>درع النخبة</h2><span class="tag">Canva: Crest / Shield</span></div>
+    <p class="vdesc">درع كحلي بحافة ذهبية يحمل المعيّن — يحاكي اللوجو الجديد (الوعاء الكحلي + المعيّن الذهبي) — فوق خلفية كريمية، مع بطاقات بيانات صغيرة تحت الاسم. الظهر بقاعدة ذهبية تحت الكود.</p>
+    <div class="faces">
+      <figure class="face">
+        <figcaption>الوجه الأمامي</figcaption>
+        <div class="card v6f">
+          <div class="shield">
+            <svg viewBox="0 0 74 82" xmlns="http://www.w3.org/2000/svg">
+              <path d="M37 2 L70 12 V44 C70 62 55 74 37 80 C19 74 4 62 4 44 V12 Z" fill="#0B1F3A" stroke="#C9A24B" stroke-width="2.5"/>
+              <path d="M37 10 L63 18 V44 C63 58 51 68 37 73 C23 68 11 58 11 44 V18 Z" fill="none" stroke="#C9A24B" stroke-width="1" opacity=".55"/>
+            </svg>
+            <span class="in"><span class="dm"></span><span class="wm wordmark">النخبة</span></span>
+          </div>
+          <div class="nm">أحمد محمود عبد الله</div>
+          <div class="chips">
+            <span class="chip2">كود F-1024</span>
+            <span class="chip2">الصف الثالث الثانوي</span>
+          </div>
+          <div class="tag">النخبة · إدارة الحصص الذكية</div>
+        </div>
+      </figure>
+      <figure class="face">
+        <figcaption>الوجه الخلفي</figcaption>
+        <div class="card v6b">
+          <div class="tile qrbox">{{QR_NAVY}}</div>
+          <div class="scan">امسح لتسجيل الحضور</div>
+          <div class="tg">النخبة · إدارة الحصص الذكية</div>
+        </div>
+      </figure>
+    </div>
+  </article>
+
+  <section class="notes">
+    <h3>ملاحظات قبل اختيار الاتجاه</h3>
+    <ul>
+      <li><span class="ok-badge">آمن</span> رابط الـ QR في كل العروض أعلاه هو رابط تجريبي بنفس صيغة روابط البوابة الحقيقية — عند التطبيق يُطبع رابط كل طالب الحالي كما هو بدون أي إعادة توليد.</li>
+      <li>كل الاتجاهات على نفس مقاس الكرت الحالي (ID-1) — لا يتغير أي شيء في هندسة صفحات الطباعة أو خطوط القص.</li>
+      <li>الاتجاهات 1 و 5 الأنسب للهوية الكحلية/الذهبية الحالية، و 2 و 6 الأقرب لروح قوالب Canva التعليمية، و 3 و 4 الأكثر عصرية واقتصادًا في الحبر.</li>
+      <li>الخط المستخدم في العرض هو Cairo — نفس خط التطبيق والطباعة الحالية.</li>
+    </ul>
+  </section>
+
+</div>
+</body>
+</html>
