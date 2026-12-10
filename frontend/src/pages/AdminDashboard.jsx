@@ -414,6 +414,19 @@ export default function AdminDashboard({ onBack }) {
     return { newAccounts, expiring, expired }
   }, [teachers])
 
+  // Usability pass (2026-12): counts the admin used to dig out of the table
+  // rows — now a glanceable strip above the list.
+  const teacherStats = useMemo(() => {
+    const list = teachers.filter((t) => !t.is_admin)
+    const by = (st) => list.filter((t) => t.subscription_status === st).length
+    return {
+      total: list.length,
+      active: by('active'),
+      trial: by('trial'),
+      expired: by('expired') + by('cancelled'),
+    }
+  }, [teachers])
+
   // ── تصدير البيانات (إجراء الأدمن فقط — owner request): البيانات المُصدّرة
   // هي نفس نظرة الأدمن المحمّلة بالفعل (profiles + admin_teacher_stats + الفرق)
   // مع احترام البحث/الفلتر الحالي — بدون استعلامات إضافية أو صلاحيات جديدة.
@@ -510,6 +523,21 @@ export default function AdminDashboard({ onBack }) {
           <SkeletonList rows={4} />
         ) : (
           <div className="space-y-3">
+            {/* نظرة سريعة (usability pass 2026-12): الأرقام كانت مدفونة جوه
+                جدول الحسابات — دلوقتي فوقه في شريط واحد. */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                ['إجمالي المدرسين', teacherStats.total, 'var(--fg)'],
+                ['مشتركين فعّالين', teacherStats.active, 'var(--ok-strong, #0E7A4F)'],
+                ['في فترة التجربة', teacherStats.trial, 'var(--warn-strong, #B45309)'],
+                ['منتهي / ملغي', teacherStats.expired, 'var(--danger-strong, #B3261E)'],
+              ].map(([label, value, color]) => (
+                <div key={label} className="bg-surface border border-outline rounded-xl p-3">
+                  <p className="m-0 text-[.68rem] font-bold text-fg-muted">{label}</p>
+                  <p className="m-0 mt-1 text-xl font-black" style={{ color }}>{value}</p>
+                </div>
+              ))}
+            </div>
             {/* تنبيهات تشغيلية — حسابات جديدة / اشتراكات قاربت أو انتهت */}
             {(opsAlerts.newAccounts.length > 0 || opsAlerts.expiring.length > 0 || opsAlerts.expired.length > 0) && (
               <div className="bg-surface border border-outline rounded-xl p-3.5">

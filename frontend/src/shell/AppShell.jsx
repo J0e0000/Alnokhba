@@ -405,7 +405,9 @@ export default function AppShell({ onOpenAdmin }) {
         {/* Desktop rail: card background, five items, teacher card pinned to
             the bottom. المجموعات lives inside الإعدادات (owner request). */}
         <aside className="hidden lg:block w-[250px] shrink-0 nka" aria-label="التنقل الرئيسي">
-          <div className="nka-rail" style={{ height: 'auto' }}>
+          {/* Sticky (usability pass 2026-12): long areas (students list, reports)
+              used to scroll the rail away — now it stays while content scrolls. */}
+          <div className="nka-rail" style={{ height: 'auto', position: 'sticky', top: 72 }}>
             <div className="nka-railbrand">
               <div className="nka-brandrow">
                 <span className="nka-mark">

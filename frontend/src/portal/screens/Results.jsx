@@ -39,7 +39,7 @@ export default function Results({ portal, actions }) {
         {exams.length > 0 && (
           <>
             <SectionHead title="الامتحانات" count={exams.length} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="nk-stack nk-fadein">
               {exams.map((e) => (
                 <ResultCard
                   key={e.id}
@@ -56,7 +56,7 @@ export default function Results({ portal, actions }) {
         {standalone.length > 0 && (
           <>
             <SectionHead title="امتحانات مستقلة" count={standalone.length} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="nk-stack nk-fadein">
               {standalone.map((e) => (
                 <ResultCard
                   key={e.id || `${e.title}-${e.date}`}
@@ -74,7 +74,7 @@ export default function Results({ portal, actions }) {
         {online.length > 0 && (
           <>
             <SectionHead title="امتحانات أونلاين" count={online.length} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="nk-stack nk-fadein">
               {online.map((e) => {
                 const my = e.my
                 const done = my && my.status !== 'in_progress'
