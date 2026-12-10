@@ -70,13 +70,13 @@ const EN_DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeri
 // item — history is contextual (open a student → their details/history via
 // the name link). The history AREA still renders for the deep link
 // (ui.openStudentHistory); it just doesn't compete for navigation space.
-// Part 1 §2 — desktop rail: nine items in the drawn order. المجموعات is the
-// groups section (managed in Settings); الاتصالات (call queue, owner item A2)
-// stays reachable from المزيد on mobile and from the overview actions.
+// Owner request (2026-12-10): the المجموعات rail tab is GONE — groups are
+// managed only inside الإعدادات (the Settings area kept untouched). The
+// 'groups' AREA key still exists as a deep-link alias landing on Settings,
+// but no rail/bottom-nav item advertises it anymore.
 const NAV = [
   { key: 'home', label: 'نظرة عامة', labelEn: 'Overview', icon: 'grid' },
   { key: 'students', label: 'الطلاب', labelEn: 'Students', icon: 'users' },
-  { key: 'groups', label: 'المجموعات', labelEn: 'Groups', icon: 'layers' },
   { key: 'examsHw', label: 'الاختبارات والواجبات', labelEn: 'Exams & Homework', icon: 'filetext' },
   { key: 'reports', label: 'التقارير', labelEn: 'Reports', icon: 'chart' },
   { key: 'settings', label: 'الإعدادات', labelEn: 'Settings', icon: 'settings' },
@@ -183,7 +183,9 @@ export default function AppShell({ onOpenAdmin }) {
   const brandName = ws.settings ? null : null
   void brandName
 
-  const activeNav = (ui.area === 'session') ? 'groups'
+  // Sessions are launched from the overview (today cards), so an open session
+  // highlights نظرة عامة — there is no المجموعات tab to highlight anymore.
+  const activeNav = (ui.area === 'session') ? 'home'
     : (ui.area === 'task' || ui.area === 'onlineExam' || ui.area === 'exam'
        || ui.area === 'homework' || ui.area === 'exams') ? 'examsHw'
     : ui.area
@@ -400,8 +402,8 @@ export default function AppShell({ onOpenAdmin }) {
       <div
         className={`mx-auto w-full flex-1 pt-4 flex gap-5 items-start ${focusActive ? 'max-w-[760px] px-2 pb-28' : 'max-w-[1180px] px-4 pb-24 lg:pb-8'}`}
       >
-        {/* Desktop rail (Part 1 §2): card background, nine items in the drawn
-            order, gold badge on الرسائل, teacher card pinned to the bottom. */}
+        {/* Desktop rail: card background, five items, teacher card pinned to
+            the bottom. المجموعات lives inside الإعدادات (owner request). */}
         <aside className="hidden lg:block w-[250px] shrink-0 nka" aria-label="التنقل الرئيسي">
           <div className="nka-rail" style={{ height: 'auto' }}>
             <div className="nka-railbrand">
@@ -417,14 +419,13 @@ export default function AppShell({ onOpenAdmin }) {
             </div>
             <nav className="nka-railnav" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {NAV.map((item) => {
-                const active = activeNav === item.key || (item.key === 'groups' && ui.area === 'settings')
+                const active = activeNav === item.key
                 return (
                   <button
                     key={item.key}
                     className={`nka-railitem ${active ? 'nka-active' : ''}`}
                     data-tour={item.key === 'students' ? 'nav-students' : item.key === 'examsHw' ? 'nav-examshw' : item.key === 'reports' ? 'nav-reports' : undefined}
                     onClick={() => {
-                      if (item.key === 'groups') { ui.setArea('settings'); return }
                       if (item.key === 'examsHw') { ui.setArea('examsHw'); return }
                       ui.setArea(item.key)
                     }}
