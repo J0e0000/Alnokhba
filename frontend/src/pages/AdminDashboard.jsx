@@ -40,6 +40,9 @@ export default function AdminDashboard({ onBack }) {
   const isAdminAccount = Boolean(profile?.is_admin)
   const { showToast } = useToast()
   const [cancelTarget, setCancelTarget] = useState(null)
+  // حذف مدرّس نهائيًا (owner request): confirmDialog + RPC security definer
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
   const [teachers, setTeachers] = useState([])
   const [statsByTeacher, setStatsByTeacher] = useState({})
   const [loading, setLoading] = useState(true)
@@ -226,6 +229,34 @@ export default function AdminDashboard({ onBack }) {
       await invokeAdminAction({ action: 'set_password', targetUserId: teacher.id, password })
       showToast('تم تغيير كلمة المرور بنجاح', 'success')
     } catch (error) { showToast(error.message || 'تعذر تغيير كلمة المرور', 'error') }
+  }
+
+  // ── حذف مدرّس نهائيًا: RPC admin_delete_teacher (migration_069) بيمسح حساب
+  // الـ auth نفسه فالـ cascade بينضّف الطلاب والمجموعات والحصص والحضور وكل
+  // البيانات، وسجل النشاط بيفضل محفوظ بعد الحذف. لو الدالة مش منشّرة بعد على
+  // قاعدة البيانات الرسالة بتوضّح للأدمن إيه المطلوب بالظبط.
+  const deleteTeacher = async (t) => {
+    if (deletingId) return
+    setDeletingId(t.id)
+    try {
+      const { data, error } = await supabase.rpc('admin_delete_teacher', { p_teacher_id: t.id })
+      if (error) throw error
+      const st = data?.stats || {}
+      showToast(`اتمسح حساب ${t.full_name || t.email} نهائيًا${st.students ? ` مع ${st.students} طالب وكل بياناتهم` : ''}${data?.auth_removed === false ? ' — تسجيل الدخول اتمانع' : ''}`, 'success', 7000)
+      setDeleteTarget(null)
+      load()
+      loadTeamOverview()
+    } catch (error) {
+      const msg = String(error?.message || error)
+      showToast(
+        msg.includes('admin_delete_teacher') || msg.includes('PGRST202')
+          ? 'الحذف مش مفعّل على قاعدة البيانات لسه — شغّل supabase/migration_069_admin_delete_teacher.sql في SQL Editor الأول'
+          : (error.message || 'تعذر حذف الحساب'),
+        'error', 8000,
+      )
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   // ── تحديد موعد انتهاء الاشتراك (تاريخ محدد أو تمديد بالأيام) ──
@@ -680,6 +711,9 @@ export default function AdminDashboard({ onBack }) {
                           <button onClick={() => openSubscriptionEditor(t)} className="bg-brand-gold/15 text-brand-gold-hover border border-brand-gold/40 text-xs font-bold px-3 py-1.5 rounded-lg">✏️ تحديد الانتهاء</button>
                           <button onClick={() => changePassword(t)} className="bg-[var(--info-bg)] text-[var(--info-strong)] border border-[var(--info-border)] text-xs font-bold px-3 py-1.5 rounded-lg">كلمة المرور</button>
                           <button onClick={() => setCancelTarget(t)} className="bg-[var(--danger-bg)] text-[var(--danger-strong)] border border-[var(--danger-border)] text-xs font-bold px-3 py-1.5 rounded-lg">إلغاء الاشتراك</button>
+                          {!t.is_admin && (
+                            <button onClick={() => setDeleteTarget(t)} className="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm" title="حذف الحساب وكل بياناته نهائيًا">حذف نهائي</button>
+                          )}
                         </div>
                       </div>
                     )}
@@ -861,6 +895,14 @@ export default function AdminDashboard({ onBack }) {
         message={`هيتم إلغاء اشتراك "${cancelTarget?.full_name}" وهيفقد الوصول للنظام فورًا.`}
         onConfirm={() => { setStatus(cancelTarget.id, 'cancelled'); setCancelTarget(null) }}
         onCancel={() => setCancelTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={!!deleteTarget} title="حذف الحساب نهائيًا" danger
+        confirmLabel={deletingId ? '… جاري الحذف' : 'حذف نهائي'}
+        message={`هيتم حذف "${deleteTarget?.full_name || deleteTarget?.email}" نهائيًا ومعاه كل بياناته${statsByTeacher[deleteTarget?.id]?.student_count ? ` — ${statsByTeacher[deleteTarget.id].student_count} طالب` : ''}: الطلاب، المجموعات، الحصص، الحضور، الواجبات، الامتحانات. الحذف نهائي ومفيش رجوع فيه.`}
+        onConfirm={() => deleteTeacher(deleteTarget)}
+        onCancel={() => { if (!deletingId) setDeleteTarget(null) }}
       />
 
       <AdminSupportAccessModal
