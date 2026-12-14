@@ -511,6 +511,12 @@ export function WorkspaceProvider({ children }) {
     try {
       const now = Date.now()
       for (const lesson of open) {
+        // OWNER RULE (أي حصة في أي وقت): الحصة اللي المدرس فاتحها في الـ
+        // workspace دلوقتي مستثنية من الإغلاق التلقائي — جلسة بتاريخ قديم
+        // أو حصة النهارده اللي بيكمل فيها بعد الويندو، كلها بتفضل مفتوحة
+        // لحد ما ينهيها بنفسه. الحصص المنسية (مش مفتوحة على الشاشة) بتقفل
+        // صامت زي ما هي.
+        if (lesson.id === activeLessonIdRef.current) continue
         const deadline = autoCloseDeadlineFor(lesson, groupScheduleRef.current, settingsRef.current?.group_meta || {})
         if (!deadline || now < deadline.getTime()) continue
         const endedAt = new Date().toISOString()
@@ -1216,10 +1222,12 @@ export function WorkspaceProvider({ children }) {
   }
 
   // ══════════════════════════ LESSON LIFECYCLE ════════════════════════════════
-  // `date` (owner request — Overview day timeline): a date OTHER than today
-  // means REVIEW — an existing lesson for that day opens as-is (completed or
-  // still open), and we NEVER create sessions in the past. Only today keeps
-  // the open-or-create flow.
+  // `date` (owner rule — أي حصة في أي وقت): a date OTHER than today opens that
+  // day's session normally — a saved lesson re-opens as-is (completed or still
+  // open), and a day with NO saved session now OPENS a new one for that date
+  // (past or future) instead of blocking: the teacher may have forgotten to
+  // log yesterday, or wants to prepare ahead. The workspace shows a gentle
+  // «مش حصة النهارده» notice while everything edits exactly like today.
   const openLessonForGroup = useCallback(async (groupName, { silent = false, forceNew = false, date } = {}) => {
     if (!groupName || !teacherIdRef.current) return null
     const lessonSessions = lessonSessionsRef.current
@@ -1234,8 +1242,17 @@ export function WorkspaceProvider({ children }) {
         setActiveLessonId(existing.id)
         return existing
       }
-      if (!silent) showToast(isArabic ? 'لا توجد حصة محفوظة لهذا اليوم.' : 'No saved session for this day.', 'info')
-      return null
+      const meta = groupMeta[groupName] || {}
+      const { data, error } = await supabase.from('lesson_sessions').insert({
+        teacher_id: effectiveTeacherId, group_name: groupName, stage: meta.stage || null,
+        session_date: reviewDay, status: 'open', lesson_topic: '', homework_text: '', video_link: '',
+      }).select().single()
+      if (error || !data) { showToast(isArabic ? 'لم نقدر نفتح الحصة. تأكد من اتصال الإنترنت.' : 'Could not open the session. Check your connection.', 'error'); return null }
+      setLessonSessions((prev) => [data, ...prev])
+      setActiveLessonId(data.id)
+      setLessonAttendanceByStudent({})
+      if (!silent) showToast(isArabic ? `اتفتحت حصة جديدة بتاريخ ${reviewDay} — سجّل الحضور وبيانات الحصة عادي.` : `New session opened for ${reviewDay}. Record attendance as usual.`, 'success')
+      return data
     }
     const existingOpen = lessonSessions.find((lesson) => lesson.group_name === groupName && lesson.session_date === today && lesson.status === 'open')
     if (existingOpen) { setActiveLessonId(existingOpen.id); return existingOpen }

@@ -192,11 +192,13 @@ export default function HomePage() {
   // icon — the hierarchy must be recognizable at a glance.
   const nextKey = sessions.length && sessions[0].status !== 'completed' ? sessions[0].groupName : null
 
-  // Today: open-or-reuse (existing server-authoritative flow). Other days:
-  // only saved sessions open (view-only review) — never creates sessions.
+  // OWNER RULE (أي حصة في أي وقت): today keeps open-or-reuse; any other day
+  // opens that day's session normally — saved ones re-open, missing ones are
+  // CREATED for that date (forgot to log yesterday / preparing ahead). The
+  // workspace shows a gentle «مش حصة النهارده» notice either way.
   const openDaySession = (s) => {
     if (dayIsToday) ui.openSession({ groupId: s.groupName })
-    else if (s.lessonId) ui.openSession({ groupId: s.groupName, date: selectedDay })
+    else ui.openSession({ groupId: s.groupName, date: selectedDay })
   }
 
   // CTA targets (inline, non-covering): the first session that actually needs
@@ -209,7 +211,6 @@ export default function HomePage() {
     const items = [{
       icon: '▶',
       label: ar ? (s.displayState === 'live' ? 'متابعة الحصة' : 'فتح الحصة') : 'Open session',
-      disabled: !(dayIsToday || s.lessonId),
       onClick: () => openDaySession(s),
     }]
     if (s.lesson?.lesson_topic) {
@@ -342,15 +343,15 @@ export default function HomePage() {
         <div className="grid gap-2.5">
           {sessions.map((s) => {
             const isNext = dayIsToday && s.groupName === nextKey
-            const clickable = dayIsToday || Boolean(s.lessonId)
             const noLessonPast = !dayIsToday && !s.lessonId
+            // OWNER RULE (أي حصة في أي وقت): كل بطاقات الأيام قابلة للفتح —
+            // اليوم الموجود بيه حصة بيفتحها، واليوم اللي مفيش بيه بيفتح حصة
+            // جديدة بتاريخه (الوورك سبيس بيعرض تنبيه بسيط إن التاريخ مش النهارده).
             return (
               <button
                 key={s.groupName}
                 className={`nk-session-card nk-ctx-target ${isNext ? 'nk-session-card--next' : ''}`}
-                onClick={() => clickable && openDaySession(s)}
-                disabled={!clickable}
-                style={noLessonPast ? { opacity: 0.55 } : undefined}
+                onClick={() => openDaySession(s)}
                 aria-label={`${ar ? 'فتح' : 'Open'} ${s.groupName}`}
                 {...triggerProps(() => sessionMenuItems(s), s.groupName)}
               >
@@ -385,7 +386,7 @@ export default function HomePage() {
                   {statusPill(s.displayState)}
                   <span className="text-[.66rem] font-extrabold" style={{ color: 'var(--brand-gold)' }}>
                     {noLessonPast
-                      ? (ar ? 'لا حصة' : 'No session')
+                      ? (ar ? 'فتح حصة لهذا اليوم ←' : 'Open for this day →')
                       : s.displayState === 'completed'
                         ? (ar ? (dayIsToday ? 'عرض ←' : 'مراجعة ←') : (dayIsToday ? 'View →' : 'Review →'))
                         : s.displayState === 'live'

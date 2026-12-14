@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useWorkspace } from '../store/WorkspaceStore'
 import { useUI } from '../shell/UIContext'
 import { useLanguage } from '../context/LanguageContext'
-import { ACalendar, AChevronL } from '../admin/icons'
+import { ACalendar } from '../admin/icons'
 import { sessionDisplayState } from '../lib/sessionWindow'
 import { formatLessonTime } from '../lib/helpers'
 import '../admin/admin.css'
@@ -17,13 +17,13 @@ import '../admin/admin.css'
 const WEEKDAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
 
 const fmtTime = (t) => formatLessonTime(t, true) || ''
-const _oldFmtTime = (t) => {
-  if (!t) return ''
-  const [h, m] = String(t).split(':').map(Number)
-  if (Number.isNaN(h)) return String(t)
-  const period = h < 12 ? 'ص' : 'م'
-  const h12 = h % 12 === 0 ? 12 : h % 12
-  return `${h12}:${String(m || 0).padStart(2, '0')} ${period}`
+
+// أول معاد جاي لليوم الأسبوعي ده (النهارده نفسه لو اليوم مطابق) — عشان صف
+// الجدول الأسبوعي يفتح حصة المجموعة بتاريخه (OWNER RULE: أي حصة في أي وقت).
+const nextDateFor = (weekday) => {
+  const d = new Date()
+  d.setDate(d.getDate() + ((Number(weekday) - d.getDay() + 7) % 7))
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 export default function SessionsListArea() {
@@ -138,13 +138,20 @@ export default function SessionsListArea() {
             </div>
             <div className="nka-list nka-fadein">
               {rows.map((r, i) => (
-                <div className="nka-row" key={`${r.group_name}-${i}`}>
+                <button
+                  className="nka-row" key={`${r.group_name}-${i}`}
+                  style={{ width: '100%', textAlign: 'start', cursor: 'pointer', background: 'var(--nka-card, #fff)', border: '1px solid var(--nka-line, var(--brand-line))' }}
+                  title={isArabic ? 'فتح حصة المجموعة دي بأول معاد جاي لهذا اليوم — لو مش النهارده هتظهر تنبيه بسيط' : 'Open this group session at its next date'}
+                  onClick={() => ui.openSession?.({ groupName: r.group_name, date: nextDateFor(day) })}
+                >
                   <div className="nka-row-main">
                     <p className="nka-row-title">{r.group_name}</p>
                   </div>
                   <span className="nka-row-meta" style={{ margin: 0 }}><span className="nka-num">{fmtTime(r.lesson_time)}</span></span>
-                  <span className="nka-rowchevron"><AChevronL size={14} /></span>
-                </div>
+                  <span className="text-[.66rem] font-extrabold" style={{ color: 'var(--brand-gold)', whiteSpace: 'nowrap' }}>
+                    {Number(day) === todayWeekday ? (isArabic ? 'فتح ←' : 'Open →') : (isArabic ? 'فتح حصة ←' : 'Open session →')}
+                  </span>
+                </button>
               ))}
             </div>
           </div>

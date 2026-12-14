@@ -117,6 +117,13 @@ export default function SessionWorkspace({ params }) {
     groupMeta: ws.groupMeta,
   })
 
+  // OWNER RULE (أي حصة في أي وقت): جلسة بتاريخ غير النهارده بتفتح وتتعدل عادي
+  // — بس بتنبيه بسيط واضح إن ده مش حصة النهارده (من غير أي منع أو قفل).
+  const sessionDateKey = lesson?.session_date || params?.date || null
+  const _now = new Date()
+  const todayKey = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`
+  const offDay = Boolean(sessionDateKey && sessionDateKey !== todayKey)
+
   const counts = ws.countsForLesson(groupId)
   const groupStudents = ws.sessionStudentsFor(groupId)
 
@@ -269,7 +276,7 @@ export default function SessionWorkspace({ params }) {
             {/* §3.4 navy session card — component boundary (OPEN QUESTION 1:
                 inline today, aside is one prop away on NkaSessionCard). */}
             <NkaSessionCard
-              kicker={`${isArabic ? 'الحصة' : 'Session'} · ${new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+              kicker={`${isArabic ? 'الحصة' : 'Session'} · ${new Date(`${sessionDateKey || todayKey}T00:00:00`).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })}`}
               title={lesson?.lesson_topic || groupId}
               meta={[timeLabel, lesson?.stage ? gradeLabel(lesson.stage, isArabic) : null].filter(Boolean).join(' · ')}
               presentCount={counts.present}
@@ -285,6 +292,14 @@ export default function SessionWorkspace({ params }) {
                     : `○ ${isArabic ? 'لم تبدأ' : 'Not started'}`}
           </span>
         </div>
+        {offDay && (
+          <p className="nk-notice mt-3 mb-0 !text-[.72rem]">
+            ⏳ {isArabic
+              ? `دي حصة بتاريخ ${sessionDateKey} — مش حصة النهارده. بتفتح وتتعدل عادي، والحضور والدرجات بتتحفظ على نفس الحصة.`
+              : `This session is dated ${sessionDateKey} — not today. It opens and edits normally; attendance and grades save to the same session.`}
+          </p>
+        )}
+
         {lessonCompleted && (
           <div className="mt-3 flex flex-wrap gap-2">
             <button
