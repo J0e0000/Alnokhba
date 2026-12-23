@@ -745,26 +745,188 @@ html.dark .nk-sidebar { background: linear-gradient(135deg, #0A1526, #0F1E38); }
 .nk-sidebar .nav-btn:hover { background: rgba(255, 255, 255, 0.09); color: var(--ws-head-fg); }
 .nk-sidebar .nav-btn.active { background: rgba(255, 255, 255, 0.12); color: #E6D3A4; }
 
-/* Mobile bottom nav */
-.nk-bottom-nav {
+/* ═══════════════════════════════════════════════════════════════════════════
+   FLOATING MOBILE DOCK SYSTEM (owner request):
+   a glass pill nav floating above the content (mobile <1024px, icons only)
+   + a fixed search dock on the Students screen. Desktop (≥1024px) untouched.
+   Shared geometry lives in vars so every bar that must clear the stack
+   (workflow bar, bulk bar, menu sheets, WhatsApp handoff) derives from them.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --nk-dock-h: 56px;         /* pill height */
+  --nk-dock-gap: 10px;       /* gap between pill and viewport bottom */
+  --nk-search-dock-h: 48px;  /* students search dock height (52 focused) */
+}
+
+/* Main column: clear the pill (+ safe area) on mobile; desktop keeps 2rem. */
+.nk-main-pad {
+  padding-bottom: calc(var(--nk-dock-h) + var(--nk-dock-gap) + 30px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  .nk-main-pad { padding-bottom: 2rem; }
+}
+
+/* The pill wrapper — full-width fixed layer, pointer events pass through. */
+.nk-dock-wrap {
   position: fixed;
-  bottom: 0;
   inset-inline: 0;
+  bottom: 0;
   z-index: 40;
-  background: var(--surface-solid);
-  border-top: 1px solid var(--surface-border);
   display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding-bottom: calc(var(--nk-dock-gap) + env(safe-area-inset-bottom, 0px));
+}
+/* The glass bill itself */
+.nk-dock-pill {
+  pointer-events: auto;
+  height: var(--nk-dock-h);
+  width: min(calc(100% - 24px), 380px);
+  padding: 6px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
   justify-content: space-around;
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-  box-shadow: 0 -8px 24px rgba(16, 24, 45, 0.12);
+  gap: 2px;
+  background: color-mix(in srgb, var(--nka-card) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--nka-line) 70%, transparent);
+  box-shadow: 0 8px 24px rgba(11, 31, 58, .16), 0 2px 6px rgba(11, 31, 58, .08);
 }
-.nk-bottom-nav button {
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  border: 0; background: transparent; color: var(--fg-muted);
-  font-size: .62rem; font-weight: 800; padding: 4px 8px; border-radius: 10px; cursor: pointer;
-  min-width: 56px;
+html.dark .nk-dock-pill {
+  box-shadow: 0 8px 24px rgba(2, 6, 16, .55), 0 2px 6px rgba(2, 6, 16, .4);
+  border-color: color-mix(in srgb, var(--nka-line) 90%, transparent);
 }
-.nk-bottom-nav button.active { color: var(--brand-gold); background: var(--brand-gold-surface); }
+/* Tabs — icons only, 44×44 touch target, gold disc behind the active icon.
+   Contrast rule: light active ink = navy (kit gold is never text/icon on
+   white); dark active ink = kit gold (7.25:1 on the #12213C card). */
+.nk-dock-pill .nk-dock-tab {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  color: var(--nka-faint);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1),
+              color 180ms cubic-bezier(.2, .8, .2, 1),
+              background-color 180ms cubic-bezier(.2, .8, .2, 1);
+}
+.nk-dock-pill .nk-dock-tab svg { position: relative; z-index: 1; }
+.nk-dock-pill .nk-dock-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nka-gold) 16%, transparent);
+  opacity: 0;
+  transform: scale(.55);
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1),
+              opacity 180ms cubic-bezier(.2, .8, .2, 1);
+}
+.nk-dock-pill .nk-dock-tab--on { color: var(--nka-navy); transform: scale(1.12); }
+.nk-dock-pill .nk-dock-tab--on::before { opacity: 1; transform: scale(1); }
+html.dark .nk-dock-pill .nk-dock-tab--on { color: var(--nka-gold); }
+
+/* Students search dock — fixed above the pill, same glass. Hidden ≥1024px
+   (desktop keeps the in-toolbar field). While focused it expands edge to
+   edge and rides ABOVE the keyboard: the Students area exposes --nk-kb-inset
+   from window.visualViewport. */
+.nk-search-dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--nk-dock-h) + var(--nk-dock-gap) + 8px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.nk-search-dock__field {
+  pointer-events: auto;
+  position: relative;
+  width: min(calc(100% - 24px), 380px);
+  height: var(--nk-search-dock-h);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nka-card) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--nka-line) 70%, transparent);
+  box-shadow: 0 8px 24px rgba(11, 31, 58, .16), 0 2px 6px rgba(11, 31, 58, .08);
+  transition: width 180ms cubic-bezier(.2, .8, .2, 1),
+              height 180ms cubic-bezier(.2, .8, .2, 1);
+}
+html.dark .nk-search-dock__field {
+  box-shadow: 0 8px 24px rgba(2, 6, 16, .55), 0 2px 6px rgba(2, 6, 16, .4);
+  border-color: color-mix(in srgb, var(--nka-line) 90%, transparent);
+}
+.nk-search-dock--focus {
+  bottom: calc(var(--nk-dock-h) + var(--nk-dock-gap) + 8px + var(--nk-kb-inset, 0px) + env(safe-area-inset-bottom, 0px));
+}
+.nk-search-dock--focus .nk-search-dock__field {
+  width: calc(100% - 12px);
+  height: 52px;
+}
+.nk-search-dock__icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--fg-muted);
+  pointer-events: none;
+}
+.nk-search-dock__input {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--fg);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 16px; /* ≥16px prevents iOS Safari focus zoom */
+  padding-inline: 44px 40px;
+}
+.nk-search-dock__input::placeholder { color: var(--fg-subtle); font-weight: 500; }
+.nk-search-dock__clear {
+  position: absolute;
+  inset-inline-end: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.nk-search-dock__clear:hover { color: var(--fg); }
+
+/* Transient floaters (WhatsApp handoff bar, toast stack) must never sit under
+   the pill/dock stack (mobile); desktop keeps its original 1rem offset. */
+.nk-float-clear {
+  bottom: calc(var(--nk-dock-h) + var(--nk-dock-gap) + 8px + var(--nk-search-dock-h) + 8px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  .nk-float-clear { bottom: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-dock-pill .nk-dock-tab,
+  .nk-dock-pill .nk-dock-tab::before,
+  .nk-search-dock__field { transition: none; }
+  .nk-dock-pill .nk-dock-tab--on { transform: none; }
+}
 
 /* Skeletons */
 @keyframes nkShimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
@@ -840,7 +1002,8 @@ img[src*="logo"], img[src*="favicon"], img[src*="nokhba"] { background-color: in
    One primary action per state; secondary/meta actions stay visually quiet. */
 .nk-workflow-bar {
   position: sticky;
-  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  /* 56+10+6 = old 72px, now derived from the floating dock geometry */
+  bottom: calc(var(--nk-dock-h) + var(--nk-dock-gap) + 6px + env(safe-area-inset-bottom, 0px));
   z-index: 30;
   margin-top: 1.25rem;
   padding: .65rem .75rem;
@@ -1150,7 +1313,8 @@ img[src*="logo"], img[src*="favicon"], img[src*="nokhba"] { background-color: in
   .nk-bulkbar {
     position: fixed;
     inset-inline: .5rem;
-    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + .4rem);
+    /* Students screen only → clear pill + search dock stack */
+    bottom: calc(var(--nk-dock-h) + var(--nk-dock-gap) + 8px + var(--nk-search-dock-h) + 8px + env(safe-area-inset-bottom, 0px));
     z-index: 55;
     overflow-x: auto;
     overflow-y: visible;
@@ -1223,7 +1387,8 @@ img[src*="logo"], img[src*="favicon"], img[src*="nokhba"] { background-color: in
     inset-inline: .5rem;
     inset-inline-end: .5rem;
     top: auto;
-    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + .4rem);
+    /* clear pill + search dock stack (the bulk "More" sheet opens above it) */
+    bottom: calc(var(--nk-dock-h) + var(--nk-dock-gap) + 8px + var(--nk-search-dock-h) + 8px + env(safe-area-inset-bottom, 0px));
     min-width: 0;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
   }

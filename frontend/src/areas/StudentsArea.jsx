@@ -34,6 +34,9 @@ export default function StudentsArea() {
   const { centerName } = useBranding()
   const { isArabic } = ws
   const [search, setSearch] = useState('')
+  // OWNER REQUEST — mobile search dock: tracks focus so the dock can expand
+  // and ride above the iOS keyboard (see the visualViewport effect below).
+  const [searchFocused, setSearchFocused] = useState(false)
   const [stageFilter, setStageFilter] = useState('الكل')
   const [groupFilter, setGroupFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -51,6 +54,27 @@ export default function StudentsArea() {
   // persisted on this device via the lib, applied to every print path.
   const [cardStyle, setCardStyle] = useState(() => getSavedCardStyle())
   const changeCardStyle = (id) => setCardStyle(saveCardStyle(id))
+
+  // Mobile search dock keyboard handling: visualViewport is the only reliable
+  // iOS keyboard signal. Expose how much the keyboard shrinks the viewport as
+  // --nk-kb-inset; .nk-search-dock--focus adds it to its bottom offset so the
+  // field never hides behind the keyboard. No layout/logic side effects.
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return undefined
+    const update = () => {
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+      document.documentElement.style.setProperty('--nk-kb-inset', `${kb}px`)
+    }
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+      document.documentElement.style.removeProperty('--nk-kb-inset')
+    }
+  }, [])
 
   // Task 42: التبويب «المؤرشفون» يسحب من ws.archivedStudents بدل النشطين —
   // بحث + فلتر المجموعة/المرحلة شغالين، وفلتر الحالة الفرعية لا ينطبق هنا.
@@ -352,15 +376,50 @@ export default function StudentsArea() {
         />
       )}
 
-      {/* Toolbar */}
+      {/* OWNER REQUEST — mobile search dock: the search field lives in a
+          fixed glass dock above the floating pill nav (thumb reach), so the
+          last rows of the list stay reachable one-handed. Same `search`
+          state → identical filtering, zero logic change. Desktop (≥1024px)
+          keeps the in-toolbar field below. */}
+      <div className={`nk-search-dock lg:hidden${searchFocused ? ' nk-search-dock--focus' : ''}`}>
+        <div className="nk-search-dock__field">
+          <Icon name="search" size={20} className="nk-search-dock__icon" />
+          <input
+            className="nk-search-dock__input"
+            placeholder={isArabic ? 'بحث بالاسم أو الكود أو الهاتف...' : 'Search name / code / phone...'}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+            aria-label={isArabic ? 'بحث' : 'Search'}
+            enterKeyHint="search"
+            autoComplete="off"
+          />
+          {search && (
+            <button
+              type="button"
+              className="nk-search-dock__clear"
+              onClick={() => setSearch('')}
+              aria-label={isArabic ? 'مسح البحث' : 'Clear search'}
+            >
+              <Icon name="x" size={14} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Toolbar — on phones only the filters remain here; the search field
+          moved to the dock above (owner request). */}
       <div className="flex flex-wrap gap-2 mb-2">
-        <input
-          className="glass-input rounded-xl px-3.5 py-2.5 text-sm flex-1 min-w-[190px]"
-          placeholder={isArabic ? 'بحث بالاسم أو الكود أو الهاتف...' : 'Search name / code / phone...'}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label={isArabic ? 'بحث' : 'Search'}
-        />
+        <div className="max-lg:hidden flex-1 min-w-[190px]">
+          <input
+            className="glass-input rounded-xl px-3.5 py-2.5 text-sm w-full"
+            placeholder={isArabic ? 'بحث بالاسم أو الكود أو الهاتف...' : 'Search name / code / phone...'}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label={isArabic ? 'بحث' : 'Search'}
+          />
+        </div>
         <select className="glass-input rounded-xl px-3 py-2.5 text-[.78rem]" value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label={isArabic ? 'المجموعة' : 'Group'}>
           <option value="all">{isArabic ? 'كل المجموعات' : 'All groups'}</option>
           {ws.groups.map((g) => <option key={g} value={g}>{g}</option>)}

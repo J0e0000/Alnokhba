@@ -58,7 +58,7 @@ export default function WhatsAppHandoffBar() {
   const caption = handoff.caption || ''
 
   return (
-    <div dir="rtl" className="fixed bottom-4 inset-x-0 z-[80] flex justify-center px-3 pointer-events-none">
+    <div dir="rtl" className="fixed nk-float-clear inset-x-0 z-[80] flex justify-center px-3 pointer-events-none">
       <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#25D366]/40 bg-[#0b1f33]/95 backdrop-blur-md shadow-2xl shadow-black/50 p-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">

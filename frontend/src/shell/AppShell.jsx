@@ -400,7 +400,7 @@ export default function AppShell({ onOpenAdmin }) {
 
       {/* ── Body ────────────────────────────────────────────────── */}
       <div
-        className={`mx-auto w-full flex-1 pt-4 flex gap-5 items-start ${focusActive ? 'max-w-[760px] px-2 pb-28' : 'max-w-[1180px] px-4 pb-24 lg:pb-8'}`}
+        className={`mx-auto w-full flex-1 pt-4 flex gap-5 items-start ${focusActive ? 'max-w-[760px] px-2 pb-28' : 'max-w-[1180px] px-4 nk-main-pad'}`}
       >
         {/* Desktop rail: card background, five items, teacher card pinned to
             the bottom. المجموعات lives inside الإعدادات (owner request). */}
@@ -477,32 +477,35 @@ export default function AppShell({ onOpenAdmin }) {
         </main>
       </div>
 
-      {/* ── Mobile bottom nav — navigation ONLY, hidden during Focus Mode:
-          the session task owns the screen. Logout lives in the account menu:
-          a stray tap here must never end the user's session. ─────────── */}
+      {/* ── Mobile floating pill nav — navigation ONLY, hidden during Focus
+          Mode: the session task owns the screen. Icons-only glass bill above
+          the content; «المزيد» opens the same bottom sheet. Logout lives in
+          the account menu: a stray tap here must never end the session. ── */}
       {!focusActive && (
-      <nav className="nk-bottom-nav lg:hidden nka" aria-label="التنقل" data-tour="bottom-nav" style={{ background: 'var(--nka-card, #fff)', borderTop: '1px solid var(--nka-line, #E9DFC9)' }}>
-        <div className="nka-bottombar-inner" style={{ maxWidth: 430, margin: '0 auto' }}>
+      <div className="nk-dock-wrap lg:hidden">
+        <nav className="nk-dock-pill" aria-label={isArabic ? 'التنقل' : 'Navigation'} data-tour="bottom-nav">
           {MOBILE_TABS.map((item) => (
             <button
               key={item.key}
-              className={`nka-tab ${activeNav === item.key ? 'nka-active' : ''}`}
+              className={`nk-dock-tab ${activeNav === item.key ? 'nk-dock-tab--on' : ''}`}
               onClick={() => ui.setArea(item.key)}
+              aria-label={isArabic ? item.label : item.labelEn}
+              aria-current={activeNav === item.key ? 'page' : undefined}
               data-tour={item.key === 'students' ? 'nav-students' : item.key === 'examsHw' ? 'nav-examshw' : undefined}
             >
-              <AdminIcon name={item.icon} size={21} />
-              <span>{isArabic ? item.label : item.labelEn}</span>
+              <AdminIcon name={item.icon} size={22} />
             </button>
           ))}
           <button
-            className={`nka-tab ${MORE_KEYS.has(activeNav) ? 'nka-active' : ''}`}
+            className={`nk-dock-tab ${MORE_KEYS.has(activeNav) ? 'nk-dock-tab--on' : ''}`}
             onClick={() => setMoreOpen(true)}
+            aria-label={isArabic ? 'المزيد' : 'More'}
+            aria-current={MORE_KEYS.has(activeNav) ? 'page' : undefined}
           >
-            <AGrid size={21} />
-            <span>{isArabic ? 'المزيد' : 'More'}</span>
+            <AGrid size={22} />
           </button>
-        </div>
-      </nav>
+        </nav>
+      </div>
       )}
       {/* المزيد sheet (Part 1 §2): the low-frequency destinations, never a modal. */}
       {moreOpen && (
@@ -513,7 +516,7 @@ export default function AppShell({ onOpenAdmin }) {
         >
           <div
             className="nka"
-            style={{ background: 'var(--nka-card)', borderRadius: '18px 18px 0 0', width: '100%', maxWidth: 430, padding: '10px 18px 26px' }}
+            style={{ background: 'var(--nka-card)', borderRadius: '18px 18px 0 0', width: '100%', maxWidth: 430, padding: '10px 18px 26px', marginBottom: 'calc(var(--nk-dock-gap) + var(--nk-dock-h) + 12px + env(safe-area-inset-bottom, 0px))' }}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
